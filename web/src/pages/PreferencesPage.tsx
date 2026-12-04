@@ -5,6 +5,7 @@ import { getPreferences, setPreferences, type Preferences } from '../core/store'
 import { preferenceGenres, hasMusicType, PREF_SECTION_ORDER } from '../core/preferences'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import { PlaceSearch, PlacesList, placesFor, TypesPicker, GenresPicker, GenreCounter } from '../components/PrefPickers'
+import { safeTop } from '../core/viewport'
 
 // My account → Event preferences (docs/design.md 7c, tasks 079, 080): the onboarding's
 // three pickers one under another (types, genres, places); every change is saved at once.
@@ -48,7 +49,7 @@ export function PreferencesPage({ data, lang, onBack }: Props) {
       fontFamily: "'Outfit', sans-serif", color: '#F4F2FF',
     }}>
       {/* Header scrolls with the page; the tick closes it like Back (every change is already saved, task 080) */}
-      <div style={{ padding: '12px 16px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+      <div style={{ padding: `${safeTop(12)} 16px 0`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
         <button onClick={onBack} aria-label={dict.prefs.back} style={{
           width: 44, height: 44, marginLeft: -10, border: 0, background: 'transparent', color: '#F4F2FF',
           display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',

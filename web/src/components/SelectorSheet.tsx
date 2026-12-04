@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { Language } from '../core/types'
 import { motionOn } from '../core/motion'
+import { fixedBottom } from '../core/viewport'
 
 export interface SheetItem {
   id: string
@@ -187,13 +188,13 @@ export function SelectorSheet({ title, items, calendarMode, availableDates, now,
     <>
       <div
         style={{
-          position: 'fixed', inset: 0, zIndex: 101, background: 'rgba(0,0,0,0.5)',
+          position: 'fixed', inset: 0, bottom: fixedBottom(), zIndex: 101, background: 'rgba(0,0,0,0.5)',
           opacity: open ? 1 : 0, transition: animate ? `opacity ${ANIM_MS}ms` : 'none',
         }}
         onClick={requestClose}
       />
       <div data-testid="selector-sheet" style={{
-        position: 'fixed', left: 0, right: 0, bottom: 0,
+        position: 'fixed', left: 0, right: 0, bottom: fixedBottom(),
         background: '#1C1C27', borderRadius: '28px 28px 0 0',
         zIndex: 102, paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', overflow: 'hidden',
         overscrollBehavior: 'contain', touchAction: 'none',

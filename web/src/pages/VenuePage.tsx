@@ -12,6 +12,7 @@ import { haversine, formatDistance } from '../core/distance'
 import { getToday } from '../core/day'
 import { joinDot } from '../core/dot'
 import { IconChevronLeft, IconHeart, IconGlobe, IconInstagram, IconNavigate, EventTypeIcon } from '../icons'
+import { safeTop } from '../core/viewport'
 
 interface Props {
   venueId: string
@@ -158,7 +159,7 @@ export function VenuePage({ venueId, data, lang, userLocation, onBack, onEventOp
         }} />
         {/* Back button */}
         <button onClick={onBack} style={{
-          position: 'absolute', top: 52, left: 16,
+          position: 'absolute', top: safeTop(52), left: 16,
           width: 44, height: 44, borderRadius: 22,
           background: 'rgba(17,17,24,0.7)', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -168,7 +169,7 @@ export function VenuePage({ venueId, data, lang, userLocation, onBack, onEventOp
         </button>
         {/* Heart button: white circle + dark outline when off; pink circle + filled heart when on */}
         <button onClick={e => { if (toggleFavorite(venueId)) heartPop(e.currentTarget); forceUpdate(n => n + 1) }} style={{
-          position: 'absolute', top: 52, right: 16,
+          position: 'absolute', top: safeTop(52), right: 16,
           width: 44, height: 44, borderRadius: 22,
           background: isFav ? '#FF4D8D' : '#F4F2FF',
           border: isFav ? 'none' : '2px solid #2E2D3C',

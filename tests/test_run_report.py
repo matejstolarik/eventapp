@@ -271,3 +271,17 @@ def test_venue_image_alert_open_comment_close():
     # summary without the field (older runs) never closes these issues
     _, scope = alerts.compute("daily", "success", summ("2026-11-22", {"roxy": 40}), HIST, set())
     assert "venue-image:" not in scope
+
+
+def test_this_run_summary_across_midnight():
+    # task 093: run started 23:42 and ended 00:03 -> summary dated yesterday
+    now = datetime.datetime.now(alerts.PRAGUE_TZ)
+    today = now.date().isoformat()
+    yesterday = (now.date() - datetime.timedelta(days=1)).isoformat()
+    fresh = (now - datetime.timedelta(minutes=20)).isoformat()
+    old = (now - datetime.timedelta(hours=7)).isoformat()
+    s = {"date": yesterday, "generated_at": fresh}
+    assert alerts._this_run_summary([s], today) is s
+    assert alerts._this_run_summary([{"date": yesterday, "generated_at": old}], today) is None
+    two_days = (now.date() - datetime.timedelta(days=2)).isoformat()
+    assert alerts._this_run_summary([{"date": two_days, "generated_at": fresh}], today) is None

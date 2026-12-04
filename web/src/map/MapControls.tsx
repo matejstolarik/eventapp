@@ -5,6 +5,7 @@ import { getDict } from '../i18n'
 import { IconChevronDown, IconLocation } from '../icons'
 import { FilterButton } from '../components/FilterButton'
 import { AllFavsToggle } from '../components/AllFavsToggle'
+import { safeTop } from '../core/viewport'
 
 interface TopBarProps {
   lang: Language
@@ -28,7 +29,7 @@ export function MapTopBar({
 
   return (
     <div style={{
-      position: 'absolute', top: 56, left: 16, right: 16,
+      position: 'absolute', top: safeTop(56), left: 16, right: 16,
       display: 'grid', gridTemplateColumns: 'auto 1fr 44px',
       alignItems: 'center', gap: 8, zIndex: 20,
     }}>

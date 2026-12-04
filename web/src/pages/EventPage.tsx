@@ -17,6 +17,7 @@ import {
   IconShare, IconSpotify, IconNavigate, IconPin, IconBookmark, EventTypeIcon
 } from '../icons'
 import { imgSrc } from '../components/EventRow'
+import { fixedBottom, safeTop } from '../core/viewport'
 
 interface Props {
   eventId: string
@@ -199,7 +200,7 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
   const backButton = (
     <button
       style={{
-        position: 'absolute', top: 52, left: 16,
+        position: 'absolute', top: safeTop(52), left: 16,
         width: 44, height: 44, borderRadius: 22,
         background: 'rgba(17,17,24,0.7)', color: '#F4F2FF',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -453,7 +454,7 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
       {showPoster && ev.image_url && hero?.poster && (
         <div
           style={{
-            position: 'fixed', inset: 0, background: '#000', zIndex: 200,
+            position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#000', zIndex: 200,
             display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}
         >
@@ -461,7 +462,7 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
           <PosterZoom src={ev.image_url} alt={ev.title} />
           <button
             style={{
-              position: 'absolute', top: 52, left: 16,
+              position: 'absolute', top: safeTop(52), left: 16,
               width: 44, height: 44, borderRadius: 22,
               background: 'rgba(0,0,0,0.6)', color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -477,7 +478,7 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
       {/* Toast */}
       {toast && (
         <div style={{
-          position: 'fixed', bottom: 120, left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', bottom: fixedBottom(120), left: '50%', transform: 'translateX(-50%)',
           background: '#2A2838', color: '#F4F2FF', padding: '10px 20px',
           borderRadius: 20, fontSize: 14, fontWeight: 600, zIndex: 300,
           whiteSpace: 'nowrap', boxShadow: '0 4px 20px rgba(0,0,0,0.5)'

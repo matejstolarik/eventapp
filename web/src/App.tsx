@@ -16,6 +16,8 @@ import { MyAccountPage } from './pages/MyAccountPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { getDict } from './i18n'
+import { DebugViewport } from './components/DebugViewport'
+import { fixedBottom } from './core/viewport'
 
 type Route =
   | { page: Tab }
@@ -26,6 +28,9 @@ type Route =
 // Debug switch for screenshots/tests: ?dbg=onboarding always shows the onboarding.
 const DEBUG_ONBOARDING = typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('dbg') === 'onboarding'
+// Task 093: ?dbg=viewport shows a small panel with viewport / safe-area numbers.
+const DEBUG_VIEWPORT = typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('dbg') === 'viewport'
 
 /** Task 079: Akcie is the first tab and the start page (empty hash); the map has its own hash. */
 export function parseHash(hash: string): Route {
@@ -219,7 +224,7 @@ export default function App() {
   if (loading) {
     return (
       <div style={{
-        position: 'fixed', inset: 0, background: '#111118',
+        position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
         <div style={{
@@ -237,7 +242,8 @@ export default function App() {
   const isMapActive = !isOverlay && activeTab === 'map'
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#111118', display: 'flex', flexDirection: 'column' }}>
+    <div id="app-root" style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', display: 'flex', flexDirection: 'column' }}>
+      {DEBUG_VIEWPORT && <DebugViewport />}
       {isOffline && !isOverlay && <OfflineBanner lang={lang} lastFetched={lastFetched} />}
 
       {/* Page content — no overflow:hidden so nested scroll containers work on mobile */}
@@ -309,7 +315,7 @@ export default function App() {
 
       {/* Event page renders as a full-screen overlay; MapPage stays mounted underneath */}
       {route.page === 'event' && (
-        <div style={{ position: 'fixed', inset: 0, background: '#111118', zIndex: 50 }}>
+        <div style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', zIndex: 50 }}>
           {isOffline && <OfflineBanner lang={lang} lastFetched={lastFetched} />}
           <EventPage
             key={(route as { page: 'event'; eventId: string }).eventId}
@@ -326,7 +332,7 @@ export default function App() {
 
       {/* Task 079: My account -> Event preferences */}
       {route.page === 'preferences' && (
-        <div style={{ position: 'fixed', inset: 0, background: '#111118', zIndex: 55 }}>
+        <div style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', zIndex: 55 }}>
           <PreferencesPage
             data={data ?? { schema_version: 1, generated_at: '', venues: [], events: [] }}
             lang={lang}
@@ -346,7 +352,7 @@ export default function App() {
 
       {/* Venue profile renders as overlay above everything */}
       {route.page === 'venue' && (
-        <div style={{ position: 'fixed', inset: 0, background: '#111118', zIndex: 55 }}>
+        <div style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', zIndex: 55 }}>
           {isOffline && <OfflineBanner lang={lang} lastFetched={lastFetched} />}
           <VenuePage
             venueId={(route as { page: 'venue'; venueId: string }).venueId}
@@ -371,7 +377,7 @@ function SkipToast({ text, onTap, onHide }: { text: string; onTap: () => void; o
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div role="status" data-testid="onb-skip-toast" onClick={onTap} style={{
-      position: 'fixed', left: 16, right: 16, bottom: 28 + 72 + 12, zIndex: 40,
+      position: 'fixed', left: 16, right: 16, bottom: fixedBottom(28 + 72 + 12), zIndex: 40,
       background: '#2A2838', color: '#F4F2FF', borderRadius: 20, padding: '12px 16px',
       fontFamily: "'Outfit', sans-serif", fontSize: 14, fontWeight: 600, lineHeight: 1.35,
       boxShadow: '0 4px 20px rgba(0,0,0,0.5)', cursor: 'pointer',

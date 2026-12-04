@@ -6,6 +6,7 @@ import { isEventFinished } from '../core/events'
 import { joinDot, formatDateDMY } from '../core/dot'
 import { SparkleIcon, useImageFallback } from '../components/EventRow'
 import { thumbCandidates } from '../core/eventImage'
+import { safeTop } from '../core/viewport'
 
 interface Props {
   data: EventsData | null
@@ -54,7 +55,7 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
       position: 'absolute', inset: 0, overflowY: 'auto',
       paddingBottom: 110
     }}>
-      <div style={{ padding: '56px 16px 0' }}>
+      <div style={{ padding: `${safeTop(56)} 16px 0` }}>
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontSize: 32, fontWeight: 700, marginBottom: 24

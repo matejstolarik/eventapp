@@ -22,6 +22,7 @@ import { SlideText } from '../components/SlideText'
 import { getPeriodRange } from '../core/period'
 import { MOTION, motionOn, play, pressClass, staggerDelays } from '../core/motion'
 import { formatDayLabel } from '../i18n'
+import { fixedBottom, safeTop } from '../core/viewport'
 
 interface Props {
   data: EventsData
@@ -419,7 +420,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       <PullRefreshIndicator pullDist={pullDist} isRefreshing={isRefreshing} />
       {refreshError && (
         <div style={{
-          position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', bottom: fixedBottom(100), left: '50%', transform: 'translateX(-50%)',
           background: '#2A2838', color: '#F4F2FF', padding: '10px 20px',
           borderRadius: 20, fontSize: 14, fontWeight: 600, zIndex: 300,
           whiteSpace: 'nowrap', boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
@@ -430,7 +431,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       )}
       {locationToast && (
         <div style={{
-          position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', bottom: fixedBottom(100), left: '50%', transform: 'translateX(-50%)',
           background: '#2A2838', color: '#F4F2FF', padding: '10px 20px',
           borderRadius: 20, fontSize: 14, fontWeight: 600, zIndex: 300,
           whiteSpace: 'nowrap', boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
@@ -444,7 +445,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       {isVisible !== false && <div style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 10,
         background: '#111118', boxShadow: '0 8px 16px rgba(17,17,24,.9)',
-        padding: '10px 16px', display: 'flex', gap: 8, alignItems: 'center',
+        padding: `${safeTop(10)} 16px 10px`, display: 'flex', gap: 8, alignItems: 'center',
         opacity: collapsed ? 1 : 0,
         pointerEvents: collapsed ? 'auto' : 'none',
         transition: 'opacity 200ms',
@@ -485,7 +486,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       </div>}
 
       {/* Full header — scrolls away with content */}
-      <div style={{ padding: '52px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ padding: `${safeTop(52)} 16px 0`, display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* Title row + search */}
         <div style={{ display: 'flex', alignItems: 'center', height: 44, position: 'relative' }}>
           <h1 style={{ margin: 0, flex: 1, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 32, fontWeight: 700, letterSpacing: '-0.02em', color: '#F4F2FF', opacity: searchOpen ? 0 : 1, transition: 'opacity 200ms', pointerEvents: searchOpen ? 'none' : 'auto' }}>
@@ -603,7 +604,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       {isVisible !== false && (
         <button
           onClick={scrollToTop}
-          style={{ position: 'fixed', right: 16, bottom: 116, zIndex: 9, width: 44, height: 44, borderRadius: 22, border: 0, background: '#23232F', color: '#F4F2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,.5)', opacity: showScrollTop ? 1 : 0, pointerEvents: showScrollTop ? 'auto' : 'none', transition: 'opacity 150ms' }}
+          style={{ position: 'fixed', right: 16, bottom: fixedBottom(116), zIndex: 9, width: 44, height: 44, borderRadius: 22, border: 0, background: '#23232F', color: '#F4F2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,.5)', opacity: showScrollTop ? 1 : 0, pointerEvents: showScrollTop ? 'auto' : 'none', transition: 'opacity 150ms' }}
           aria-label="Navrch" aria-hidden={!showScrollTop}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
@@ -638,7 +639,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
 
       {showSortMenu && (
         <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 25 }} onClick={closeSortMenu} />
+          <div style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), zIndex: 25 }} onClick={closeSortMenu} />
           <div style={{
             position: 'fixed', right: sortMenuPos.right, top: sortMenuPos.top,
             zIndex: 26, background: '#1C1C27', borderRadius: 16,

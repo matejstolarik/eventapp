@@ -4,6 +4,7 @@ import type { Event, Language, Venue } from '../core/types'
 import { getDict, tagLabel } from '../i18n'
 import { typeIconSvg } from '../map/markers'
 import { EVENT_TYPE_COLOR, EVENT_TYPE_DARK, CULTURE_SUBTYPES, subtypeIconKey, type EventIconKey } from '../core/eventType'
+import { fixedBottom, safeTop } from '../core/viewport'
 import {
   FILTER_TYPES, VENUE_SIZES, DEFAULT_FILTER, filterCounts, availableGenres, availableCharacters,
   availableCultureGenres, cultureGenreName, orderByCount, toggleType, toggleIn, type EventFilter, type FilterItem, type CountMode, type FilterType,
@@ -113,7 +114,7 @@ function TypeHelpCard({ lang, reduced, closing, onDismiss }: {
   return (
     <>
       <div onClick={onDismiss} style={{
-        position: 'fixed', inset: 0, zIndex: 103, background: 'rgba(8,8,12,0.5)',
+        position: 'fixed', inset: 0, bottom: fixedBottom(), zIndex: 103, background: 'rgba(8,8,12,0.5)',
         opacity: open ? 1 : 0, transition: tr('opacity'),
       }} />
       <div role="dialog" aria-label={t.typeHelpLabel} data-testid="filter-type-help-card" style={{
@@ -321,14 +322,14 @@ export function FilterSheet({ lang, mode, items, allEvents, venues, filter, onCh
       <div
         onClick={requestClose}
         style={{
-          position: 'fixed', inset: 0, zIndex: 101, background: 'rgba(8,8,12,0.6)',
+          position: 'fixed', inset: 0, bottom: fixedBottom(), zIndex: 101, background: 'rgba(8,8,12,0.6)',
           opacity: open ? 1 : 0, transition: reduced ? 'none' : `opacity ${ANIM_MS}ms`,
         }}
       />
       <section
         role="dialog" aria-label={t.title} data-testid="filter-sheet"
         style={{
-          position: 'fixed', left: 0, right: 0, bottom: 0, top: 114, zIndex: 102,
+          position: 'fixed', left: 0, right: 0, bottom: fixedBottom(), top: safeTop(114), zIndex: 102,
           borderRadius: '28px 28px 0 0', background: '#1C1C27', borderTop: '1px solid #2E2D3C',
           boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
           fontFamily: "'Outfit', sans-serif", color: '#F4F2FF',

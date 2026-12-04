@@ -174,8 +174,12 @@ def _today() -> str:
 
 
 def _this_run_summary(summaries: list[dict], today: str) -> dict | None:
-    """The newest summary if it is from today and less than 6 hours old."""
-    if not summaries or summaries[-1].get("date") != today:
+    """The newest summary if it is from today or yesterday and less than 6
+    hours old.  Yesterday counts because a late run can start before and end
+    after midnight (task 093: the 2026-12-01 run ended at 00:03, its summary
+    was ignored and the ai:limit alert stayed open)."""
+    yesterday = (datetime.date.fromisoformat(today) - datetime.timedelta(days=1)).isoformat()
+    if not summaries or summaries[-1].get("date") not in (today, yesterday):
         return None
     try:
         gen = datetime.datetime.fromisoformat(summaries[-1]["generated_at"])

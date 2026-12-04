@@ -12,6 +12,7 @@ import {
 import { ForYouChip } from '../components/ForYouChip'
 import { FilterButton } from '../components/FilterButton'
 import { OutlinedSparkleIcon } from '../components/EventRow'
+import { fixedBottom } from '../core/viewport'
 
 // Onboarding on a new install (docs/design.md 7c, task 079).
 
@@ -263,7 +264,7 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
 
   return (
     <div data-testid="onboarding" style={{
-      position: 'fixed', inset: 0, zIndex: 200, background: '#111118', color: '#F4F2FF', fontFamily: FONT,
+      position: 'fixed', inset: 0, bottom: fixedBottom(), zIndex: 200, background: '#111118', color: '#F4F2FF', fontFamily: FONT,
       overflow: 'hidden',
     }}>
       <style>{`

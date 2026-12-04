@@ -1,4 +1,5 @@
 import { pressClass } from '../core/motion'
+import { fixedBottom } from '../core/viewport'
 /** Empty result of the filter (design 7b, task 075): a quiet card above the
  * bottom bar with "Najbližšie: <day> ›" (when a later day has results) and
  * "Zrušiť filter". Same surface as the update card (#2A2838, radius 20). */
@@ -15,7 +16,7 @@ export function FilterEmptyCard({ text, nearestLabel, onNearest, clearLabel, onC
   }
   return (
     <div data-testid="filter-empty" style={{
-      position: 'fixed', left: 16, right: 16, bottom: 112, zIndex: 25,
+      position: 'fixed', left: 16, right: 16, bottom: fixedBottom(112), zIndex: 25,
       background: '#2A2838', borderRadius: 20, padding: '14px 16px',
       boxShadow: '0 4px 16px rgba(0,0,0,0.5)', fontFamily: "'Outfit', sans-serif",
       display: 'flex', flexDirection: 'column', gap: 12,

@@ -21,6 +21,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install dependencies
+        # task 093: research_store imports pipeline.fetch -> requests
+        run: pip install -r requirements.txt
+
       - name: Restore run summaries
         # written by daily.yml (task 057); restore only, never saved here
         uses: actions/cache/restore@v4

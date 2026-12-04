@@ -11,6 +11,7 @@ import { AllFavsToggle } from '../components/AllFavsToggle'
 import { heartPop, pressClass } from '../core/motion'
 import { isVenueHidden } from '../core/hiddenVenue'
 import { getToday } from '../core/day'
+import { fixedBottom, safeTop } from '../core/viewport'
 
 interface Props {
   data: EventsData
@@ -119,7 +120,7 @@ export function PlacesPage({ data, lang, onVenueOpen, showFavoritesInit = false,
       <PullRefreshIndicator pullDist={pullDist} isRefreshing={isRefreshing} />
       {refreshError && (
         <div style={{
-          position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)',
+          position: 'fixed', bottom: fixedBottom(100), left: '50%', transform: 'translateX(-50%)',
           background: '#2A2838', color: '#F4F2FF', padding: '10px 20px',
           borderRadius: 20, fontSize: 14, fontWeight: 600, zIndex: 300,
           whiteSpace: 'nowrap', boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
@@ -130,7 +131,7 @@ export function PlacesPage({ data, lang, onVenueOpen, showFavoritesInit = false,
       )}
 
       {/* Header */}
-      <div style={{ padding: '56px 16px 12px', flexShrink: 0 }}>
+      <div style={{ padding: `${safeTop(56)} 16px 12px`, flexShrink: 0 }}>
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em',
@@ -174,7 +175,7 @@ export function PlacesPage({ data, lang, onVenueOpen, showFavoritesInit = false,
       {showScrollTop && (
         <button
           onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          style={{ position: 'fixed', right: 16, bottom: 116, zIndex: 9, width: 44, height: 44, borderRadius: 22, border: 0, background: '#23232F', color: '#F4F2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,.5)', opacity: showScrollTop ? 1 : 0, transition: 'opacity 150ms' }}
+          style={{ position: 'fixed', right: 16, bottom: fixedBottom(116), zIndex: 9, width: 44, height: 44, borderRadius: 22, border: 0, background: '#23232F', color: '#F4F2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,.5)', opacity: showScrollTop ? 1 : 0, transition: 'opacity 150ms' }}
           aria-label="Navrch"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
