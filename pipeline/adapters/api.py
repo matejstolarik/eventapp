@@ -294,7 +294,8 @@ def _strapi_item_to_raw(item: dict, venue: dict, source_config: dict) -> "RawEve
     )
 
 
-def parse_strapi(venue: dict, source_config: dict, json_text: str) -> list:
+def parse_strapi(venue: dict, source_config: dict, json_text: str,
+                 today=None) -> list:
     """Parse Strapi JSON response text (no HTTP; used in tests).
 
     Applies +180 day window filter.
@@ -302,7 +303,7 @@ def parse_strapi(venue: dict, source_config: dict, json_text: str) -> list:
     import json as _json
     import datetime as _dt
 
-    today = _dt.date.today()
+    today = today or _dt.date.today()
     yesterday = today - _dt.timedelta(days=1)
     cutoff = today + _dt.timedelta(days=180)
 

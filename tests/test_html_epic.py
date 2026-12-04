@@ -17,6 +17,11 @@ SOURCE = {
 }
 
 
+# Fixtures captured 2026-11-08; a fixed window keeps tests independent of the real date.
+TEST_TODAY = datetime.date(2026, 11, 8)
+WINDOW = (TEST_TODAY - datetime.timedelta(days=1), TEST_TODAY + datetime.timedelta(days=180))
+
+
 def fixture(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
@@ -24,19 +29,19 @@ def fixture(name: str) -> str:
 # ── survey fixture tests ───────────────────────────────────────────────────────
 
 def test_epic_parses_events():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     assert len(events) > 3
 
 
 def test_epic_titles_non_empty():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         assert ev.title and len(ev.title) > 1
 
 
 def test_epic_dates_valid():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
-    today = datetime.date.today()
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
+    today = TEST_TODAY
     yesterday = today - datetime.timedelta(days=1)
     cutoff = today + datetime.timedelta(days=180)
     for ev in events:
@@ -46,19 +51,19 @@ def test_epic_dates_valid():
 
 
 def test_epic_start_time_present():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         assert ev.start_time is not None, f"start_time missing for {ev.title}"
 
 
 def test_epic_ticket_url_present():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     with_ticket = [e for e in events if e.ticket_url]
     assert len(with_ticket) > 0
 
 
 def test_epic_ticket_url_starts_with_http():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         if ev.ticket_url:
             assert ev.ticket_url.startswith("http")
@@ -66,19 +71,19 @@ def test_epic_ticket_url_starts_with_http():
 
 def test_epic_formats_empty_for_ai():
     """EPIC has no hashtag sections — formats should be empty (AI decides)."""
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         assert ev.formats == []
 
 
 def test_epic_venue_id():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         assert ev.venue_id == "epic"
 
 
 def test_epic_detail_url_absolute():
-    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("epic_program.html"), *WINDOW)
     for ev in events:
         assert ev.source["url"].startswith("http")
 
@@ -125,8 +130,8 @@ _MINIMAL_HTML = """<!DOCTYPE html><html><body>
 
 
 def test_minimal_event_count():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
-    today = datetime.date.today()
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
+    today = TEST_TODAY
     cutoff = today + datetime.timedelta(days=180)
     yesterday = today - datetime.timedelta(days=1)
     in_window = sum(1 for d in [
@@ -137,7 +142,7 @@ def test_minimal_event_count():
 
 
 def test_minimal_title():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if "CLUB NIGHT" in e.title), None)
     if ev is None:
         pytest.skip("CLUB NIGHT outside window")
@@ -146,7 +151,7 @@ def test_minimal_title():
 
 
 def test_minimal_ticket_url():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if "CLUB NIGHT" in e.title), None)
     if ev is None:
         pytest.skip("CLUB NIGHT outside window")
@@ -154,7 +159,7 @@ def test_minimal_ticket_url():
 
 
 def test_minimal_no_ticket_url():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if "BIG DJ SET" in e.title), None)
     if ev is None:
         pytest.skip("BIG DJ SET outside window")
@@ -162,12 +167,12 @@ def test_minimal_no_ticket_url():
 
 
 def test_minimal_formats_empty():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     for ev in events:
         assert ev.formats == []
 
 
 def test_minimal_section_none():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     for ev in events:
         assert ev.source["section"] is None

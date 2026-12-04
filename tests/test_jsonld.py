@@ -127,7 +127,7 @@ def test_parse_time_line_deep_in_page():
 def test_kasarna_ampm_time_from_fixture():
     """Bad Karma Boy shows 7:00 PM in the page → start_time 19:00."""
     events = parse_kasarna(VENUE_KK, SOURCE_KK, fixture("kasarna_listing.html"),
-                           kasarna_details())
+                           kasarna_details(), today=TEST_TODAY)
     bad_karma = next(e for e in events if "Bad Karma" in e.title)
     assert bad_karma.start_time == "19:00"
 
@@ -135,7 +135,7 @@ def test_kasarna_ampm_time_from_fixture():
 def test_kasarna_24h_time_from_fixture():
     """Keo shows 19:00 in the page → start_time 19:00."""
     events = parse_kasarna(VENUE_KK, SOURCE_KK, fixture("kasarna_listing.html"),
-                           kasarna_details())
+                           kasarna_details(), today=TEST_TODAY)
     keo = next(e for e in events if "Keo" in e.title)
     assert keo.start_time == "19:00"
 
@@ -143,7 +143,7 @@ def test_kasarna_24h_time_from_fixture():
 def test_kasarna_no_date_conflict_when_dates_match():
     """URL date == JSON-LD date for both fixtures → no date_conflict flag."""
     events = parse_kasarna(VENUE_KK, SOURCE_KK, fixture("kasarna_listing.html"),
-                           kasarna_details())
+                           kasarna_details(), today=TEST_TODAY)
     for e in events:
         assert "date_conflict" not in e.flags, f"unexpected flag on {e.title}"
 
@@ -177,7 +177,7 @@ def test_kasarna_date_swap_flags():
 
 def test_kasarna_relative_image_becomes_absolute():
     events = parse_kasarna(VENUE_KK, SOURCE_KK, fixture("kasarna_listing.html"),
-                           kasarna_details())
+                           kasarna_details(), today=TEST_TODAY)
     bad_karma = next(e for e in events if "Bad Karma" in e.title)
     assert bad_karma.image_url == "https://kasarnakarlin.cz/sites/default/files/bad-karma-boy.png"
 
@@ -187,7 +187,7 @@ def test_kasarna_window_filter():
     listing_html = """<html><body>
     <a href="/en/program/2030/01/01/far-future-event">Far future</a>
     </body></html>"""
-    events = parse_kasarna(VENUE_KK, SOURCE_KK, listing_html, {})
+    events = parse_kasarna(VENUE_KK, SOURCE_KK, listing_html, {}, today=TEST_TODAY)
     assert events == []
 
 

@@ -1,4 +1,5 @@
 """Tests for description extraction across adapter types (task 009)."""
+import datetime
 import pathlib
 
 import pytest
@@ -18,6 +19,8 @@ STRAPI_SOURCE = {
     "venue_url": "https://bikejesus.com",
     "page_size": 100,
 }
+# bike_jesus_api.json captured 2026-11-03
+STRAPI_TODAY = datetime.date(2026, 11, 3)
 
 
 # ── _clean_description helper ──────────────────────────────────────────────────
@@ -113,7 +116,8 @@ def test_rss_no_description_on_cross_club():
 
 def test_strapi_description_extracted():
     events = parse_strapi(VENUE, STRAPI_SOURCE,
-                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"))
+                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"),
+                          today=STRAPI_TODAY)
     with_desc = [e for e in events if e.description is not None]
     assert len(with_desc) > 0, "Expected at least one event with description in fixture"
     for ev in with_desc:
@@ -124,7 +128,8 @@ def test_strapi_description_extracted():
 
 def test_strapi_description_null_when_missing():
     events = parse_strapi(VENUE, STRAPI_SOURCE,
-                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"))
+                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"),
+                          today=STRAPI_TODAY)
     without_desc = [e for e in events if e.description is None]
     assert len(without_desc) > 0, "Expected events without description in fixture"
     for ev in without_desc:
@@ -133,7 +138,8 @@ def test_strapi_description_null_when_missing():
 
 def test_strapi_description_max_1000_chars():
     events = parse_strapi(VENUE, STRAPI_SOURCE,
-                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"))
+                          (FIXTURES / "bike_jesus_api.json").read_text(encoding="utf-8"),
+                          today=STRAPI_TODAY)
     for ev in events:
         if ev.description:
             assert len(ev.description) <= 1000

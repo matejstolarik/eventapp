@@ -39,7 +39,7 @@ def parse(venue: dict, source_config: dict, html: str) -> list:
 
 
 def parse_kasarna(venue: dict, source_config: dict, listing_html: str,
-                  details_map: dict) -> list:
+                  details_map: dict, today: "datetime.date | None" = None) -> list:
     """Parse Kasárna listing + pre-fetched detail pages (used in tests).
 
     details_map: {absolute_url: html_string}
@@ -50,7 +50,8 @@ def parse_kasarna(venue: dict, source_config: dict, listing_html: str,
         def get(self, url, http_timeout=30):
             return details_map[url]
 
-    return _fetch_kasarna_details(venue, source_config, listing_html, _DictFetcher())
+    return _fetch_kasarna_details(venue, source_config, listing_html, _DictFetcher(),
+                                  today=today)
 
 
 # ── Wix sitemap strategy (Fuchs2 and other Wix Events sites) ─────────────────
@@ -591,12 +592,12 @@ def _parse_listing(venue: dict, source_config: dict, html: str) -> list:
 # ── detail-crawl strategy (Kasárna Karlín) ────────────────────────────────────
 
 def _fetch_kasarna_details(venue: dict, source_config: dict, listing_html: str,
-                           fetcher) -> list:
+                           fetcher, today: "datetime.date | None" = None) -> list:
     soup = BeautifulSoup(listing_html, "html.parser")
     detail_lang = source_config.get("detail_lang", "en")
     base = _origin(source_config["url"])
 
-    today = datetime.date.today()
+    today = today or datetime.date.today()
     yesterday = today - datetime.timedelta(days=1)
     cutoff = today + datetime.timedelta(days=180)
     DATE_IN_URL = re.compile(r"/(?:en|cs)/program/(\d{4})/(\d{2})/(\d{2})/")

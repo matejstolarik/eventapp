@@ -207,7 +207,7 @@ def test_own_rooms_no_room_event_kept():
 <div class='kas_box6' id='99001'></div>
 </div></a></body></html>"""
     source_strict = {**SOURCE, "own_rooms": ["Velký sál", "Malá scéna", "Jazz bar"]}
-    events = parse(VENUE, source_strict, html_no_room, {}, GENRE_HUDBA)
+    events = parse(VENUE, source_strict, html_no_room, {}, GENRE_HUDBA, today=TEST_TODAY)
     assert any("NO ROOM" in e.title for e in events)
 
 

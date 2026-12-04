@@ -17,6 +17,11 @@ SOURCE = {
 }
 
 
+# Fixtures captured 2026-11-08; a fixed window keeps tests independent of the real date.
+TEST_TODAY = datetime.date(2026, 11, 8)
+WINDOW = (TEST_TODAY - datetime.timedelta(days=1), TEST_TODAY + datetime.timedelta(days=180))
+
+
 def fixture(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
@@ -24,19 +29,19 @@ def fixture(name: str) -> str:
 # ── survey fixture tests ───────────────────────────────────────────────────────
 
 def test_roxy_parses_events():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     assert len(events) > 3
 
 
 def test_roxy_titles_non_empty():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     for ev in events:
         assert ev.title and len(ev.title) > 1
 
 
 def test_roxy_dates_valid():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
-    today = datetime.date.today()
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
+    today = TEST_TODAY
     yesterday = today - datetime.timedelta(days=1)
     cutoff = today + datetime.timedelta(days=180)
     for ev in events:
@@ -46,32 +51,32 @@ def test_roxy_dates_valid():
 
 
 def test_roxy_start_time_present():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     # All Roxy events have a time in the datetime attribute
     for ev in events:
         assert ev.start_time is not None, f"start_time missing for {ev.title}"
 
 
 def test_roxy_detail_url_present():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     for ev in events:
         assert "roxy.cz" in ev.source["url"]
 
 
 def test_roxy_concert_format():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     concert_events = [e for e in events if "concert" in e.formats]
     assert len(concert_events) > 0
 
 
 def test_roxy_dj_format():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     dj_events = [e for e in events if "dj" in e.formats]
     assert len(dj_events) > 0
 
 
 def test_roxy_venue_id():
-    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"))
+    events = parse_listing(VENUE, SOURCE, fixture("roxy_club.html"), *WINDOW)
     for ev in events:
         assert ev.venue_id == "roxy"
 
@@ -130,7 +135,7 @@ _MINIMAL_HTML = """<!DOCTYPE html><html><body>
 
 
 def test_minimal_concert():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if e.title == "BAND ONE"), None)
     if ev is None:
         pytest.skip("BAND ONE outside window")
@@ -140,7 +145,7 @@ def test_minimal_concert():
 
 
 def test_minimal_dj():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if e.title == "DJ TWO"), None)
     if ev is None:
         pytest.skip("DJ TWO outside window")
@@ -150,7 +155,7 @@ def test_minimal_dj():
 
 
 def test_minimal_party():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if e.title == "PARTY NIGHT"), None)
     if ev is None:
         pytest.skip("PARTY NIGHT outside window")
@@ -161,7 +166,7 @@ def test_minimal_party():
 
 def test_minimal_live_hashtag_maps_to_concert():
     """Old #live hashtag on the site should map to format 'concert'."""
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if e.title == "OLD LIVE EVENT"), None)
     if ev is None:
         pytest.skip("OLD LIVE EVENT outside window")
@@ -171,7 +176,7 @@ def test_minimal_live_hashtag_maps_to_concert():
 
 def test_minimal_no_format_hashtag():
     """Event with only '#' (empty) should have no format set (AI will decide)."""
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     ev = next((e for e in events if e.title == "ROXY VISUALS"), None)
     if ev is None:
         pytest.skip("ROXY VISUALS outside window")
@@ -180,6 +185,6 @@ def test_minimal_no_format_hashtag():
 
 
 def test_minimal_detail_url_absolute():
-    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML)
+    events = parse_listing(VENUE, SOURCE, _MINIMAL_HTML, *WINDOW)
     for ev in events:
         assert ev.source["url"].startswith("http")
