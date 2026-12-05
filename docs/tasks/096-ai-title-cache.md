@@ -24,9 +24,9 @@ Zadal: hlavný chat (Matej), 2026-12-05. **Mení dáta** – na konci jeden beh 
 - Recheck (task 085) len na predstavení, ktoré má vlastné AI doplnenie; prebraté predstavenia recheck nespúšťajú.
 - Mesačný limit: prebratie nestojí nič a do limitu sa nepočíta.
 
-### 4. Pôvod (zmena dátového modelu – **čaká na potvrdenie Mateja**)
+### 4. Pôvod (zmena dátového modelu – **schválené Matejom 2026-12-05 11:36**)
 - Návrh: `enrichment.run.reused_from: "<id predstavenia>"` a `run.searches: 0` pri prebratí. Bez toho sa v štatistike nákladov reprízy rátajú dvakrát a nedá sa dohľadať, odkiaľ popis je.
-- Ak to Matej v hlavnom chate potvrdí, dopíš pole do `docs/data-model.md`. Ak nie je potvrdené, keď začneš, **opýtaj sa** (CLAUDE.md: zmena dátového modelu).
+- Dopíš pole do `docs/data-model.md` (sekcia „AI doplnenie“, `run`).
 
 ### 5. Testy a beh
 - Testy na fixtures: rovnaký titul 3× → 1 volanie AI (mock), 3 akcie s rovnakým popisom a žánrami, rôzne ceny/časy ostanú vlastné; rovnaký názov v dvoch podnikoch → 2 volania; predpona „premiéra“ len podľa pravidiel z bodu 1.

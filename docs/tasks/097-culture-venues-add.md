@@ -4,7 +4,7 @@
 
 Zadal: hlavný chat (Matej), 2026-12-05. **Mení dáta** – na konci jeden beh pipeline. Spustiť **až po 096** (AI raz na titul), inak sa reprízy zaplatia zvlášť.
 
-**Rozhodnutie (log `claude/decisions-log-7.md` 2026-12-05):** pridať 5 podnikov z prieskumu 094. Typ podniku **`culture-center`** (nový typ `theatre` sa nezavádza). Studio Hrdinů: **žiadne obrázky z CDN GoOut** – akcie bez obrázka, appka ukáže fotku podniku (task 082). Na zábradlí, La Fabrika, Punctum, Alfred ve dvoře, Žižkostel sa **nepridávajú** (Matej zatiaľ nerozhodol / neodporúčané).
+**Rozhodnutie (log `claude/decisions-log-7.md` 2026-12-05):** pridať 5 podnikov z prieskumu 094. Typ podniku **`culture-center`** (nový typ `theatre` sa nezavádza). Studio Hrdinů: **žiadne obrázky z CDN GoOut** – akcie bez obrázka, appka ukáže fotku podniku (task 082). Na zábradlí, La Fabrika, Punctum, Alfred ve dvoře, Žižkostel sa **nepridávajú** (Matej 2026-12-05 11:36: len týchto 5).
 
 **Čítaj:** report 094 (`docs/tasks/094-culture-venues-survey.md`, sekcie Tabuľka a Odporúčania), fixtures `tests/fixtures/survey3/`, `docs/data-model.md` sekcia podniku (polia `type`, `tags`, `image_*`, `descriptions`, `description_sources`, `capacity`), jeden existujúci html adaptér ako vzor (napr. `pipeline/adapters/html_kampus.py`), `grep -n "culture\|tag" docs/decisions.md`.
 
