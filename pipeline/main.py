@@ -555,7 +555,9 @@ def _web_summary_lines(st: dict, proposals: list) -> list[str]:
         f" (this run: {st.get('searches', 0)})",
         f"- **Run cost: ${st.get('cost_usd', 0):.4f}** (input {st.get('input_tokens', 0):,} /"
         f" output {st.get('output_tokens', 0):,} tokens)",
-        f"- Events in 60 days: {st.get('window', 0)}, cached: {st.get('cached', 0)},"
+        f"- Events in 180 days: {st.get('window', 0)}, cached: {st.get('cached', 0)},"
+        f" taken over from a rerun of the same title (task 096, no request):"
+        f" {st.get('reused', 0)},"
         f" enriched now: {st.get('enriched', 0)}, errors: {st.get('errors', 0)},"
         f" waiting (limit): {st.get('skipped_limit', 0)},"
         f" waiting (timeout/stop): {st.get('skipped_timeout', 0)}",

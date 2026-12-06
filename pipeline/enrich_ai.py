@@ -12,6 +12,11 @@ AI request per event with web search:
 The event page text already fetched by detail_enrich is in the prompt; the
 model searches only for what is missing (max MAX_SEARCHES_PER_EVENT).
 
+Reruns (task 096): a new event whose title (venue + normalised title, see
+title_key) already has an AI result takes over its title-level fields
+without a request (run.reused_from, run.searches 0); price, times and the
+ticket URL stay the performance's own.
+
 Rules enforced in code (docs/data-model.md, "AI doplnenie"):
   - Values from the venue source win: AI fills only empty fields.  When the
     source later provides a value, the AI value and its enrichment entry go.
@@ -186,7 +191,7 @@ def needs_recheck(ev: dict, c: dict | None, today: str) -> bool:
     if not c:
         return False
     run = (c["enrichment"].get("run") or {})
-    if run.get("rechecked_from"):
+    if run.get("rechecked_from") or run.get("reused_from"):   # task 096: own result only
         return False
     try:
         date = datetime.date.fromisoformat(ev.get("date", ""))
@@ -204,6 +209,69 @@ def needs_recheck(ev: dict, c: dict | None, today: str) -> bool:
     no_time = not (ev.get("start_time") or prev.get("start_time")
                    or ev.get("doors_time") or prev.get("doors_time"))
     return no_price or no_genres or no_time
+
+
+# ---------------------------------------------------------------------------
+# Title cache (task 096): reruns of one title at one venue share one AI result
+# ---------------------------------------------------------------------------
+
+# Suffixes removed from the title key, only those seen in real data / the
+# task 094 fixtures (tests/fixtures/survey3/).  "premiéra", "repríza" and
+# subtitles notes appear there only as labels outside the title, so they are
+# not stripped: an extra AI request is better than merging two productions.
+TITLE_KEY_SUFFIXES = [
+    re.compile(r"\s*\|\s*derniéra$"),      # La Fabrika: "ROZLADĚNÉ DRŽKY | DERNIÉRA"
+]
+_TRAILING_PUNCT = " .,;:!?…|/-–—"
+# title-level fields that a rerun takes over; price, free, times and the
+# ticket URL belong to the performance and are never copied
+REUSED_FIELDS = ("formats", "primary_format", "genres", "artists", "artist_links",
+                 "descriptions")
+_REUSED_ENRICHMENT = ("formats", "genres", "artists", "artist_links", "description")
+
+
+def title_key(ev: dict) -> tuple[str, str] | None:
+    """(venue_id, normalised title): lower case, collapsed spaces, trimmed
+    trailing punctuation, TITLE_KEY_SUFFIXES removed; diacritics kept."""
+    t = unicodedata.normalize("NFC", ev.get("title") or "").lower()
+    t = re.sub(r"\s+", " ", t).strip()
+    for rx in TITLE_KEY_SUFFIXES:
+        t = rx.sub("", t)
+    t = t.rstrip(_TRAILING_PUNCT).strip()
+    if not t or not ev.get("venue_id"):
+        return None
+    return ev["venue_id"], t
+
+
+def own_ai_run(enr: dict | None) -> bool:
+    """The event has its own AI result (not taken over from a rerun)."""
+    run = (enr or {}).get("run") or {}
+    return bool(run.get("checked_at")) and not run.get("reused_from")
+
+
+def reused_enrichment(source_id: str, enr: dict, vals: dict) -> tuple[dict, dict]:
+    """Title-level part of another performance's AI result (task 096):
+    run.reused_from = its id, run.searches 0."""
+    src_run = enr.get("run") or {}
+    run = {"checked_at": src_run.get("checked_at"), "model": src_run.get("model"),
+           "searches": 0, "reused_from": source_id}
+    if src_run.get("needs_review"):
+        run["needs_review"] = True
+    new_enr = {"run": run}
+    for k in _REUSED_ENRICHMENT:
+        if k in enr and (enr[k] or {}).get("by") != "manual":
+            new_enr[k] = json.loads(json.dumps(enr[k]))
+    new_vals = {k: json.loads(json.dumps(vals[k])) for k in REUSED_FIELDS if k in vals}
+    if "formats" not in new_enr:
+        new_vals.pop("formats", None)
+        new_vals.pop("primary_format", None)
+    if "genres" not in new_enr:
+        new_vals.pop("genres", None)
+    if "artists" not in new_enr:
+        new_vals.pop("artists", None)
+    if "description" not in new_enr:
+        new_vals.pop("descriptions", None)
+    return new_enr, new_vals
 
 
 # ---------------------------------------------------------------------------
@@ -1411,7 +1479,7 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
     redo = {e["id"] for e in events if research and e["id"] in research
             and (redo_env.lower() == "all" or e["id"] in redo_ids)}
     stats["from_research"] = 0
-    todo, out_by_id = [], {}
+    todo, new, out_by_id = [], [], {}
     recheck: dict[str, str] = {}      # task 085: id -> checked_at of the earlier run
     for ev in events:
         if not in_window(ev, today):
@@ -1428,12 +1496,52 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
         if c:
             stats["cached"] += 1
             out_by_id[ev["id"]] = apply(ev, *cached_values(ev, c))
+        elif ev["id"] in force or ev["id"] in redo or ev["id"] in recheck:
+            todo.append(ev)
         else:
+            new.append(ev)
+
+    # task 096: a new event whose title (venue + normalised title) already has
+    # an AI result takes it over without a request: from an event of this run
+    # that goes to the AI now, else from the previous events.json, else the
+    # nearest new performance goes to the AI and the others follow it.
+    def by_date(e):
+        return e.get("date", ""), e.get("start_time") or "", e["id"]
+
+    prev_sources: dict = {}
+    for pid, p in previous.items():
+        k = title_key(p)
+        if k and own_ai_run(p.get("enrichment")):
+            best = prev_sources.get(k)
+            if not best or (p["enrichment"]["run"]["checked_at"]
+                            > best["enrichment"]["run"]["checked_at"]):
+                prev_sources[k] = p
+    leaders: dict = {}
+    for ev in sorted(todo, key=by_date):
+        k = title_key(ev)
+        if k:
+            leaders.setdefault(k, ev["id"])
+    followers: dict[str, str] = {}     # id -> leader id (same run)
+    stats["reused_previous"] = 0
+    for ev in sorted(new, key=by_date):
+        k = title_key(ev)
+        if k and k in leaders:
+            followers[ev["id"]] = leaders[k]
+        elif k and k in prev_sources:
+            src = prev_sources[k]
+            enr = json.loads(json.dumps(src["enrichment"]))
+            out_by_id[ev["id"]] = apply(ev, *reused_enrichment(
+                src["id"], enr, values_from_enrichment(enr, src)))
+            stats["reused_previous"] += 1
+        else:
+            if k:
+                leaders[k] = ev["id"]
             todo.append(ev)
     # task 085: nearest events first (the run budget may stop before the end)
     todo.sort(key=lambda e: (e.get("date", ""), e.get("start_time") or ""))
     stats["to_enrich"] = len(todo)
     stats["recheck"] = len(recheck)
+    fresh: dict[str, dict] = {}        # task 096: id -> conv of this run (leaders)
 
     if todo and provider is None:
         provider, why = make_provider(budget)
@@ -1550,6 +1658,7 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
                 conv["enrichment"].setdefault("run", {})["rechecked_from"] = recheck[ev["id"]]
                 stats["rechecked"] = stats.get("rechecked", 0) + 1
             out_by_id[ev["id"]] = apply(ev, conv["enrichment"], conv["values"], stats)
+            fresh[ev["id"]] = conv
             stats["enriched"] += 1
             if ev["id"] in redo and rec.get("searches") == 0:
                 stats["from_research"] += 1
@@ -1581,6 +1690,27 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
                 out_by_id[ev["id"]] = apply(ev, *cached_values(ev, c))
                 kept += 1
     stats["kept_previous"] = kept
+    # task 096: followers take over their leader's result (no request, no limit)
+    stats["reused_in_run"] = 0
+    for ev in events:
+        lid = followers.get(ev["id"])
+        if not lid:
+            continue
+        if lid in fresh:
+            src = (lid, fresh[lid]["enrichment"], fresh[lid]["values"])
+        elif (lid in out_by_id and own_ai_run(out_by_id[lid].get("enrichment"))
+              and lid in previous):      # leader kept its previous values
+            enr = json.loads(json.dumps(previous[lid]["enrichment"]))
+            src = (lid, enr, values_from_enrichment(enr, previous[lid]))
+        elif title_key(ev) in prev_sources:   # leader not processed: older result
+            p = prev_sources[title_key(ev)]
+            enr = json.loads(json.dumps(p["enrichment"]))
+            src = (p["id"], enr, values_from_enrichment(enr, p))
+        else:
+            continue                     # waits for the next run
+        out_by_id[ev["id"]] = apply(ev, *reused_enrichment(*src))
+        stats["reused_in_run"] += 1
+    stats["reused"] = stats["reused_previous"] + stats["reused_in_run"]
     for r in stats["genres_remapped"]:
         log.info("enrich_ai %s: genres re-mapped (task 065) %s -> %s", r["id"], r["old"], r["new"])
     for i in stats["descriptions_dropped_review"]:
@@ -1602,8 +1732,9 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
     stats["primary_from_research"] = fill_primary_from_research(out, research)
     stats["talk_genres"] = apply_talk_genres(out, research, aliases)
     log.info("enrich_ai: talk genres (task 078) changed on %d events", len(stats["talk_genres"]))
-    log.info("enrich_ai: window=%d cached=%d enriched=%d errors=%d searches=%d month=%s/%d cost=$%.4f",
-             stats["window"], stats["cached"], stats["enriched"], stats["errors"],
+    log.info("enrich_ai: window=%d cached=%d reused=%d enriched=%d errors=%d searches=%d "
+             "month=%s/%d cost=$%.4f",
+             stats["window"], stats["cached"], stats["reused"], stats["enriched"], stats["errors"],
              stats["searches"], stats.get("month_searches"), month_limit, stats["cost_usd"])
     return out, stats
 

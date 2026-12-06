@@ -201,7 +201,7 @@ def test_window_and_monthly_limit():
     far = _ev(id="far", date="2027-06-01")      # beyond 180 days (task 085)
     state = {"ai_searches": {"month": "2026-11", "count": E.MONTHLY_SEARCH_LIMIT - 1}}
     prov = FakeProvider()
-    evs = [far, _ev(id="a"), _ev(id="b", date="2026-11-20")]
+    evs = [far, _ev(id="a"), _ev(id="b", date="2026-11-20", title="Other show")]
     out, st = run(evs, state=state, provider=prov)
     assert st["window"] == 2
     assert len(prov.calls) == 1 and prov.calls[0][1] == 1     # only 1 search left
@@ -218,7 +218,8 @@ def test_new_month_resets_counter():
 
 
 def test_provider_errors_do_not_stop():
-    out, st = run([_ev(id=f"e{i}") for i in range(3)], provider=FakeProvider(fail=True))
+    out, st = run([_ev(id=f"e{i}", title=f"Show {i}") for i in range(3)],
+                  provider=FakeProvider(fail=True))
     assert st["errors"] == 3 and len(out) == 3
     assert all("enrichment" not in e for e in out)
 
@@ -299,5 +300,76 @@ def test_recheck_marked_record_not_repeated():
 def test_todo_nearest_first(monkeypatch):
     monkeypatch.setattr(E, "MAX_WORKERS", 1)        # deterministic order
     prov = FakeProvider()
-    run([_ev(id="late", date="2027-01-10"), _ev(id="soon", date="2026-11-18")], provider=prov)
+    run([_ev(id="late", date="2027-01-10", title="Late show"), _ev(id="soon", date="2026-11-18")],
+        provider=prov)
     assert "2026-11-18" in prov.calls[0][0] and "2027-01-10" in prov.calls[1][0]
+
+
+# ── task 096: one AI request per title, reruns take over ────────────────────
+def test_title_key_rules():
+    k = E.title_key
+    assert k(_ev(title="  ROZLADĚNÉ  DRŽKY | DERNIÉRA ")) == k(_ev(title="Rozladěné držky"))
+    assert k(_ev(title="Sen o krávě.")) == k(_ev(title="sen o krávě"))
+    # diacritics kept; "premiéra" is not a known suffix -> different key
+    assert k(_ev(title="Rozladene drzky")) != k(_ev(title="Rozladěné držky"))
+    assert k(_ev(title="Kintsugi | PREMIÉRA")) != k(_ev(title="Kintsugi"))
+    assert k(_ev(title="Kintsugi", venue_id="x10")) != k(_ev(title="Kintsugi", venue_id="venuse"))
+
+
+def test_same_title_three_times_one_request(monkeypatch):
+    monkeypatch.setattr(E, "MAX_WORKERS", 1)
+    prov = FakeProvider()
+    evs = [_ev(id="r1", date="2026-11-20", start_time="19:00", price_text="300 Kč"),
+           _ev(id="r2", date="2026-11-19"),
+           _ev(id="r3", date="2026-11-25", start_time="17:00", title="PRAGOKONCERT: ALLT + AVRALIZE")]
+    out, st = run(evs, provider=prov)
+    assert len(prov.calls) == 1 and "2026-11-19" in prov.calls[0][0]   # nearest = leader
+    assert st["enriched"] == 1 and st["reused_in_run"] == 2 and st["searches"] == 1
+    by = {e["id"]: e for e in out}
+    for i in ("r1", "r2", "r3"):
+        assert by[i]["descriptions"]["cs"] == DESC_CS
+        assert by[i]["genres"] == by["r2"]["genres"] and by[i]["genres"]
+    # performance fields stay their own (no copying from the leader)
+    assert by["r2"]["price_text"] == "od 950 Kč" and by["r2"]["start_time"] == "20:00"
+    assert by["r1"]["price_text"] == "300 Kč" and by["r1"]["start_time"] == "19:00"
+    assert by["r3"]["price_text"] is None and by["r3"]["start_time"] == "17:00"
+    for i in ("r1", "r3"):
+        enr = by[i]["enrichment"]
+        assert enr["run"]["reused_from"] == "r2" and enr["run"]["searches"] == 0
+        assert "price_text" not in enr and "start_time" not in enr and "description" in enr
+    assert "reused_from" not in by["r2"]["enrichment"]["run"]
+
+
+def test_same_title_two_venues_two_requests():
+    prov = FakeProvider()
+    evs = [_ev(id="a1"), _ev(id="b1", venue_id="other")]
+    _, st = run(evs, provider=prov)
+    assert len(prov.calls) == 2 and st["reused"] == 0
+
+
+def test_premiere_suffix_not_merged_derniere_merged():
+    prov = FakeProvider()
+    _, st = run([_ev(id="p0"), _ev(id="p1", title="Pragokoncert: Allt + Avralize | PREMIÉRA"),
+                 _ev(id="p2", title="Pragokoncert: Allt + Avralize | Derniéra")], provider=prov)
+    assert len(prov.calls) == 2 and st["reused_in_run"] == 1
+
+
+def test_reuse_from_previous_run_no_request_no_limit():
+    first, _ = run([_ev(id="old")])
+    prev = {"old": first[0]}
+    state = {"ai_searches": {"month": "2026-11", "count": E.MONTHLY_SEARCH_LIMIT}}
+    prov = FakeProvider()
+    out, st = run([_ev(id="old"), _ev(id="new", date="2026-12-01")], previous=prev,
+                  state=state, provider=prov)
+    assert prov.calls == [] and st["cached"] == 1 and st["reused_previous"] == 1
+    assert st["skipped_limit"] == 0 and state["ai_searches"]["count"] == E.MONTHLY_SEARCH_LIMIT
+    new = out[1]
+    assert new["descriptions"]["cs"] == DESC_CS and new["price_text"] is None
+    assert new["enrichment"]["run"] == {"checked_at": TODAY, "model": "claude-haiku-5-5",
+                                        "searches": 0, "reused_from": "old"}
+    # next run: the taken-over event is cached by id; never re-checked itself
+    prov = FakeProvider()
+    _, st = run([new], previous={"new": new}, provider=prov)
+    assert prov.calls == [] and st["cached"] == 1
+    c = E.cached_enrichment(new, {"new": new})
+    assert not E.needs_recheck(dict(new, date="2027-01-01"), c, "2026-12-01")
