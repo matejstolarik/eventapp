@@ -37,3 +37,8 @@ Zadal: hlavný chat (Matej), 2026-12-05. **Mení dáta** – na konci jeden beh 
 - Test na každý adaptér nad fixtures 094 (počet akcií, dátum/čas jednej konkrétnej akcie, zrušená akcia pri Venuši).
 - Na konci jeden beh pipeline. Do reportu: počet akcií na podnik, podiel AI požiadaviek ušetrených cache titulu (z 096) pri týchto podnikoch, typy a scénické žánre (`stage_genres`) – koľko akcií zostalo bez žánru a príklady, ktoré do zoznamu nesedia (drag/lipsync, show formáty). Overenie 2 akcií na podnik proti webu (URL, dátum, čas).
 - Zápis do `docs/decisions.md` (5 podnikov, Studio Hrdinů bez obrázkov akcií).
+
+### 5. Kontrola prebratia z 096 (doplnené hlavným chatom 2026-12-07)
+- Riziko: opakovaná séria s rovnakým názvom, ale iným programom každý večer (jam session, rezidencie, „combo“ večery v Jazz Republic – 27 prebratí v 096). Prevzaté `artists` a popis potom patria inému večeru.
+- Po behu vypíš všetky skupiny prebratia (podnik, titul, dátumy, `artists` zdroja) a skontroluj: (a) popis zdroja spomína konkrétny dátum, hosťa alebo „tento večer“, (b) zdroj podniku pri repríze uvádza iných interpretov než prevzaté `artists`. Také skupiny vypíš v reporte s počtom.
+- Ak ich je viac ako pár, navrhni pravidlo (napr. nepreberať `artists` a popis, keď detail reprízy má iný text ako detail zdroja). Neimplementuj bez súhlasu Mateja, len návrh a čísla.
