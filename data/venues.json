@@ -1516,5 +1516,237 @@
       "fri": "05:00",
       "sat": "05:00"
     }
+  },
+  {
+    "id": "venuse-ve-svehlovce",
+    "name": "Venuše ve Švehlovce",
+    "city": "Praha",
+    "address": "Slavíkova 22, Praha 3",
+    "lat": 50.0804507,
+    "lng": 14.4469238,
+    "web": "https://www.venuse-ve-svehlovce.cz",
+    "ra_url": null,
+    "instagram": "venuse.ve.svehlovce",
+    "facebook": null,
+    "type": [
+      "culture-center"
+    ],
+    "character": [
+      "alternative",
+      "experimental",
+      "queer-friendly",
+      "community"
+    ],
+    "music": [],
+    "size": "small",
+    "capacity": null,
+    "features": [],
+    "descriptions": {
+      "cs": "Divadlo na Žižkově, které vzniklo na podzim 2014 z iniciativy spolku Depresivní děti touží po penězích. Těžištěm programu je alternativní a autorské divadlo stálých souborů a hostů, doplněné performancemi, tancem a projekty dalších druhů umění. Divadlo pořádá vlastní festivaly Případ pro sociálku, Venušiny dny o ženské autorské tvorbě a WILD! s queer a LGBT+ tematikou. V roce 2018 získalo Cenu české divadelní DNA za mimořádný počin na poli nového divadla.",
+      "sk": "Divadlo na Žižkove, ktoré vzniklo na jeseň 2014 z iniciatívy spolku Depresivní děti touží po penězích. Ťažiskom programu je alternatívne a autorské divadlo stálych súborov a hostí, doplnené performanciami, tancom a projektmi ďalších druhov umenia. Divadlo organizuje vlastné festivaly Případ pro sociálku, Venušiny dny o ženskej autorskej tvorbe a WILD! s queer a LGBT+ tematikou. V roku 2018 získalo Cenu české divadelní DNA za mimoriadny počin v oblasti nového divadla.",
+      "en": "A theatre in Žižkov founded in autumn 2014 on the initiative of the group Depresivní děti touží po penězích. The programme centres on alternative and devised theatre by resident companies and guests, alongside performance, dance and projects from other art forms. The theatre runs its own festivals: Případ pro sociálku, Venušiny dny devoted to work by women artists, and WILD!, focused on queer and LGBT+ themes. In 2018 it received the Czech Theatre DNA Award for an outstanding achievement in new theatre."
+    },
+    "description_sources": [
+      "https://www.venuse-ve-svehlovce.cz/o-nas/",
+      "https://www.venuse-ve-svehlovce.cz/festivaly/"
+    ],
+    "image_url": "https://www.venuse-ve-svehlovce.cz/wp-content/uploads/2023/08/1033721-800.webp",
+    "image_source": "https://www.venuse-ve-svehlovce.cz/o-nas/",
+    "sources": [
+      {
+        "type": "html",
+        "strategy": "venuse",
+        "url": "https://www.venuse-ve-svehlovce.cz/",
+        "max_requests": 5,
+        "timeout_secs": 120
+      }
+    ],
+    "active": true,
+    "notes": "Task 097 (prieskum 094). queer-friendly: festival WILD! – divadelná prehliadka zameraná na queer a LGBT+ tematiku (https://www.venuse-ve-svehlovce.cz/festivaly/, /o-nas/), štítok Queer pri akciách. Program: titulka (6) + POST load-more (max 50). Kapacita nezistená. Adresa z webu (titulka), súradnice OSM. Obrázok = og:image /o-nas/ (1472×853, podľa 094 fotka; neotvorené).",
+    "closing": null
+  },
+  {
+    "id": "divadlo-x10",
+    "name": "Divadlo X10",
+    "city": "Praha",
+    "address": "Charvátova 39/10, Praha 1",
+    "lat": 50.0822989,
+    "lng": 14.4207186,
+    "web": "https://www.divadlox10.cz",
+    "ra_url": null,
+    "instagram": "divadlox10",
+    "facebook": null,
+    "type": [
+      "culture-center"
+    ],
+    "character": [
+      "alternative",
+      "experimental"
+    ],
+    "music": [],
+    "size": "small",
+    "capacity": null,
+    "features": [],
+    "descriptions": {
+      "cs": "Scéna pro současné divadlo a další druhy živého umění, kterou v roce 2013 založily Lenka Havlíková, Ewa Zembok a Anna Císařovská. Prvních pět let hrála ve Strašnickém divadle, od roku 2018 sídlí v podzemním sále funkcionalistického Domu uměleckého průmyslu mezi Národní třídou a Charvátovou ulicí. Kromě vlastních inscenací uvádí hostující soubory a podporuje vznik nových her, které reagují na současné společenské dění.",
+      "sk": "Scéna pre súčasné divadlo a ďalšie druhy živého umenia, ktorú v roku 2013 založili Lenka Havlíková, Ewa Zembok a Anna Císařovská. Prvých päť rokov hrala v Strašnickom divadle, od roku 2018 sídli v podzemnej sále funkcionalistického Domu umeleckého priemyslu medzi Národnou triedou a Charvátovou ulicou. Okrem vlastných inscenácií uvádza hosťujúce súbory a podporuje vznik nových hier, ktoré reagujú na súčasné spoločenské dianie.",
+      "en": "A venue for contemporary theatre and other live art, founded in 2013 by Lenka Havlíková, Ewa Zembok and Anna Císařovská. After five years at the Strašnice Theatre it moved in 2018 to an underground hall in the functionalist House of Applied Arts between Národní třída and Charvátova Street. Besides its own productions it hosts visiting companies and supports new plays that respond to current social issues."
+    },
+    "description_sources": [
+      "https://www.divadlox10.cz/cs/o-divadle",
+      "https://www.divadlox10.cz/cs/pronajem"
+    ],
+    "image_url": "https://www.divadlox10.cz/upload/images/1100/DUP39_prostor_006.jpg",
+    "image_source": "https://www.divadlox10.cz/cs/pronajem",
+    "sources": [
+      {
+        "type": "html",
+        "strategy": "x10",
+        "url": "https://www.divadlox10.cz/cs/program",
+        "max_requests": 3,
+        "timeout_secs": 120
+      }
+    ],
+    "active": true,
+    "notes": "Task 097 (prieskum 094). og:image je grafika 1200×630 (logo), preto obrázok z galérie /cs/pronajem (súbor DUP39_prostor_006, podľa názvu fotka priestoru; neotvorené). Kapacita nezistená (historicky biograf 718 miest – neplatí). Adresa /cs/kontakt, súradnice OSM.",
+    "closing": null
+  },
+  {
+    "id": "studio-hrdinu",
+    "name": "Studio Hrdinů",
+    "city": "Praha",
+    "address": "Dukelských hrdinů 47, Praha 7",
+    "lat": 50.1015228,
+    "lng": 14.4323339,
+    "web": "https://www.studiohrdinu.cz",
+    "ra_url": null,
+    "instagram": "studiohrdinu",
+    "facebook": null,
+    "type": [
+      "culture-center"
+    ],
+    "character": [
+      "art-space"
+    ],
+    "music": [],
+    "size": "small",
+    "capacity": null,
+    "features": [],
+    "descriptions": {
+      "cs": "Divadelní scéna ve Veletržním paláci Národní galerie, která od podzimu 2012 oživuje nikdy nedostavěný sál bývalého kina Veletrhy. Uvádí hlavně autorské a režisérské inscenace s důrazem na experiment, výtvarnou stránku, mezioborové přesahy a spolupráci českých a zahraničních tvůrců; od sezóny 2021/22 také jednu taneční premiéru ročně. Divadlo pořádá mezinárodní festival NORMA a provozuje rezidenční centrum Cabin Studio v Pěčicích.",
+      "sk": "Divadelná scéna vo Veľtržnom paláci Národnej galérie, ktorá od jesene 2012 oživuje nikdy nedostavanú sálu bývalého kina Veletrhy. Uvádza hlavne autorské a režisérske inscenácie s dôrazom na experiment, výtvarnú stránku, medziodborové presahy a spoluprácu českých a zahraničných tvorcov; od sezóny 2021/22 aj jednu tanečnú premiéru ročne. Divadlo organizuje medzinárodný festival NORMA a prevádzkuje rezidenčné centrum Cabin Studio v Pěčiciach.",
+      "en": "A theatre in the National Gallery's Trade Fair Palace that since autumn 2012 has brought back to life the never-completed hall of the former Veletrhy cinema. It mainly stages devised and director-led productions with an emphasis on experiment, visual design, cross-disciplinary work and collaboration between Czech and international artists, and since the 2021/22 season also one dance premiere a year. The theatre organises the international festival NORMA and runs the Cabin Studio residency centre in Pěčice."
+    },
+    "description_sources": [
+      "https://www.studiohrdinu.cz/o-nas/",
+      "https://www.studiohrdinu.cz/kontakty/"
+    ],
+    "image_url": null,
+    "image_source": null,
+    "sources": [
+      {
+        "type": "html",
+        "strategy": "studiohrdinu",
+        "url": "https://www.studiohrdinu.cz/program/",
+        "max_requests": 3,
+        "timeout_secs": 120
+      }
+    ],
+    "active": true,
+    "notes": "Task 097 (prieskum 094). Obrázky akcií aj podniku sú len na CDN GoOut (static.goout.cloud) – nepoužívajú sa (Matej 2026-12-05): akcie bez obrázka, image_url podniku null (bez og:image, na vlastnej doméne žiadna fotka priestoru) – Matej dodá URL. Kapacita nezistená. Adresa /kontakty/ (Veletržní palác, vstup E), súradnice OSM (Veletržní palác).",
+    "closing": null
+  },
+  {
+    "id": "nod",
+    "name": "NoD",
+    "city": "Praha",
+    "address": "Dlouhá 33, Praha 1",
+    "lat": 50.0907169,
+    "lng": 14.4259055,
+    "web": "https://nod.roxy.cz",
+    "ra_url": null,
+    "instagram": "nodprague",
+    "facebook": null,
+    "type": [
+      "culture-center"
+    ],
+    "character": [
+      "alternative",
+      "art-space"
+    ],
+    "music": [],
+    "size": "small",
+    "capacity": 250,
+    "features": [],
+    "descriptions": {
+      "cs": "Experimentální prostor v budově klubu ROXY v Dlouhé ulici, který spojuje divadlo, galerii a kavárnu. Divadlo NoD je dlouholetou scénou alternativního divadla a věnuje se současnému autorskému divadlu; v programu jsou i improvizační představení a stand-up. Galerie NoD představuje nové a experimentální směry současného výtvarného umění. Projekty tu vznikají přímo pro tento prostor a jeho publikum.",
+      "sk": "Experimentálny priestor v budove klubu ROXY v Dlhej ulici, ktorý spája divadlo, galériu a kaviareň. Divadlo NoD je dlhoročnou scénou alternatívneho divadla a venuje sa súčasnému autorskému divadlu; v programe sú aj improvizačné predstavenia a stand-up. Galéria NoD predstavuje nové a experimentálne smery súčasného výtvarného umenia. Projekty tu vznikajú priamo pre tento priestor a jeho publikum.",
+      "en": "An experimental space in the ROXY club building on Dlouhá Street that combines a theatre, a gallery and a café. Divadlo NoD is a long-standing alternative theatre stage devoted to contemporary devised theatre; the programme also includes improv shows and stand-up. Galerie NoD presents new and experimental trends in contemporary visual art. Projects here are created specifically for the space and its audience."
+    },
+    "description_sources": [
+      "https://nod.roxy.cz/default/about",
+      "https://nod.roxy.cz/contact/",
+      "https://nod.roxy.cz/"
+    ],
+    "image_url": "https://nod.roxy.cz/upload/pages/d2396adf120de5d4bd087d0c5a89ed27.jpg",
+    "image_source": "https://nod.roxy.cz/default/rentals",
+    "sources": [
+      {
+        "type": "html",
+        "strategy": "nod",
+        "url": "https://nod.roxy.cz/",
+        "max_requests": 80,
+        "timeout_secs": 300
+      }
+    ],
+    "active": true,
+    "notes": "Task 097 (prieskum 094). Samostatný podnik vedľa ROXY (vlastný web a program, rovnaká budova a súradnice ako roxy). Kapacita divadla: až 160 miest na sedenie / až 250 na státie (/default/rentals) – capacity = 250 (pole je jedno číslo). Výpis + detail každého predstavenia (čas, cena; detail_cache); JSON-LD detailu sa nepoužíva (chybný startDate). Výstavy (#galerie s rozsahom) vyradené. Obrázok = prvá fotka slideshow „NoD Divadlo“ na /default/rentals (neotvorené). Adresa /contact/.",
+    "closing": null
+  },
+  {
+    "id": "a-studio-rubin",
+    "name": "A studio Rubín",
+    "city": "Praha",
+    "address": "Malostranské náměstí 262/9, Praha 1",
+    "lat": 50.0876753,
+    "lng": 14.402878,
+    "web": "https://www.astudiorubin.cz",
+    "ra_url": null,
+    "instagram": "a_studio_rubin",
+    "facebook": null,
+    "type": [
+      "culture-center"
+    ],
+    "character": [
+      "alternative",
+      "cozy"
+    ],
+    "music": [],
+    "size": "small",
+    "capacity": 65,
+    "features": [],
+    "descriptions": {
+      "cs": "Divadlo ve středověkém sklepení domu U Tří korun na Malostranském náměstí, které v sezoně 1967/68 vlastními silami vybudovali Radim Vašinka a členové divadla Orfeus. Za více než padesát let se tu vystřídalo několik souborů, mimo jiné Divadlo na okraji, A studio a Divadlo Nablízko. Dnešní dramaturgie se zaměřuje na autorské inscenace a nové divadelní texty a propojuje začínající tvůrce se zkušenějšími, mimo jiné v dílně Autor v domě.",
+      "sk": "Divadlo v stredovekej pivnici domu U Tří korun na Malostranskom námestí, ktoré v sezóne 1967/68 vlastnými silami vybudovali Radim Vašinka a členovia divadla Orfeus. Za viac ako päťdesiat rokov sa tu vystriedalo niekoľko súborov, okrem iného Divadlo na okraji, A studio a Divadlo Nablízko. Dnešná dramaturgia sa zameriava na autorské inscenácie a nové divadelné texty a prepája začínajúcich tvorcov so skúsenejšími, okrem iného v dielni Autor v domě.",
+      "en": "A theatre in the medieval cellar of the House at the Three Crowns on Malostranské náměstí, built by hand in the 1967/68 season by Radim Vašinka and members of the Orfeus theatre. Over more than fifty years several companies have worked here, including Divadlo na okraji, A studio and Divadlo Nablízko. Today's programme focuses on devised productions and new plays and brings emerging artists together with more experienced ones, among other things in the Autor v domě playwriting workshop."
+    },
+    "description_sources": [
+      "https://www.astudiorubin.cz/o-divadle",
+      "https://www.astudiorubin.cz/"
+    ],
+    "image_url": "https://cdn.astudiorubin.cz/containers/assets/1.jpg/46effacefcac67e1ec9964150f0962db/1.jpg",
+    "image_source": "https://www.astudiorubin.cz/o-divadle",
+    "sources": [
+      {
+        "type": "html",
+        "strategy": "rubin",
+        "url": "https://www.astudiorubin.cz/program",
+        "max_requests": 3,
+        "timeout_secs": 120
+      }
+    ],
+    "active": true,
+    "notes": "Task 097 (prieskum 094). Kapacita 65 miest (/o-divadle, Technické údaje). og:image titulky je grafika sezóny, preto prvý obrázok galérie na /o-divadle (neotvorené – overiť, či je to priestor). Čas z data-goout-datetime na vlastnej stránke; z GoOut sa nič nesťahuje. Adresa /o-divadle (fakturačná, zhodná s „Kudy k nám“), súradnice OSM.",
+    "closing": null
   }
 ]

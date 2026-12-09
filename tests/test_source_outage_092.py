@@ -78,9 +78,13 @@ def test_venues_have_own_descriptions():
     venues = json.loads((root / "data" / "venues.json").read_text(encoding="utf-8"))
     src = json.loads((root / "docs" / "tasks" / "092" / "venue-descriptions.json")
                      .read_text(encoding="utf-8"))["venues"]
-    assert len(venues) == 26
+    assert len([v for v in venues if v["id"] in src]) == 26
     for v in venues:
         assert "description" not in v and "description_url" not in v
+        if v["id"] not in src:   # venues added later (task 097 …): own text in 3 languages
+            assert all(v["descriptions"].get(k) for k in ("cs", "sk", "en"))
+            assert v["description_sources"]
+            continue
         e = src[v["id"]]
         assert v["descriptions"] == {"cs": e["cs"], "sk": e["sk"], "en": e["en"]}
         assert v["description_sources"] == e["sources"]

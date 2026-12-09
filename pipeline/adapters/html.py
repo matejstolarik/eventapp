@@ -4,8 +4,9 @@ import logging
 
 from pipeline.adapters import (html_akropolis, html_archa, html_elmagico, html_epic, html_fortuna,
                                html_forum_karlin, html_futurum, html_jazzrepublic, html_kampus,
-                               html_karlovylazne, html_kcp, html_lucerna, html_o2, html_oxclub,
-                               html_roxy, html_sasazu)
+                               html_karlovylazne, html_kcp, html_lucerna, html_nod, html_o2,
+                               html_oxclub, html_roxy, html_rubin, html_sasazu,
+                               html_studiohrdinu, html_venuse, html_x10)
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +26,12 @@ _STRATEGIES = {
     "o2": html_o2,
     "oxclub": html_oxclub,
     "roxy": html_roxy,
+    "nod": html_nod,
+    "rubin": html_rubin,
     "sasazu": html_sasazu,
+    "studiohrdinu": html_studiohrdinu,
+    "venuse": html_venuse,
+    "x10": html_x10,
 }
 
 

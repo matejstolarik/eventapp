@@ -106,6 +106,35 @@ class Fetcher:
         resp.raise_for_status()
         return resp.content
 
+    def post(self, url: str, data: dict, http_timeout: int = 30) -> str:
+        """Form POST (task 097: Venuše "load more") with the same limits,
+        robots check, rate limit and dev cache (key = URL + sorted form data)."""
+        self._count += 1
+        if self._count > self.max_requests:
+            raise LimitExceeded(
+                f"max_requests={self.max_requests} reached after {self._count - 1} requests"
+            )
+        elapsed = time.monotonic() - self._start
+        if elapsed > self.timeout_secs:
+            raise LimitExceeded(
+                f"source timeout {self.timeout_secs}s exceeded at {elapsed:.0f}s"
+            )
+        key = url + "#POST?" + "&".join(f"{k}={v}" for k, v in sorted(data.items()))
+        if self.use_cache:
+            cached = _cache_read(key)
+            if cached is not None:
+                return cached
+        if not _robots_allowed(url):
+            raise LimitExceeded(f"robots.txt disallows {url}")
+        _rate_limit(url)
+        _robots_apply_crawl_delay(url)
+        resp = requests.post(url, data=data, headers={"User-Agent": USER_AGENT},
+                             timeout=http_timeout)
+        resp.raise_for_status()
+        if self.use_cache:
+            _cache_write(key, resp.text)
+        return resp.text
+
     @property
     def request_count(self) -> int:
         return self._count
