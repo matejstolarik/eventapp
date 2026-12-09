@@ -117,6 +117,9 @@ def test_nod_listing():
     assert first.date == "2026-12-05" and first.start_time is None
     assert first.source["url"].endswith("/events/detail/969/27-litru-umely-krve-janek-natalka-kol/2026-12-05")
     assert first.source["section"] == "divadlo"
+    # sold-out label only on the card it belongs to (14. 12.)
+    assert [e.date for e in evs if e.sold_out] == ["2026-12-14"]
+    assert all(e.status == "scheduled" for e in evs)
     # two different performances (ids 1093 / 1095) on the same day stay apart
     assert sum(e.date == "2027-02-09" for e in evs) == 2
 
@@ -149,3 +152,8 @@ def test_rubin_program():
     assert pb.room is None
     assert pb.image_url.startswith("https://cdn.astudiorubin.cz/")
     assert evs[-1].date == "2027-05-14"
+
+
+def test_nod_status_not_from_event_page():
+    from pipeline import detail_enrich
+    assert "nod" in detail_enrich.STATUS_LIST_VENUES

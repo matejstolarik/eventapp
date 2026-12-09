@@ -62,9 +62,12 @@ PRICE_RECHECK_DAYS = 7
 # Jesus (API, no event pages).  Duplex (task 086): its JSON gives every
 # ticket's availability each run; the event page's JSON-LD has one offer per
 # ticket kind, and one sold-out VIP table must not mark the night sold out.
+# NoD (task 097): every event page carries the whole programme list with its
+# "Vyprodáno" labels, so a page mark is not about the event; the adapter
+# reads the labels from the listing.
 STATUS_RECHECK_DAYS = 7
 STATUS_LIST_VENUES = frozenset({"forum-karlin", "archa-plus", "palac-akropolis", "bike-jesus",
-                                "duplex"})
+                                "duplex", "nod"})
 PAGE_TEXT_MAX = 6000
 
 _BLOCK_TAGS = ["p", "div", "br", "li", "tr", "td", "th", "h1", "h2", "h3", "h4",

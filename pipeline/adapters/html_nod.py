@@ -8,6 +8,8 @@ Listing (home page, .event-list a.item):
                             items again without the date suffix — skipped)
   time.date                 "Ne 06/12" or a range "24/11 - 04/01"
   h2.title, img             title, event image (own /upload/)
+  .label-container .label   "Vyprodáno" -> sold_out, "Zrušeno" -> cancelled
+                            (NoD is in detail_enrich.STATUS_LIST_VENUES)
 Exhibitions (#galerie with a date range) are not events (data-model.md,
 "Výstavy") and are dropped.
 
@@ -101,6 +103,12 @@ def parse_listing(venue: dict, html: str, today: "datetime.date | None" = None) 
             continue
         seen.add(url)
         img = a.select_one("img[src]")
+        # labels on the card ("Vyprodáno", "Derniéra", …); the status is read
+        # here, not from the event page: every page also carries this whole
+        # list, so a page-wide mark would hit all events (task 097)
+        labels = [_text(x).lower() for x in a.select(".label-container .label")]
+        sold_out = True if any(lb.startswith("vyprodán") for lb in labels) else None
+        cancelled = any(lb.startswith("zrušen") for lb in labels)
         out.append(RawEvent(
             venue_id=venue["id"],
             title=title,
@@ -108,9 +116,11 @@ def parse_listing(venue: dict, html: str, today: "datetime.date | None" = None) 
             start_time=None,
             end_time=None,
             character=list(venue.get("character") or []),
+            sold_out=sold_out,
             image_url=urljoin(_BASE, img["src"].strip()) if img else None,
             source={"type": "html", "url": url, "external_id": None,
                     "section": ", ".join(t.lstrip("#") for t in tags) or None},
+            status="cancelled" if cancelled else "scheduled",
         ))
     return out
 
