@@ -21,6 +21,12 @@ Texty na snímkach sú po slovensky. Appka je primárne v češtine (SK a EN ako
 
 - **Zmena 2026-11-19 (Matej, úloha 079): poradie záložiek Akcie, Mapa, Miesta, Môj účet; appka sa otvorí v Akciách** (nahrádza „Mapa otvorí sa ako prvá“). Poloha sa pýta pri prvom otvorení mapy.
 
+### Názov a logo (Matej 2026-12-04, zmena názvu 2026-12-13; úloha 095)
+- Appka sa volá **Fuzzer** (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`). URL `/eventapp/`, repo, kľúče `localStorage` a interné identifikátory ostávajú „eventapp“.
+- Ikona „zz“: dve „z“ spojené do blesku, `#0B0A0F` na ružovej `#FF4D8D`. Zdroj: `docs/design/brand/fuzzer/` (README, PNG, SVG, favicon); `docs/design/brand/fuzz/` je archív. V appke `web/public/icons/` (manifest: `icon-192/512.png` purpose `any`, `icon-maskable-192/512.png` purpose `maskable`, `fuzzer-icon.svg`; `<head>`: `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`).
+- `theme_color` / `background_color` ostávajú `#111118` (README navrhuje `#0B0A0F` – nezmenené bez rozhodnutia Mateja).
+- Logo s nápisom (lockup) sa v UI nepoužíva. V appke len: **uvítanie onboardingu** (A1, časť 7c) a **podpis v Môj účet** (C2): na konci obsahu obrazovky (scrolluje sa s ním, nie prilepený), vycentrovaný malý šedý podpis – ikona 16 px (štvorec `#8E8AA6`, znak `#111118`) a nápis „fuzzer“ 12 px na výšku vedľa seba v `#8E8AA6`, pod ním text verzie 11 px `#8E8AA6`: „verzia 4. 12. 2026“ (CZ „verze 4. 12. 2026“, EN „version Dec 4, 2026“) = dátum buildu/nasadenia v Prahe.
+
 ### Farby
 | Účel | Farba | Tmavá dvojica (text/ikona na farbe) |
 |---|---|---|
@@ -266,6 +272,8 @@ Prechod medzi krokmi: posun do strany ~200 ms. Späť = predošlý krok; na uví
 **Zmena 2026-11-22 (Matej, úloha 091) – platí pred textom vyššie a pred blokom 087 v časti 4, kde sa líši:** (1) **Skóre:** s vybratými typmi a **bez obľúbených žánrov** je žánrová časť **20** (nie 40) – typ sám na ✦ nestačí, ✦ = sediaci typ + obľúbené miesto (20 + 20); **len typy** (bez obľúbených miest aj žánrov) → skóre **0** (ruší sa výnimka „sediaci typ stačí na ✦“ z 087); akcia bez žánrov pri používateľovi so žánrami ostáva 40; bez vybratých typov bez zmeny. (2) **Pre teba pri „len typy“:** zapnutý čip a používateľ má len typy → rovnaká karta ako pri chýbajúcich preferenciách (080) s textom sk „Pridaj obľúbené žánre alebo miesta a označíme ti akcie, ktoré ťa budú baviť ✦“, cs „Přidej oblíbené žánry nebo místa a označíme ti akce, které tě budou bavit ✦“, en „Add favourite genres or places and we'll mark events you'll enjoy ✦“, tlačidlo Nastaviť / Nastavit / Set up → Preferencie akcií; bez akýchkoľvek preferencií ostáva text 080. (3) **Aspoň jeden typ je povinný:** v onboardingu v kroku **Typy** sa „Preskočiť“ **nezobrazuje** a „Ďalej“ bez typu sa zatrasie (080); preskočiť celý onboarding na uvítaní (s potvrdením) ostáva. V **Preferenciách akcií** sa posledný vybratý typ nedá zrušiť – ťuk naň zatrasie kartou typu (~300 ms, + vibrácia), výber ostane; kultúra so zrušenými všetkými podtypmi ostáva vybratá bez podtypov.
 
 **Zmena 2026-11-23 (Matej 2026-11-22 16:27, úloha 092) – platí pred blokmi vyššie, kde sa líši:** typ **kultúra bez vybratých podtypov** dáva kultúrnej časti skóre **20** (nie 40), rovnako ako hudba bez obľúbených žánrov – kultúra sama na ✦ nestačí, ✦ = kultúra + obľúbené miesto (20 + 20). Podtyp kultúry medzi vybratými ostáva 80, iný podtyp 0.
+
+**Zmena 2026-12-04 (Matej, úloha 095, variant A1) – platí pred bodom 1 vyššie:** na uvítaní je nad nadpisom „Kam dnes večer?“ **len ikona appky** (`fuzzer-icon.svg`, zaoblený štvorec 72 px), bez nápisu; nahrádza rad štyroch kruhov typov. Zvyšok obrazovky bez zmeny.
 
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.

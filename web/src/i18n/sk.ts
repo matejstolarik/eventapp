@@ -73,6 +73,7 @@ export const sk = {
     title: 'Môj účet',
     going: 'Akcie',
     noGoing: 'Žiadne uložené akcie',
+    version: 'verzia',
     language: 'Jazyk',
     languages: { sk: 'Slovenčina', cs: 'Čeština', en: 'English' }
   },

@@ -3,18 +3,22 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Task 095: build date in Prague local time (sv-SE gives YYYY-MM-DD), shown as the app version
+const BUILD_DATE = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' })
+
 export default defineConfig({
   base: '/eventapp/',
+  define: { __BUILD_DATE__: JSON.stringify(BUILD_DATE) },
   // Task 075: the app imports data/genre_hierarchy.json from the repo root
   server: { fs: { allow: ['..'] } },
   plugins: [
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['icons/*.svg', 'icons/*.png'],
+      includeAssets: ['icons/*.svg', 'icons/*.png', 'icons/*.ico'],
       manifest: {
-        name: 'EventApp Praha',
-        short_name: 'EventApp',
+        name: 'Fuzzer',
+        short_name: 'Fuzzer',
         description: 'Akcie v obľúbených podnikoch v Prahe',
         theme_color: '#111118',
         background_color: '#111118',
@@ -23,9 +27,11 @@ export default defineConfig({
         start_url: '/eventapp/',
         scope: '/eventapp/',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/fuzzer-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
         ]
       },
       workbox: {

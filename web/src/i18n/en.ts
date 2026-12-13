@@ -73,6 +73,7 @@ export const en = {
     title: 'My account',
     going: 'Events',
     noGoing: 'No saved events',
+    version: 'version',
     language: 'Language',
     languages: { sk: 'Slovenčina', cs: 'Čeština', en: 'English' }
   },

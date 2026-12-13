@@ -7,6 +7,7 @@ import { joinDot, formatDateDMY } from '../core/dot'
 import { SparkleIcon, useImageFallback } from '../components/EventRow'
 import { thumbCandidates } from '../core/eventImage'
 import { safeTop } from '../core/viewport'
+import { FuzzerSignature } from '../components/Brand'
 
 interface Props {
   data: EventsData | null
@@ -140,6 +141,9 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
             ))}
           </div>
         </section>
+
+        {/* Task 095 (C2): brand signature + version, scrolls with the content */}
+        <FuzzerSignature lang={lang} />
       </div>
     </div>
   )

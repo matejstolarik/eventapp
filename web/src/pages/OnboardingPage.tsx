@@ -7,12 +7,13 @@ import { getPreferences, setPreferences, setOnboardingDone, setStoredPeriod, typ
 import { preferenceGenres, hasMusicType, stepHasPick, type PickStep } from '../core/preferences'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import {
-  TypeCircle, PlaceSearch, PlacesList, placesFor, TypesPicker, GenresPicker, GenreCounter, PREF_TYPE_ORDER, reducedMotion,
+  PlaceSearch, PlacesList, placesFor, TypesPicker, GenresPicker, GenreCounter, reducedMotion,
 } from '../components/PrefPickers'
 import { ForYouChip } from '../components/ForYouChip'
 import { FilterButton } from '../components/FilterButton'
 import { OutlinedSparkleIcon } from '../components/EventRow'
 import { fixedBottom } from '../core/viewport'
+import { FuzzerIcon } from '../components/Brand'
 
 // Onboarding on a new install (docs/design.md 7c, task 079).
 
@@ -193,9 +194,8 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
   if (step === 'welcome') {
     body = (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 18 }}>
-        <div style={{ display: 'flex', gap: 12 }}>
-          {PREF_TYPE_ORDER.map(type => <TypeCircle key={type} type={type} size={52} filled />)}
-        </div>
+        {/* Task 095 (A1): app icon replaces the four type circles */}
+        <FuzzerIcon size={72} />
         <h1 style={{ margin: '10px 0 0', fontFamily: HEAD, fontSize: 34, fontWeight: 700, lineHeight: 1.1, color: '#F4F2FF' }}>{t.welcomeTitle}</h1>
         <p style={{ margin: 0, maxWidth: 320, fontSize: 16, lineHeight: 1.45, color: '#B9B6CC' }}>{t.welcomeText}</p>
       </div>
