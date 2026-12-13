@@ -21,7 +21,7 @@ export default defineConfig({
         short_name: 'Fuzzer',
         description: 'Akcie v obľúbených podnikoch v Prahe',
         theme_color: '#111118',
-        background_color: '#111118',
+        background_color: '#FF4D8D',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/eventapp/',
