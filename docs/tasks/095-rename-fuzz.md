@@ -37,3 +37,40 @@ Zadal: hlavný chat (Matej), 2026-12-04. **Len appka** (`web/`) – pipeline nes
 - Snímky `docs/tasks/095/home.jpg`, `docs/tasks/095/onboarding-welcome.jpg` (`?dbg=onboarding`), `docs/tasks/095/account.jpg` (390 × 844, JPEG 80).
 - V reporte upozorni: **nainštalovaná PWA na telefóne si novú ikonu a názov nemusí načítať hneď** (Android ich obnovuje periodicky, iPhone často až po odstránení a novom pridaní na plochu) – Matej to povie kamarátom.
 - `## Report` podľa `CLAUDE.md`.
+
+## Report
+
+**Dátum:** 2026-12-13. **Commity:** `d2c4b06` (práca), report v nasledujúcom commite. **Stav:** hotové.
+
+### Čo je hotové
+- **Ikony** z `docs/design/brand/fuzzer/` (PNG/favicon bajtovo rovnaké ako `fuzz/`, overené `cmp`) prenesené do `web/public/icons/`: `icon-192.png`, `icon-512.png` (prepísané), nové `icon-maskable-192/512.png`, `apple-touch-icon.png`, `favicon.ico`, `favicon.svg`, `fuzzer-icon.svg`. Starý `icons/icon.svg` → `git rm`. `docs/design/brand/fuzz/` ostáva ako archív.
+- **Manifest** (`web/vite.config.ts`): `name`/`short_name` „Fuzzer“; ikony `icon-192/512` purpose `any`, `icon-maskable-192/512` purpose `maskable`, `fuzzer-icon.svg` `sizes: any` purpose `any` (dnešné „any maskable“ zrušené); `includeAssets` doplnené o `icons/*.ico`.
+- **`<head>`** (`web/index.html`): `favicon.ico` (sizes any), `favicon.svg`, `apple-touch-icon.png` s cestou `/eventapp/icons/…`; `<title>` a `apple-mobile-web-app-title` „Fuzzer“.
+- **Zmenené miesta s „EventApp“:** `web/index.html` (`<title>EventApp Praha</title>`, `apple-mobile-web-app-title`), `web/vite.config.ts` (manifest `name` „EventApp Praha“, `short_name` „EventApp“). Vo viditeľných textoch appky (`web/src/i18n/*`, komponenty) „EventApp“ nebol nikde.
+- **Logo v appke** (nový `web/src/components/Brand.tsx`, tvary skopírované zo SVG v `brand/fuzzer/`, menia sa len farby):
+  - Onboarding, uvítanie (A1): ikona 72 px namiesto štyroch kruhov typov (`OnboardingPage.tsx`).
+  - Môj účet (C2): na konci obsahu (scrolluje sa) šedý podpis – ikona 16 px (`#8E8AA6`, znak `#111118`) + nápis „fuzzer“ 12 px `#8E8AA6`, pod ním 11 px „verzia 13. 12. 2026“ / „verze …“ / „version Dec 13, 2026“.
+  - Dátum verzie = dátum buildu v Prahe (`__BUILD_DATE__` cez `define` vo `vite.config.ts`).
+- **Docs:** `docs/design.md` sekcia 1 (nový odsek „Názov a logo“ vrátane podpisu v Môj účet) a blok zmeny v 7c; riadok v `docs/decisions.md` (2026-12-04).
+- Nový test `web/src/components/Brand.test.ts` (formát dátumu verzie), skript snímok `tests/playwright/screenshots-095.spec.ts`.
+
+### Rozhodnuté samostatne
+- **Nemenené:** URL `/eventapp/`, repo, kľúče `localStorage`, `PRODID:-//EventApp//Praha//EN` v exporte `.ics` (`web/src/core/calendar.ts`) – interný identifikátor, používateľ ho nevidí; manifest `description` (neobsahuje názov).
+- Ikony ostali v `web/public/icons/` (aj favicony), nie v koreni – jedno miesto, cesty s `base` `/eventapp/`.
+- Logo sa kreslí ako inline SVG (bez sťahovania súboru, funguje offline bez preblikávania). Nápis „fuzzer“ = krivky z `fuzzer-logo-lockup-white.svg`, výška celého nápisu 12 px, medzera ikona–nápis 5 px (pomer z lockupu ≈ 4 px).
+- Formát dátumu verzie v EN „Dec 13, 2026“ (zadanie: „miestny formát jazyka“); SK/CZ `13. 12. 2026` ako zvyšok appky.
+- **`theme_color` / `background_color` ostávajú `#111118`.** README v `brand/fuzzer/` navrhuje `#0B0A0F` – nezmenené, rozhodnutie je na Matejovi.
+
+### Overenie
+- `npm test -- --reporter=dot`: 21 súborov, **307 testov prešlo**. `npm run build` OK.
+- `dist/manifest.webmanifest`: `name`/`short_name` „Fuzzer“, 4 PNG ikony s `any`/`any`/`maskable`/`maskable` + SVG. `dist/index.html`: favicon.ico, favicon.svg, apple-touch-icon s `/eventapp/icons/…`.
+- **`deploy-app`** beh 49154219952: success (2026-12-13 19:53 UTC). Nasadená appka (`curl -s -o /dev/null -w '%{http_code}'`): `https://matejstolarik.github.io/eventapp/` 200, `manifest.webmanifest` 200, `icons/favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `fuzzer-icon.svg` – všetky **200**. Nasadený manifest: `"name":"Fuzzer"`, `"short_name":"Fuzzer"`, purpose any, any, maskable, maskable, any; `<title>Fuzzer</title>`, `apple-mobile-web-app-title` „Fuzzer“.
+- Snímky (Playwright, `cd web; $env:NODE_PATH="D:\AI\eventapp\web\node_modules"; npx playwright test screenshots-095 --reporter=dot`; lokálny dev server, dáta z Pages): `docs/tasks/095/home.jpg`, `onboarding-welcome.jpg`, `account.jpg` (390 × 844, JPEG 80). Test overuje `<title>` „Fuzzer“ a text verzie v podpise.
+- Pipeline sa nespúšťala (úloha mení len `web/`), dátové čísla sa preto neuvádzajú.
+
+### Upozornenie pre kamarátov
+Nainštalovaná PWA na telefóne si novú ikonu a názov **nemusí načítať hneď**: Android ich obnovuje periodicky (môže trvať dni), na iPhone sa často zmenia až po odstránení appky z plochy a novom pridaní („Pridať na plochu“). Obľúbené a preferencie zostávajú (kľúče sa nemenili).
+
+### Otvorené
+- `theme_color` / `background_color` `#0B0A0F` podľa README – čaká na rozhodnutie Mateja.
+- Obsah textu verzie (dátum nasadenia) Matej výslovne nepotvrdil (návrh hlavného chatu).
