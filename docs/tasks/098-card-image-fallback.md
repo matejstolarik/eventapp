@@ -16,7 +16,7 @@ Zadal: hlavný chat (Matej), 2026-12-13. Appka, `deploy-app` a pipeline (pozri �
 > 3. Obnov dáta: jeden beh pipeline (`daily.yml`) po oprave – tu výnimočne áno, lebo ide o obnovu obrázkov. Over na Pages počet 0 B náhľadov budúcich akcií = 0 (príkaz do reportu).
 > 4. Kontrola do denného behu: ak je po nasadení v `site/img` viac ako 5 súborov s 0 B, alert (GitHub issue `alert`), ako ostatné alerty.
 >
-> Časti 1–2 nižšie (poradie kandidátov, jeden opakovaný pokus) ostávajú ako poistka. Úloha teda **mení aj pipeline a workflow**, nie len appku.
+> **Matej 2026-12-13 21:12: „chcem len aby to fungovalo ako predtým“ → robí sa len časť 0. Časti 1–2 nižšie (zmena poradia obrázkov na karte a opakovaný pokus v appke) sa NEROBIA – appka (`web/`) sa nemení.** Zmeny len v `deploy-app.yml`, v pipeline pri cache náhľadov a nový alert; nič iné v pipeline ani v dátach nemeň. Pred behom pipeline over, že žiadny iný beh (`daily.yml`, `deploy-app`) práve nebeží.
 
 **Čítaj:** `.github/workflows/deploy-app.yml`, `.github/workflows/daily.yml` (cache náhľadov), `pipeline` – generovanie náhľadov (`grep -rn "event images" pipeline`), `web/src/core/eventImage.ts`, `web/src/components/EventRow.tsx` (`useImageFallback`, `EventImage43`), použitia `thumbCandidates` (`grep -rn thumbCandidates web/src`), `docs/design.md` – časť o obrázku akcie / task 082.
 
