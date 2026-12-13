@@ -1550,8 +1550,8 @@
       "https://www.venuse-ve-svehlovce.cz/o-nas/",
       "https://www.venuse-ve-svehlovce.cz/festivaly/"
     ],
-    "image_url": "https://www.venuse-ve-svehlovce.cz/wp-content/uploads/2023/08/1033721-800.webp",
-    "image_source": "https://www.venuse-ve-svehlovce.cz/o-nas/",
+    "image_url": "https://www.venuse-ve-svehlovce.cz/wp-content/uploads/2023/08/foto1.png",
+    "image_source": "https://www.venuse-ve-svehlovce.cz",
     "sources": [
       {
         "type": "html",
@@ -1641,8 +1641,8 @@
       "https://www.studiohrdinu.cz/o-nas/",
       "https://www.studiohrdinu.cz/kontakty/"
     ],
-    "image_url": null,
-    "image_source": null,
+    "image_url": "https://static.goout.cloud/studiohrdinucz/2014/08/5757d1_30d4c009901d49dc843028fcc756d7ff.jpg_srz_p_709_473_85_22_0.50_1.20_0.00.jpg",
+    "image_source": "https://studiohrdinu.cz/en/kontakty/",
     "sources": [
       {
         "type": "html",
