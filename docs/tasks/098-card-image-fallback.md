@@ -32,3 +32,39 @@ Zadal: hlavný chat (Matej), 2026-12-13. Appka, `deploy-app` a pipeline (pozri �
 - Jednotkový test poradia kandidátov a opakovania (mock chyby obrázka).
 - Over `deploy-app`. Screenshoty netreba.
 - Do reportu: zmenené súbory, výsledok testov, hash, potvrdenie deployu. Zápis do `docs/decisions.md`.
+
+## Report
+
+**2026-12-13 – hotovo (časť 0). Časti 1–2 sa podľa Mateja nerobili, `web/` bez zmeny.** Commit `483d80d` (oprava), report v nasledujúcom commite.
+
+### 1. Kde vznikli prázdne súbory
+Stiahnuté artefakty Pages (`gh run download <run> -n github-pages`, `tar -xf artifact.tar`, `find img -name '*.jpg' -size 0 | wc -l`):
+
+| beh | jpg spolu | 0 B spolu | `img/events/*.jpg` | `img/events/detail` | `img/venues/**` |
+|---|---|---|---|---|---|
+| denný 49151381578 (nasadený 19:26–19:31 UTC) | 1876 | **0** | 0 | 0 | 0 |
+| `deploy-app` 49154219952 (sťahoval 19:36–19:46 UTC) | 1871 | **535** | 272 | 260 | 3 |
+
+Cache `event-thumbs-*` aj generovanie náhľadov sú v poriadku (denný artefakt vzniká z cache + nových súborov a nemá žiadny 0 B súbor). Zdroj je `deploy-app`: 5 minút po nasadení denného behu Pages na časť požiadaviek vrátil HTTP 200 s prázdnym telom, `curl -sf` to berie ako úspech („Event images fetched: 1781“) a prázdne súbory sa nasadili.
+
+### 2. Oprava
+- `.github/workflows/deploy-app.yml` (obe slučky – obrázky podnikov aj akcií): po `curl` kontrola `[ -s file ]`; 0 B → jeden opakovaný pokus po 2 s, potom súbor zmazať a zalogovať („Warning: empty file (0 B) … deleted, not deployed“, súčet „Empty files deleted: N“). Overené lokálnou simuláciou s falošným `curl` (dobrý / prázdny / chyba → 1 stiahnutý, 1 zmazaný, 1 warning).
+- `pipeline/thumbs.py`: `_nonempty()` – 0 B súbor v cache (akcie aj podniky) = chýbajúci, vygeneruje sa znova. Test `test_empty_cached_file_is_regenerated`.
+- `pipeline/alerts.py`: denný beh po nasadení spočíta 0 B súbory v `site/img`; > 5 → issue `alert` s kľúčom `empty-images`, zatvorí ho denný beh s ≤ 5. Testy `tests/test_alerts_098.py`. Doplnené `docs/report-rules.md`.
+- `pytest -q`: 763 passed, 2 skipped.
+
+### Rozhodnuté samostatne
+- Jeden opakovaný pokus v `deploy-app` pred zmazaním (zadanie žiadalo len zmazať) – zmazaný súbor by na Pages chýbal až do ďalšieho denného behu. Zapísané v `docs/decisions.md`.
+- Nový skript `tests/check_empty_images_098.py` na overenie Pages (HEAD požiadavky po jednej).
+
+### 3. Obnova dát – beh pipeline
+Pred behom nebežal žiadny iný beh (`gh run list`). Denný beh **49158992204** (workflow_dispatch) – success. Log: `event images: new=2 cache=889 errors=1 deferred=0`, `Wrote 956 events to site/events.json`, `empty files in site/img: 0`.
+
+Overenie na Pages (`python tests/check_empty_images_098.py`, events.json `generated_at 2026-12-13T21:33:20+01:00`, 948 budúcich akcií):
+- pred behom: `image_thumb` 885, **0 B = 272**, nenájdené 1; `image_detail` 0 B = 259
+- po behu: `image_thumb` 886, **0 B = 0**, nenájdené 0; `image_detail` 886, 0 B = 0, nenájdené 0
+- príklad: https://matejstolarik.github.io/eventapp/img/events/cross-club-2026-12-14-los-tekkenos.jpg – predtým `content-length: 0`, teraz nenulový.
+
+### Otvorené
+- Alerty z tohto behu (nesúvisia s 098): #34 `lucerna-music-bar/lucerna` 0 akcií, #33 `klub-007-strahov/eventon` 0 akcií, pokles `el-magico` na 6 (issue už otvorené). Treba preveriť v samostatnej úlohe.
+- Nová logika `deploy-app` sa v reálnom behu prejaví až pri najbližšej zmene `web/` (workflow sa tento task nespúšťal, appka sa nemenila).
