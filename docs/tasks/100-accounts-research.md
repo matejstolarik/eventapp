@@ -42,7 +42,7 @@ Podľa `docs/tasks/README.md`; čísla a ceny len z oficiálnych stránok s URL 
 
 ## Report
 
-**Dátum:** 2026-12-13. Commit: pozri koniec reportu. Len prieskum – žiadny kód, žiadne registrácie, pipeline sa nespúšťal.
+**Dátum:** 2026-12-13. Commit: e426b83 (report). Len prieskum – žiadny kód, žiadne registrácie, pipeline sa nespúšťal.
 
 Všetky ceny a limity sú z oficiálnych stránok, overené **2026-12-13** (čítané nástrojom WebFetch). Citáty sú krátke (originál v angličtine). Čo sa nepodarilo prečítať, je označené **NEOVERENÉ**.
 
