@@ -2,7 +2,7 @@
 
 ## Zadanie
 
-> **Aktualizácia 2026-12-13 (Matej, pred spustením): meno appky je „Fuzzer“, nie „Fuzz“.** Všade v tejto úlohe, kde je „Fuzz“ ako meno appky (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`, texty v UI), použi **„Fuzzer“**. Nápis v podpise Môj účet (2b, C2) je **„fuzzer“** malými. Ikona „zz“ sa nemení. Ak Matej nahrá nové exporty (`fuzzer-icons.zip`) do `docs/design/brand/fuzzer/`, ber ich odtiaľ; inak platia súbory v `docs/design/brand/fuzz/` (ikony sú rovnaké). Názov súboru úlohy ostáva.
+> **Aktualizácia 2026-12-13 (Matej, pred spustením): meno appky je „Fuzzer“, nie „Fuzz“.** Všade v tejto úlohe, kde je „Fuzz“ ako meno appky (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`, texty v UI), použi **„Fuzzer“**. Nápis v podpise Môj účet (2b, C2) je **„fuzzer“** malými. Ikona „zz“ sa nemení. Nové exporty sú v **`docs/design/brand/fuzzer/`** (`fuzzer-icons.zip`, 2026-12-13) – ber všetko odtiaľ, vrátane README; PNG a favicon sú bajtovo rovnaké ako vo `fuzz/`, SVG sú premenované (`fuzzer-icon.svg`, `fuzzer-icon-maskable.svg`). Starý priečinok `docs/design/brand/fuzz/` nechaj v repe ako archív. Názov súboru úlohy ostáva.
 
 Zadal: hlavný chat (Matej), 2026-12-04. **Len appka** (`web/`) – pipeline nespúšťaj, over `deploy-app`. Spustiť **po 093** (094 je len prieskum a môže ísť pred alebo po).
 
