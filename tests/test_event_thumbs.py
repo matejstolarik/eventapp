@@ -256,3 +256,30 @@ def test_event_detail_size(tmp_path, monkeypatch, size, expected):
         generate_event_images([_make_event("evs")])
     assert event_detail_size("evs") == expected
     assert event_detail_size("missing") is None
+
+
+def test_empty_cached_file_is_regenerated(tmp_path, monkeypatch):
+    """Task 098: a 0-byte JPEG in the cache (hash file still valid) counts as
+    missing and is generated again."""
+    monkeypatch.chdir(tmp_path)
+    img_bytes = _make_image_bytes()
+
+    with patch("urllib.request.urlopen") as mock_open:
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = img_bytes
+        mock_resp.__enter__ = lambda s: s
+        mock_resp.__exit__ = MagicMock(return_value=False)
+        mock_open.return_value = mock_resp
+
+        from pipeline.thumbs import generate_event_images
+        generate_event_images([_make_event("ev98")])
+        thumb = tmp_path / "site" / "img" / "events" / "ev98.jpg"
+        detail = tmp_path / "site" / "img" / "events" / "detail" / "ev98.jpg"
+        thumb.write_bytes(b"")
+        calls = mock_open.call_count
+
+        result = generate_event_images([_make_event("ev98")])
+
+    assert mock_open.call_count == calls + 1
+    assert thumb.stat().st_size > 0 and detail.stat().st_size > 0
+    assert result["ev98"] == ("img/events/ev98.jpg", "img/events/detail/ev98.jpg")

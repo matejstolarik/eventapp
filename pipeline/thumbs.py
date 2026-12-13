@@ -85,6 +85,15 @@ VENUE_CARD_DIR = THUMB_DIR / "card"      # task 082: 640x480, same as event thum
 VENUE_DETAIL_DIR = THUMB_DIR / "detail"  # task 082: uncropped, longer side <= 1200 px
 
 
+def _nonempty(path: pathlib.Path) -> bool:
+    """True when the file exists and is not empty.  Task 098: a 0-byte JPEG in
+    the cache counts as missing and is generated again."""
+    try:
+        return path.stat().st_size > 0
+    except OSError:
+        return False
+
+
 def _image_size(path: pathlib.Path) -> "list[int] | None":
     """[width, height] of a written JPEG; None when missing or unreadable."""
     if not path.exists():
@@ -149,7 +158,7 @@ def generate_venue_images(venues: list[dict]) -> dict[str, dict]:
                        _event_hash(image_url, "detail"), f"img/venues/detail/{vid}.jpg"),
         }
         missing = [k for k, (jpg, hp, h, _) in outputs.items()
-                   if not (jpg.exists() and hp.exists() and hp.read_text().strip() == h)]
+                   if not (_nonempty(jpg) and hp.exists() and hp.read_text().strip() == h)]
         try:
             if missing:
                 data = _download(image_url)
@@ -276,7 +285,7 @@ def generate_event_images(events: list[dict], fallbacks: "dict | None" = None,
                        f"img/events/detail/{eid}.jpg"),
         }
         missing = [k for k, (jpg, hp, _) in outputs.items()
-                   if not (jpg.exists() and hp.exists()
+                   if not (_nonempty(jpg) and hp.exists()
                            and hp.read_text().strip() == _event_hash(image_url, k))]
         if not missing:
             result[eid] = (outputs["thumb"][2], outputs["detail"][2])

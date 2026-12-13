@@ -53,6 +53,7 @@ jobs:
         # Download each image_thumb, image_card and image_detail (task 082) listed in events.json venues
         # so the UI has them after a UI-only deploy.
         # Missing files are skipped with a warning; failures never abort the deploy.
+        # task 098: 0-byte responses are retried once, then deleted (never deployed).
         run: |
           if [ ! -f site/events.json ]; then
             echo "No events.json — skipping venue thumbnail fetch"
@@ -70,15 +71,30 @@ jobs:
           fi
           BASE="https://matejstolarik.github.io/eventapp"
           COUNT=0
+          EMPTY=0
           while IFS= read -r thumb; do
             dir="site/$(dirname "$thumb")"
             mkdir -p "$dir"
-            if curl -sf "$BASE/$thumb" -o "site/$thumb"; then
+            # task 098: Pages can answer HTTP 200 with 0 bytes shortly after a deploy;
+            # one retry, then a still empty file is deleted and never deployed.
+            ok=0
+            for attempt in 1 2; do
+              if curl -sf "$BASE/$thumb" -o "site/$thumb" && [ -s "site/$thumb" ]; then
+                ok=1; break
+              fi
+              [ "$attempt" = 1 ] && sleep 2
+            done
+            if [ "$ok" = 1 ]; then
               COUNT=$((COUNT + 1))
+            elif [ -f "site/$thumb" ]; then
+              rm -f "site/$thumb"
+              EMPTY=$((EMPTY + 1))
+              echo "Warning: empty file (0 B) for $thumb — deleted, not deployed"
             else
               echo "Warning: could not fetch $thumb"
             fi
           done <<< "$THUMBS"
+          echo "Empty files deleted: $EMPTY"
           echo "Venue thumbnails fetched: $COUNT"
 
       - name: Fetch event thumbnails and detail images (preserve pipeline images)
@@ -86,6 +102,7 @@ jobs:
         # UI-only deploy (image_detail added after task 071: without it the event page got a 404,
         # fell back to image_url and flashed).
         # Missing files are skipped with a warning; failures never abort the deploy.
+        # task 098: 0-byte responses are retried once, then deleted (never deployed).
         run: |
           if [ ! -f site/events.json ]; then
             echo "No events.json — skipping event thumbnail fetch"
@@ -103,15 +120,30 @@ jobs:
           fi
           BASE="https://matejstolarik.github.io/eventapp"
           COUNT=0
+          EMPTY=0
           while IFS= read -r thumb; do
             dir="site/$(dirname "$thumb")"
             mkdir -p "$dir"
-            if curl -sf "$BASE/$thumb" -o "site/$thumb"; then
+            # task 098: Pages can answer HTTP 200 with 0 bytes shortly after a deploy;
+            # one retry, then a still empty file is deleted and never deployed.
+            ok=0
+            for attempt in 1 2; do
+              if curl -sf "$BASE/$thumb" -o "site/$thumb" && [ -s "site/$thumb" ]; then
+                ok=1; break
+              fi
+              [ "$attempt" = 1 ] && sleep 2
+            done
+            if [ "$ok" = 1 ]; then
               COUNT=$((COUNT + 1))
+            elif [ -f "site/$thumb" ]; then
+              rm -f "site/$thumb"
+              EMPTY=$((EMPTY + 1))
+              echo "Warning: empty file (0 B) for $thumb — deleted, not deployed"
             else
               echo "Warning: could not fetch $thumb"
             fi
           done <<< "$THUMBS"
+          echo "Empty files deleted: $EMPTY"
           echo "Event images fetched: $COUNT"
 
       - name: Copy web app into site/

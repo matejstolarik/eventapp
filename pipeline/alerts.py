@@ -12,6 +12,8 @@ Raised only for:
     unknown in a run.
   - an active venue without an image (no image_url, or the image could
     not be downloaded: image_card null) (key  venue-image:<venue>, task 085),
+  - more than EMPTY_IMAGES_MAX empty (0-byte) files in site/img after the
+    daily deploy (key  empty-images, task 098),
 One open issue per key: while it is open, a repeated problem adds a comment;
 when the problem is gone, the run closes the issue with a comment.
 Rules and ignore list: docs/report-rules.md, data/report_ignore.json.
@@ -40,6 +42,8 @@ DROP_RATIO = 0.5
 BUDGET_EPS_USD = 0.005
 LOW_CREDIT_USD = 0.20
 IGNORE_PATH = pathlib.Path("data/report_ignore.json")
+IMG_DIR = pathlib.Path("site/img")
+EMPTY_IMAGES_MAX = 5        # task 098
 MARKER = re.compile(r"<!-- alert-key: (.+?) -->")
 WORKFLOW_NAMES = {"daily": "Denný beh pipeline", "deploy-app": "Nasadenie appky"}
 
@@ -138,6 +142,22 @@ def venue_image_alerts(latest: dict, ignore: set[str]) -> list[dict]:
     return out
 
 
+def count_empty_images(img_dir: pathlib.Path = IMG_DIR) -> int | None:
+    """Number of 0-byte files under img_dir; None when the folder is missing."""
+    if not img_dir.is_dir():
+        return None
+    return sum(1 for f in img_dir.rglob("*") if f.is_file() and f.stat().st_size == 0)
+
+
+def empty_image_alerts(count: int | None) -> list[dict]:
+    if count is None or count <= EMPTY_IMAGES_MAX:
+        return []
+    return [_alert("empty-images", f"⚠ Prázdne obrázky na webe: {count}",
+                   f"V nasadenom `site/img` je {count} súborov s 0 bajtmi (limit"
+                   f" {EMPTY_IMAGES_MAX}). Prehliadač ich nezobrazí – karty ukážu obrázok"
+                   " miesta namiesto obrázka akcie (task 098).")]
+
+
 def workflow_alert(workflow: str, run_url: str | None) -> dict:
     name = WORKFLOW_NAMES.get(workflow, workflow)
     link = f" Beh: {run_url}" if run_url else ""
@@ -146,7 +166,8 @@ def workflow_alert(workflow: str, run_url: str | None) -> dict:
 
 
 def compute(workflow: str, job_status: str, latest: dict | None, history: list[dict],
-            ignore: set[str], run_url: str | None = None) -> tuple[list[dict], set[str]]:
+            ignore: set[str], run_url: str | None = None,
+            empty_images: int | None = None) -> tuple[list[dict], set[str]]:
     """-> (active alerts, prefixes of keys this run is allowed to close).
 
     latest = summary written by this run (None if the pipeline did not get
@@ -156,6 +177,9 @@ def compute(workflow: str, job_status: str, latest: dict | None, history: list[d
         alerts.append(workflow_alert(workflow, run_url))
     else:
         scope.add(f"workflow:{workflow}")
+    if workflow == "daily" and empty_images is not None:      # task 098
+        alerts += empty_image_alerts(empty_images)
+        scope.add("empty-images")
     if workflow == "daily" and latest and latest.get("venues"):
         alerts += source_alerts(latest, history, ignore)
         alerts += ai_alerts(latest)
@@ -240,8 +264,11 @@ def main(argv=None) -> int:
         run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/"
                    f"{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/"
                    f"{os.environ['GITHUB_RUN_ID']}")
+    empty = count_empty_images() if args.workflow == "daily" else None
+    if empty is not None:
+        print(f"empty files in {IMG_DIR}: {empty}")
     alerts, scope = compute(args.workflow, args.job_status, latest, history, load_ignore(),
-                            run_url)
+                            run_url, empty_images=empty)
     record_status(args.workflow, args.job_status, latest, today)
     for a in alerts:
         print(f"ALERT {a['key']}: {a['title']}")

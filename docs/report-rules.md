@@ -28,9 +28,10 @@ Spúšťa ich krok `Alerts` na konci `daily.yml` a `deploy-app.yml` (vždy, aj p
 | `ai:limit` | HTTP 402 od AI, minutý mesačný limit hľadaní, alebo mesačná cena AI ≥ rozpočet (5 $ od task 085, predtým 3 $) − 0,005 $ | ďalší denný beh bez toho |
 | `ai:low-credit` | zostatok kreditu DeepSeek < **0,20 $** (task 074) | denný beh so zisteným zostatkom ≥ 0,20 $ (pri nezistenom zostatku ostáva otvorené) |
 | `venue-image:<venue>` | aktívne miesto nemá `image_url`, alebo sa jeho obrázok nepodarilo stiahnuť (`image_card` je `null`) (task 085) | denný beh, v ktorom miesto obrázok má |
+| `empty-images` | po nasadení denného behu je v `site/img` viac ako 5 súborov s 0 B (task 098) | denný beh s najviac 5 prázdnymi súbormi |
 
 - Kľúč je v tele issue (`<!-- alert-key: … -->`). Kým je issue s kľúčom otvorené, opakovaný problém pridá komentár „Stále trvá“, nové issue nevznikne.
-- Denný beh zatvára len kľúče `workflow:daily`, `source:*`, `ai:limit`, `ai:low-credit` (to len pri zistenom zostatku), `venue-image:*` (len keď zhrnutie behu má pole `venue_images_missing`); `deploy-app` len `workflow:deploy-app`.
+- Denný beh zatvára len kľúče `workflow:daily`, `source:*`, `ai:limit`, `ai:low-credit` (to len pri zistenom zostatku), `venue-image:*` (len keď zhrnutie behu má pole `venue_images_missing`), `empty-images`; `deploy-app` len `workflow:deploy-app`.
 - Denný rozpočet behu (0,30 $) nie je upozornenie, je to bežné zastavenie.
 - Test: `workflow_dispatch` denného behu so vstupom `simulate_zero_source = <venue_id>` – zdroje podniku sa v zhrnutí zapíšu s 0 akciami (dáta sa nemenia).
 
