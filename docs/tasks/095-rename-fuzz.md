@@ -2,6 +2,8 @@
 
 ## Zadanie
 
+> **Aktualizácia 2026-12-13 (Matej, pred spustením): meno appky je „Fuzzer“, nie „Fuzz“.** Všade v tejto úlohe, kde je „Fuzz“ ako meno appky (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`, texty v UI), použi **„Fuzzer“**. Nápis v podpise Môj účet (2b, C2) je **„fuzzer“** malými. Ikona „zz“ sa nemení. Ak Matej nahrá nové exporty (`fuzzer-icons.zip`) do `docs/design/brand/fuzzer/`, ber ich odtiaľ; inak platia súbory v `docs/design/brand/fuzz/` (ikony sú rovnaké). Názov súboru úlohy ostáva.
+
 Zadal: hlavný chat (Matej), 2026-12-04. **Len appka** (`web/`) – pipeline nespúšťaj, over `deploy-app`. Spustiť **po 093** (094 je len prieskum a môže ísť pred alebo po).
 
 **Rozhodnutie (log `claude/decisions-log-7.md` 2026-12-03 a 2026-12-04):** pracovný názov appky **Fuzz**; v PWA a na ploche „Fuzz“. Finálna ikona „zz“ (dve „z“ spojené do blesku, `#0B0A0F` na `#FF4D8D`).
