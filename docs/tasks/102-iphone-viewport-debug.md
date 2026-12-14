@@ -30,3 +30,38 @@ Tlačidlá A / B / C v paneli prepnú variant okamžite (uložiť v `localStorag
 - Playwright WebKit (`iPhone 15 Pro`) – len že panel ide otvoriť a prepnúť varianty; **režim z plochy Playwright neemuluje**, napíš to v reporte.
 - Screenshoty netreba. Do reportu **návod pre Mateja** (3–4 kroky: aktualizovať appku, Môj účet, 5× ťuknúť na podpis, odfotiť panel pri A, B, C spolu s navigáciou dole).
 - `docs/decisions.md`: riadok o skrytej diagnostike. Finálnu opravu podľa výsledkov zadá hlavný chat ako ďalšiu úlohu.
+
+## Report
+
+**2026-12-14**, commit `378a664` (kód), report v nasledujúcom commite. Hotovo. Len appka – pipeline sa nespúšťala, dátové čísla sa neuvádzajú. Denný beh v ten deň skončil o 20:58 UTC (úspešne), nasadenie bežalo ~1,8 h po ňom.
+
+### Čo je hotové
+1. **Diagnostika otvoriteľná z plochy:** 5 rýchlych ťuknutí (medzera medzi ťuknutiami ≤ 1,5 s) na podpis „fuzzer“ / verziu v Môj účet zapne panel, ďalších 5 ho vypne (`web/src/core/viewport.ts` `createTapCounter`, `onSignatureTap`; `web/src/components/Brand.tsx`). Stav v `localStorage` `dbg-viewport` – panel ostáva po reštarte aj pri prepínaní obrazoviek (renderuje sa v `#app-root`). Iný vizuálny zásah nie je. `?dbg=viewport` z 093 naďalej funguje (teraz diagnostiku zapne a uloží).
+2. **Panel** (`web/src/components/DebugViewport.tsx`) – v strede obrazovky, polopriehľadný, okrem tlačidiel neprijíma dotyky. Riadky: variant, verzia (dátum nasadenia), `innerWidth×innerHeight`, `screen`, `visualViewport` výška / `offsetTop`, `documentElement.clientHeight`, rect `html`, `body`, `#root`, `#app-root`, `nav` (top / h / bottom), safe-area top/bottom, `--app-gap` (vypočítaná hodnota), `100vh / 100dvh / 100lvh / 100svh` v px (pomocný prvok; „–“ ak jednotka nie je podporovaná), `navigator.standalone` / `display-mode`, dpr, UA. Prepočet každú sekundu, pri resize a po prepnutí variantu.
+3. **Varianty A / B / C** – tlačidlá v paneli, okamžite (`localStorage` `dbg-viewport-variant`, trieda `vp-b` / `vp-c` na `<html>`, pravidlá v `web/src/styles/global.css`):
+   - A = stav 093 (`--app-gap` + `fixedBottom()`).
+   - B = `--app-gap` sa nenastaví (→ `fixedBottom()` = `px`), `html, body, #root` `height: 100vh`, `#app-root` `height: 100vh; bottom: auto` (!important, prebije inline štýl).
+   - C = `--app-gap` sa nenastaví, `html, body, #root` `height: calc(100% + env(safe-area-inset-top))`, `#app-root` ostáva `inset: 0`.
+   - Bez zapnutej diagnostiky vždy A → v prehliadači a na Androide sa nič nemení.
+
+### Rozhodnutia (samostatne)
+- Varianty cez triedu na `<html>` + CSS namiesto úpravy všetkých inline štýlov: `fixedBottom()` sa nemení, pre B/C stačí nenastaviť `--app-gap`. Menej zásahov, ľahko sa po finálnej oprave odstráni.
+- Okno pre 5 ťuknutí: medzera ≤ 1,5 s medzi ťuknutiami (pomalé ťukanie počítadlo vynuluje).
+- Pridaný aj riadok `nav` (rect spodnej navigácie) – priamo ukáže, či je navigácia za hranicou `innerHeight`.
+- Zapísané v `docs/decisions.md` (riadok 2026-12-14).
+
+### Overenie
+- `npm test -- --reporter=dot`: **21 súborov, 309 testov passed** (nové v `web/src/core/viewport.test.ts`: 5 ťuknutí zapne, ďalších 5 vypne, pomalé ťuknutia nie; variant bez diagnostiky = A, trieda `vp-c` zmizne).
+- `npm run build`: OK.
+- Playwright WebKit `iPhone 15 Pro` (`cd web; $env:NODE_PATH="D:\AI\eventapp\web\node_modules"; npx playwright test viewport-102 --reporter=list`, `tests/playwright/viewport-102.spec.ts`): **1 passed** – panel sa otvorí 5 ťuknutiami, A/B/C sa prepnú (trieda na `<html>`, text „variant: X“), po reload ostane zapnutý s variantom B, 5 ťuknutí ho vypne a trieda `vp-b` zmizne. **Režim z plochy (standalone) Playwright neemuluje** – v teste sú všetky tri varianty rovnaké (`#app-root` h 659, vh/dvh/lvh/svh 659), čo je očakávané; skutočný rozdiel ukáže len iPhone.
+- `deploy-app`: https://github.com/matejstolarik/eventapp/actions/runs/49412378716 – success (sha `378a664`). Nasadený bundle na https://matejstolarik.github.io/eventapp/ obsahuje `dbg-viewport-variant` a `vp-c`.
+- Screenshoty sa podľa zadania nerobili.
+
+### Návod pre Mateja (iPhone, appka z plochy)
+1. Otvor appku z plochy; ak sa ukáže výzva na aktualizáciu, potvrď ju (alebo appku zavri zo zoznamu aplikácií a otvor znova). V Môj účet má byť verzia „14. 12. 2026“.
+2. Choď na **Môj účet**, zroluj úplne dole a **5× rýchlo ťukni na sivý podpis „fuzzer“ / verziu** → v strede sa objaví zelený panel s tlačidlami A B C.
+3. Prepni na kartu **Miesta** (panel ostane), ťukni **A**, počkaj ~1 s a **odfoť celú obrazovku** (panel + navigácia dole). Potom to isté pre **B** a **C**. Ideálne aj na Mape.
+4. Pošli 3 (až 6) fotiek. Diagnostiku vypneš znova 5 ťuknutiami na podpis (variant sa potom vráti na A).
+
+### Otvorené
+- Finálnu opravu zadá hlavný chat podľa čísel z iPhonu; potom panel/varianty odstrániť alebo ponechať len panel.
