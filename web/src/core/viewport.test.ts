@@ -1,28 +1,41 @@
-import { describe, it, expect, vi } from 'vitest'
-import { computeAppGap, fixedBottom, safeTop, createTapCounter, onSignatureTap, isViewportDebug, activeVariant, setVariant } from './viewport'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { fixedBottom, safeTop, createTapCounter, onSignatureTap, isViewportDebug, installViewportFix, STANDALONE_CLASS } from './viewport'
 
-describe('computeAppGap (task 093)', () => {
-  const scr = { w: 393, h: 852 }
-  it('null outside iOS home-screen mode', () => {
-    expect(computeAppGap(undefined, { w: 393, h: 793 }, scr)).toBeNull()
-    expect(computeAppGap(false, { w: 393, h: 793 }, scr)).toBeNull()
+function stubDom(nav: object) {
+  const classes = new Set<string>()
+  const props = new Map<string, string>()
+  vi.stubGlobal('document', { documentElement: {
+    style: { setProperty: (k: string, v: string) => { props.set(k, v) }, removeProperty: (k: string) => { props.delete(k) } },
+    classList: {
+      toggle: (c: string, on: boolean) => { if (on) classes.add(c); else classes.delete(c) },
+      contains: (c: string) => classes.has(c),
+    },
+  } })
+  vi.stubGlobal('navigator', nav)
+  return { classes, props }
+}
+
+afterEach(() => { vi.unstubAllGlobals() })
+
+describe('iOS home-screen layout (task 103)', () => {
+  it('standalone: class set, no --app-gap', () => {
+    const { classes, props } = stubDom({ standalone: true })
+    installViewportFix()
+    expect(classes.has(STANDALONE_CLASS)).toBe(true)
+    expect(props.has('--app-gap')).toBe(false)
   })
-  it('gap = missing top safe area in standalone portrait', () => {
-    expect(computeAppGap(true, { w: 393, h: 793 }, scr)).toBe(59)
-  })
-  it('null when the window already fills the display', () => {
-    expect(computeAppGap(true, { w: 393, h: 852 }, scr)).toBeNull()
-  })
-  it('null for split view / not full width or too big a gap', () => {
-    expect(computeAppGap(true, { w: 320, h: 793 }, scr)).toBeNull()
-    expect(computeAppGap(true, { w: 393, h: 600 }, scr)).toBeNull()
-  })
-  it('landscape uses the short screen side', () => {
-    expect(computeAppGap(true, { w: 852, h: 372 }, scr)).toBe(21)
+  it('not standalone (Safari, Android): nothing set', () => {
+    for (const nav of [{}, { standalone: false }]) {
+      const { classes, props } = stubDom(nav)
+      installViewportFix()
+      expect(classes.size).toBe(0)
+      expect(props.size).toBe(0)
+    }
   })
   it('css helpers', () => {
-    expect(fixedBottom(28)).toBe('calc(28px - var(--app-gap, 0px))')
-    expect(safeTop(52)).toBe('calc(52px + env(safe-area-inset-top, 0px))')
+    expect(fixedBottom()).toBe('0px')
+    expect(fixedBottom(28)).toBe('28px')
+    expect(safeTop(52)).toBe('calc(52px + max(0px, env(safe-area-inset-top, 0px) - 40px))')
   })
 })
 
@@ -31,41 +44,22 @@ describe('hidden viewport diagnostics (task 102)', () => {
     const tap = createTapCounter(5, 1500)
     const hits = [0, 200, 400, 600, 800].map(t => tap(t))
     expect(hits).toEqual([false, false, false, false, true])
-    // next 5 taps toggle again
     expect([1000, 1200, 1400, 1600, 1800].map(t => tap(t))[4]).toBe(true)
-    // a pause resets the count
     const slow = createTapCounter(5, 1500)
     expect([0, 2000, 4000, 6000, 8000].some(t => slow(t))).toBe(false)
   })
-  it('signature taps turn the panel on and off; variant without diagnostics = A', () => {
-    // Minimal browser stubs (the test environment is node).
+  it('signature taps turn the panel on and off', () => {
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: (k: string, v: string) => { store.set(k, v) },
       removeItem: (k: string) => { store.delete(k) },
     })
-    const classes = new Set<string>()
-    vi.stubGlobal('document', { documentElement: {
-      style: { setProperty() {}, removeProperty() {} },
-      classList: {
-        toggle: (c: string, on: boolean) => { if (on) classes.add(c); else classes.delete(c) },
-        contains: (c: string) => classes.has(c),
-      },
-    } })
-    vi.stubGlobal('window', { innerWidth: 393, innerHeight: 852, screen: { width: 393, height: 852 },
-      dispatchEvent() { return true } })
-    vi.stubGlobal('navigator', {})
+    vi.stubGlobal('window', { dispatchEvent() { return true } })
     expect(isViewportDebug()).toBe(false)
     for (const t of [10_000, 10_100, 10_200, 10_300, 10_400]) onSignatureTap(t)
     expect(isViewportDebug()).toBe(true)
-    setVariant('C')
-    expect(activeVariant()).toBe('C')
-    expect(document.documentElement.classList.contains('vp-c')).toBe(true)
     for (const t of [10_500, 10_600, 10_700, 10_800, 10_900]) onSignatureTap(t)
     expect(isViewportDebug()).toBe(false)
-    expect(activeVariant()).toBe('A')
-    expect(document.documentElement.classList.contains('vp-c')).toBe(false)
-    vi.unstubAllGlobals()
   })
 })

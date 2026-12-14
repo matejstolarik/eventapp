@@ -27,11 +27,10 @@ html {
   overscroll-behavior-y: contain;
 }
 
-/* Task 102: layout variants, only active while the hidden viewport
-   diagnostics are on (see core/viewport.ts). */
-html.vp-b, html.vp-b body, html.vp-b #root { height: 100vh; }
-html.vp-b #app-root { height: 100vh !important; bottom: auto !important; }
-html.vp-c, html.vp-c body, html.vp-c #root { height: calc(100% + env(safe-area-inset-top, 0px)); }
+/* Task 103: iOS home-screen mode only (class set in core/viewport.ts):
+   100vh makes WebKit use the whole display, navigation at the real bottom. */
+html.ios-standalone, html.ios-standalone body, html.ios-standalone #root { height: 100vh; }
+html.ios-standalone #app-root { height: 100vh !important; bottom: auto !important; }
 
 body {
   font-family: 'Outfit', sans-serif;

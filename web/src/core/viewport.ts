@@ -1,49 +1,23 @@
-// Task 093: iPhone home-screen mode (viewport-fit=cover + black-translucent).
+// Task 103: iPhone home-screen mode (viewport-fit=cover + black-translucent).
 //
-// Reported on an iPhone with Dynamic Island, app started from the home screen:
-// the page is drawn from the very top of the display, but the fixed root
-// (inset: 0) is only "display height minus the top safe area" tall, so a black
-// strip of that height stays under the bottom navigation.
-//
-// Fix: in iOS standalone mode only, when the window is full-screen and shorter
-// than the display by at most a safe-area-sized gap, set --app-gap to that gap.
-// Fixed elements anchored to the bottom use fixedBottom(px) =
-// calc(px - var(--app-gap, 0px)), which moves them down to the real display
-// edge. Without the variable (browser, Android) the value is exactly px.
-// 100dvh / 100lvh are not used: in standalone mode they come from the same
-// (short) viewport, and 100lvh would hide the navigation under Safari's
-// toolbar in the normal browser.
+// Measured on an iPhone 15 (task 102): when html is 100vh tall, WebKit in
+// home-screen mode grows the window to the whole display (innerHeight 793 ->
+// 852) and the bottom navigation sits at the real display edge. So, only when
+// navigator.standalone === true, <html> gets the class `ios-standalone` and
+// html, body, #root and #app-root are 100vh tall (global.css). In Safari
+// (not standalone) and on Android nothing changes: 100% as before (100vh
+// would hide the navigation under Safari's toolbar).
+// Replaces the --app-gap fix from task 093.
 
-const MAX_GAP_PX = 100   // larger than any safe area: a bigger gap = split view etc.
+export const STANDALONE_CLASS = 'ios-standalone'
+export const DBG_KEY = 'dbg-viewport'
+export const DBG_EVENT = 'dbg-viewport-change'
 
 type NavigatorStandalone = Navigator & { standalone?: boolean }
 
-/** Missing height in px (display height - window height), or null. */
-export function computeAppGap(
-  standalone: boolean | undefined,
-  inner: { w: number; h: number },
-  scr: { w: number; h: number },
-): number | null {
-  if (standalone !== true) return null                 // iOS home-screen mode only
-  const portrait = inner.h >= inner.w
-  const fullH = portrait ? Math.max(scr.w, scr.h) : Math.min(scr.w, scr.h)
-  const fullW = portrait ? Math.min(scr.w, scr.h) : Math.max(scr.w, scr.h)
-  if (Math.abs(inner.w - fullW) > 1) return null       // not full width (iPad split view)
-  const gap = fullH - inner.h
-  if (gap <= 0 || gap > MAX_GAP_PX) return null
-  return gap
+export function isIosStandalone(): boolean {
+  return typeof navigator !== 'undefined' && (navigator as NavigatorStandalone).standalone === true
 }
-
-// Task 102: hidden viewport diagnostics (5 taps on the signature in My account)
-// with a live switch between layout variants. Without diagnostics the
-// variant is always A (the 093 behaviour), so normal users see no change.
-//   A: 093 - fixedBottom() subtracts --app-gap.
-//   B: no --app-gap; html, body, #root and #app-root are 100vh tall.
-//   C: no --app-gap; html, body, #root are 100% + top safe area tall.
-export type VpVariant = 'A' | 'B' | 'C'
-export const DBG_KEY = 'dbg-viewport'
-export const VARIANT_KEY = 'dbg-viewport-variant'
-export const DBG_EVENT = 'dbg-viewport-change'
 
 function lsGet(k: string): string | null {
   try { return localStorage.getItem(k) } catch { return null }
@@ -52,29 +26,13 @@ function lsSet(k: string, v: string | null) {
   try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* ignore */ }
 }
 
+// Task 102: hidden viewport diagnostics (5 taps on the signature in My account),
+// kept for future checks.
 export function isViewportDebug(): boolean { return lsGet(DBG_KEY) === '1' }
-
-/** Active layout variant: the stored one only while diagnostics are on. */
-export function activeVariant(): VpVariant {
-  if (!isViewportDebug()) return 'A'
-  const v = lsGet(VARIANT_KEY)
-  return v === 'B' || v === 'C' ? v : 'A'
-}
-
-function changed() {
-  if (typeof window === 'undefined') return
-  apply()
-  window.dispatchEvent(new Event(DBG_EVENT))
-}
 
 export function setViewportDebug(on: boolean) {
   lsSet(DBG_KEY, on ? '1' : null)
-  changed()
-}
-
-export function setVariant(v: VpVariant) {
-  lsSet(VARIANT_KEY, v === 'A' ? null : v)
-  changed()
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(DBG_EVENT))
 }
 
 /** Counts quick taps; returns true on every `n`-th tap in a row (gap <= maxGapMs). */
@@ -95,32 +53,17 @@ export function onSignatureTap(now = Date.now()) {
   if (signatureTaps(now)) setViewportDebug(!isViewportDebug())
 }
 
-function apply() {
-  const variant = activeVariant()
-  const gap = variant === 'A' ? computeAppGap(
-    (navigator as NavigatorStandalone).standalone,
-    { w: window.innerWidth, h: window.innerHeight },
-    { w: window.screen.width, h: window.screen.height },
-  ) : null
-  const root = document.documentElement
-  if (gap) root.style.setProperty('--app-gap', `${gap}px`)
-  else root.style.removeProperty('--app-gap')
-  root.classList.toggle('vp-b', variant === 'B')
-  root.classList.toggle('vp-c', variant === 'C')
-}
-
 export function installViewportFix() {
-  if (typeof window === 'undefined') return
-  apply()
-  window.addEventListener('resize', apply)
-  window.addEventListener('orientationchange', () => setTimeout(apply, 300))
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle(STANDALONE_CLASS, isIosStandalone())
 }
 
-/** `bottom` for position: fixed elements: px above the real display bottom. */
-export const fixedBottom = (px = 0) => `calc(${px}px - var(--app-gap, 0px))`
+/** `bottom` for position: fixed elements: px above the display bottom. */
+export const fixedBottom = (px = 0) => `${px}px`
 
-/** Top offset below the status bar: design spacing + safe area. */
-export const safeTop = (px: number) => `calc(${px}px + env(safe-area-inset-top, 0px))`
+/** Top offset below the status bar: design spacing + only the part of the
+ *  top safe area that exceeds a normal 40px status bar (task 103). */
+export const safeTop = (px: number) => `calc(${px}px + max(0px, env(safe-area-inset-top, 0px) - 40px))`
 
 /** Computed safe-area insets in CSS px (via a probe element). */
 export function safeAreaInsets(): { top: number; right: number; bottom: number; left: number } {
