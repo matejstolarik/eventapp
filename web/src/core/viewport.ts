@@ -34,15 +34,79 @@ export function computeAppGap(
   return gap
 }
 
+// Task 102: hidden viewport diagnostics (5 taps on the signature in My account)
+// with a live switch between layout variants. Without diagnostics the
+// variant is always A (the 093 behaviour), so normal users see no change.
+//   A: 093 - fixedBottom() subtracts --app-gap.
+//   B: no --app-gap; html, body, #root and #app-root are 100vh tall.
+//   C: no --app-gap; html, body, #root are 100% + top safe area tall.
+export type VpVariant = 'A' | 'B' | 'C'
+export const DBG_KEY = 'dbg-viewport'
+export const VARIANT_KEY = 'dbg-viewport-variant'
+export const DBG_EVENT = 'dbg-viewport-change'
+
+function lsGet(k: string): string | null {
+  try { return localStorage.getItem(k) } catch { return null }
+}
+function lsSet(k: string, v: string | null) {
+  try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* ignore */ }
+}
+
+export function isViewportDebug(): boolean { return lsGet(DBG_KEY) === '1' }
+
+/** Active layout variant: the stored one only while diagnostics are on. */
+export function activeVariant(): VpVariant {
+  if (!isViewportDebug()) return 'A'
+  const v = lsGet(VARIANT_KEY)
+  return v === 'B' || v === 'C' ? v : 'A'
+}
+
+function changed() {
+  if (typeof window === 'undefined') return
+  apply()
+  window.dispatchEvent(new Event(DBG_EVENT))
+}
+
+export function setViewportDebug(on: boolean) {
+  lsSet(DBG_KEY, on ? '1' : null)
+  changed()
+}
+
+export function setVariant(v: VpVariant) {
+  lsSet(VARIANT_KEY, v === 'A' ? null : v)
+  changed()
+}
+
+/** Counts quick taps; returns true on every `n`-th tap in a row (gap <= maxGapMs). */
+export function createTapCounter(n = 5, maxGapMs = 1500) {
+  let count = 0
+  let last = -Infinity
+  return (now: number): boolean => {
+    count = now - last <= maxGapMs ? count + 1 : 1
+    last = now
+    if (count >= n) { count = 0; return true }
+    return false
+  }
+}
+
+const signatureTaps = createTapCounter()
+/** Tap handler for the signature in My account: 5 taps toggle diagnostics. */
+export function onSignatureTap(now = Date.now()) {
+  if (signatureTaps(now)) setViewportDebug(!isViewportDebug())
+}
+
 function apply() {
-  const gap = computeAppGap(
+  const variant = activeVariant()
+  const gap = variant === 'A' ? computeAppGap(
     (navigator as NavigatorStandalone).standalone,
     { w: window.innerWidth, h: window.innerHeight },
     { w: window.screen.width, h: window.screen.height },
-  )
-  const style = document.documentElement.style
-  if (gap) style.setProperty('--app-gap', `${gap}px`)
-  else style.removeProperty('--app-gap')
+  ) : null
+  const root = document.documentElement
+  if (gap) root.style.setProperty('--app-gap', `${gap}px`)
+  else root.style.removeProperty('--app-gap')
+  root.classList.toggle('vp-b', variant === 'B')
+  root.classList.toggle('vp-c', variant === 'C')
 }
 
 export function installViewportFix() {

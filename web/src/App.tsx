@@ -17,7 +17,7 @@ import { OnboardingPage } from './pages/OnboardingPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { getDict } from './i18n'
 import { DebugViewport } from './components/DebugViewport'
-import { fixedBottom } from './core/viewport'
+import { fixedBottom, isViewportDebug, setViewportDebug, DBG_EVENT } from './core/viewport'
 
 type Route =
   | { page: Tab }
@@ -29,8 +29,19 @@ type Route =
 const DEBUG_ONBOARDING = typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('dbg') === 'onboarding'
 // Task 093: ?dbg=viewport shows a small panel with viewport / safe-area numbers.
-const DEBUG_VIEWPORT = typeof window !== 'undefined'
-  && new URLSearchParams(window.location.search).get('dbg') === 'viewport'
+// Task 102: it now turns on the stored diagnostics (also: 5 taps on the signature).
+if (typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('dbg') === 'viewport') setViewportDebug(true)
+
+function useViewportDebug(): boolean {
+  const [on, setOn] = useState(isViewportDebug)
+  useEffect(() => {
+    const upd = () => setOn(isViewportDebug())
+    window.addEventListener(DBG_EVENT, upd)
+    return () => window.removeEventListener(DBG_EVENT, upd)
+  }, [])
+  return on
+}
 
 /** Task 079: Akcie is the first tab and the start page (empty hash); the map has its own hash. */
 export function parseHash(hash: string): Route {
@@ -59,6 +70,7 @@ export function tabOfRoute(r: Route): Tab {
 type MapPendingSelect = { venueId: string; date: string } | null
 
 export default function App() {
+  const debugViewport = useViewportDebug()
   const [data, setData] = useState<EventsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [isOffline, setIsOffline] = useState(false)
@@ -243,7 +255,7 @@ export default function App() {
 
   return (
     <div id="app-root" style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', display: 'flex', flexDirection: 'column' }}>
-      {DEBUG_VIEWPORT && <DebugViewport />}
+      {debugViewport && <DebugViewport />}
       {isOffline && !isOverlay && <OfflineBanner lang={lang} lastFetched={lastFetched} />}
 
       {/* Page content — no overflow:hidden so nested scroll containers work on mobile */}

@@ -27,6 +27,12 @@ html {
   overscroll-behavior-y: contain;
 }
 
+/* Task 102: layout variants, only active while the hidden viewport
+   diagnostics are on (see core/viewport.ts). */
+html.vp-b, html.vp-b body, html.vp-b #root { height: 100vh; }
+html.vp-b #app-root { height: 100vh !important; bottom: auto !important; }
+html.vp-c, html.vp-c body, html.vp-c #root { height: calc(100% + env(safe-area-inset-top, 0px)); }
+
 body {
   font-family: 'Outfit', sans-serif;
   background: var(--bg);

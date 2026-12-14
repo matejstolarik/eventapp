@@ -3,6 +3,7 @@
 // only the colours change (grey signature in My account).
 import type { Language } from '../core/types'
 import { getDict } from '../i18n'
+import { onSignatureTap } from '../core/viewport'
 
 const MARK_PATH = 'M-6.05 33.55 L32.71 33.55 L-6.05 60.60 L55.42 60.60 L74.05 47.60 L35.29 47.60 L74.05 20.55 L35.29 20.55 L74.05 -6.50 L12.58 -6.50 L-6.05 6.50 L32.71 6.50 Z'
 
@@ -46,7 +47,8 @@ export function formatBuildDate(iso: string, lang: Language): string {
 export function FuzzerSignature({ lang }: { lang: Language }) {
   const dict = getDict(lang)
   return (
-    <div data-testid="account-signature" style={{
+    // Task 102: 5 quick taps toggle the hidden viewport diagnostics.
+    <div data-testid="account-signature" onClick={() => onSignatureTap()} style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '40px 0 8px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5 }} aria-label="fuzzer" role="img">
