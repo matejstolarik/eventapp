@@ -275,6 +275,354 @@ Prechod medzi krokmi: posun do strany ~200 ms. Späť = predošlý krok; na uví
 
 **Zmena 2026-12-04 (Matej, úloha 095, variant A1) – platí pred bodom 1 vyššie:** na uvítaní je nad nadpisom „Kam dnes večer?“ **len ikona appky** (`fuzzer-icon.svg`, zaoblený štvorec 72 px), bez nápisu; nahrádza rad štyroch kruhov typov. Zvyšok obrazovky bez zmeny.
 
+## 7d. Účet a prihlásenie
+
+**Zdroj:** návrh z vedľajšieho chatu 2026-12-25 (súbor `Fuzzer-7d-ucet-a-prihlasenie.md`, artefakt https://claude.ai/artifact/1sij3eNXDzfzXpNgiSQ9JR – klikateľný návrh všetkých stavov), prijatý Matejom 2026-12-25 21:13–21:17. Referencie (ktorá appka, čo sa prevzalo) sú v tom súbore a v `claude/decisions-log-8.md`. **Znenie drobného textu: presnejšia verzia „berieš na vedomie Zásady“ (otázka C5, Matej 21:17).** Verzia dokumentov pre `consents`: `2026-12`.
+
+Rozmery platia pre šírku 390. „Vrch“ = `env(safe-area-inset-top)`, „spodok“ = `env(safe-area-inset-bottom)` (na snímkach 47 a 34). Farby a písma podľa časti 1, žiadne nové. Chyby majú farbu `#FF8FB0`, ktorú appka už používa na stránke akcie. Texty chýb: Outfit 14/400, riadok 20, vľavo ikona „!“ v krúžku 18 px, medzera 8, `role="alert"`.
+
+**Zmena oproti 7c:**
+- Bod 1 (uvítanie) nahrádza obrazovka 7d.1. Ruší sa text pod nadpisom a tlačidlo „Začať“. Potvrdenie „Preskočiť nastavenie?“ sa **neruší, presúva sa** do kroku Typy (7d.11). *(potvrdené 2026-12-25 21:13)*
+- Kroky Miesta, Typy, Žánre a Hotovo sa ukážu len po prihlásení z úvodnej obrazovky, a len ak účet nemá uložené žiadne typy (`pref_types`). Kto sa prihlási do existujúceho účtu na novom telefóne, onboarding nevidí. *(potvrdené 2026-12-25 21:14)*
+- Späť v kroku Miesta sa nevracia na prihlásenie, lebo používateľ už je prihlásený.
+
+### Spoločné: tlačidlá prihlásenia a drobný text
+Jeden komponent pre 7d.1 aj 7d.4.
+
+**Pokračovať cez Google** (pravidlá značky Google, tmavá varianta, tvar pilulka):
+- šírka celá, výška 52, zaoblenie 26, výplň `#131314`, obrys 1 px `#8E918F` dovnútra, text `#E3E3E3`;
+- písmo **Google Sans Medium (500)** z Google Fonts, 16/23. Je to jediné miesto v appke s týmto písmom (Google ho vyžaduje);
+- oficiálne „G“ vo farbách, 23 × 23, 18 px od ľavého okraja, zvislo v strede; text v strede tlačidla;
+- pomer loga a textu je oficiálny (20 px a 14/20) zväčšený 1,15×. Google povoľuje zväčšenie, ak sa zachová pomer strán;
+- logo použiť z balíka Google `signin-assets.zip`, nekresliť vlastné a nepoužiť staršiu verziu. SVG v prototype je z oficiálnej stránky pravidiel;
+- nikdy nemeniť farbu tlačidla na ružovú ani logo na jednofarebné.
+
+**Pokračovať e-mailom:** rovnaká veľkosť a tvar, výplň `#2A2838`, bez obrysu, text `#F4F2FF` Outfit 16/600 v strede, ikona obálky 23 × 23 (ťah 2) na rovnakom mieste ako „G“.
+
+Medzera medzi tlačidlami 12.
+
+**Drobný text:** 16 px pod posledným tlačidlom, Outfit 12/17, `#8E8AA6`, na stred, `text-wrap: pretty`. Odkazy podčiarknuté, `#B9B6CC`; otvoria dokument. Žiadne zaškrtávanie. Záznam do `consents` vznikne pri prvom úspešnom prihlásení.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Google | Pokračovať cez Google | Pokračovat přes Google | Continue with Google |
+| E-mail | Pokračovať e-mailom | Pokračovat e-mailem | Continue with email |
+| Drobný text | Pokračovaním súhlasíš s [Podmienkami], berieš na vedomie [Zásady ochrany súkromia] a potvrdzuješ, že máš aspoň 16 rokov. | Pokračováním souhlasíš s [Podmínkami], bereš na vědomí [Zásady ochrany soukromí] a potvrzuješ, že ti je aspoň 16 let. | By continuing, you agree to the [Terms], acknowledge the [Privacy Policy] and confirm that you’re at least 16. |
+
+**Čakanie na Google:** v tlačidle namiesto loga a textu krúžok 22 px (`#E3E3E3`), obrys ostáva. Druhý ťuk na Google nič nespraví. E-mail a Preskočiť ostávajú aktívne a čakanie zrušia.
+
+**Variant bez Google (iPhone, appka spustená z plochy):** tlačidlo Google sa nezobrazí. E-mail je jediné tlačidlo, preto dostane farbu hlavného tlačidla: `#FF4D8D`, text a ikona `#1A0710`. Poloha sa nemení. Zapína sa jedným prepínačom v kóde a len vtedy, ak test na skutočnom iPhone zlyhá. V Safari Google ostáva.
+
+### 7d.1 Úvodná obrazovka
+Pozadie `#111118`, okraje 20 px. Zhora:
+1. **Preskočiť** vpravo hore: riadok 12 px pod „vrchom“, výška 44, Outfit 15/600, `#B9B6CC`. Rovnaké miesto a štýl ako Preskočiť v krokoch 7c.
+2. **Stred** (zvislo v strede voľnej plochy): ikona `fuzzer-icon.svg` 72 px, pod ňou 28 px nadpis Bricolage 34/700, riadok 1,1, `#F4F2FF`. Nič viac.
+3. **Dole:** tlačidlá a drobný text, 16 px nad „spodkom“.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Kam dnes večer? | Kam dnes večer? | Where to tonight? |
+| Preskočiť | Preskočiť | Přeskočit | Skip |
+
+- Ikona aj nadpis *(potvrdené 2026-12-25 21:14)*. Variant B len s ikonou je nevybraný.
+- **Existujúci používatelia, ktorí dajú Preskočiť:** srdiečka a uložené akcie ostanú v telefóne, nezobrazujú sa a nahrajú sa pri neskoršom prihlásení. Kamarátom to povedať vopred. *(potvrdené 2026-12-25 21:13)*
+- **Kto ju uvidí:** každý, kto nie je prihlásený a ešte ju nevidel, aj existujúci používatelia raz po aktualizácii. „Videl“ sa uloží až po Preskočiť alebo po prihlásení, nie pri zobrazení.
+- **Preskočiť** aj systémové Späť → rovno Akcie (Dnes), bez otázky. Dole sa raz ukáže toast s ružovým tlačidlom „Prihlásiť sa“ (otvorí panel 7d.4). *(potvrdené 2026-12-25 21:13; rozhodnutie 2026-12-25 20:20 „bez okna naozaj?“ tým platí ďalej)*
+  - Toast má vzhľad z 7d.10, text sa smie zalomiť na dva riadky, 5 s, len po Preskočiť na tejto obrazovke, nikdy znova.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Toast | S účtom si uložíš miesta a akcie a nájdeš, čo ťa baví ✦ | S účtem si uložíš místa a akce a najdeš, co tě baví ✦ | With an account, you can save places and events and find what you’re into ✦ |
+| Tlačidlo | Prihlásiť sa | Přihlásit se | Log in |
+
+  - **Variant B (nakreslený, nevybraný):** potvrdzovací panel. Ružové tlačidlo zatvorí panel, sivé pokračuje do Akcií.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Pokračovať bez účtu? | Pokračovat bez účtu? | Continue without an account? |
+| Text | Akcie si pozrieš aj tak. S účtom si k tomu uložíš miesta a akcie a nájdeš, čo ťa baví. Prihlásiť sa môžeš kedykoľvek v Môj účet. | Akce si prohlédneš i tak. S účtem si k tomu uložíš místa a akce a najdeš, co tě baví. Přihlásit se můžeš kdykoli v Můj účet. | You can still browse events. With an account, you can also save places and events and find what you’re into. Log in anytime in My account. |
+| Tlačidlá | Späť na prihlásenie / Preskočiť | Zpět na přihlášení / Přeskočit | Back to login / Skip |
+
+- **Po prihlásení** → onboarding (7c od kroku Miesta), alebo Akcie (Dnes), ak účet už má uložené typy. Pri prechode do Akcií toast „Prihlásené ako …“.
+- Kým sa zisťuje, či účet má dáta, ostáva krúžok v tlačidle. Žiadna medziobrazovka.
+
+### 7d.2 Zadanie e-mailu
+Celá obrazovka `#111118`, okraje 20 px. Prechod ako v onboardingu (posun 200 ms). Zhora:
+1. **Späť:** šípka 24 px (ťah 2,2, `#F4F2FF`), dotyková plocha 44 × 44, 12 px pod „vrchom“, plocha posunutá o 10 px doľava.
+2. **Nadpis** 8 px pod ním: Bricolage 28/700, riadok 1,15.
+3. **Podnadpis** 6 px pod ním: Outfit 15/21, `#B9B6CC`.
+4. **Pole** 24 px pod ním: biele ako „Hľadať miesto“, výška 52, zaoblenie 26, `#F4F2FF`, vnútorný okraj 20, text Outfit 16 `#111118`, zástupný text `#5D5677`, obrys 2 px vo farbe poľa (pri chybe zmení farbu, pole sa neposunie).
+5. **Chyba** 10 px pod poľom (len keď je).
+6. **Pokračovať** 16 px pod poľom alebo chybou: ružové hlavné tlačidlo, výška 52, zaoblenie 26, Outfit 16/700. Je hneď pod poľom, nie prilepené dole, aby bolo nad klávesnicou.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Zadaj svoj e-mail | Zadej svůj e-mail | Enter your email |
+| Podnadpis | Pošleme ti naň 6-miestny kód. | Pošleme ti na něj 6místný kód. | We’ll send you a 6-digit code. |
+| Pole | E-mail | E-mail | Email |
+| Tlačidlo | Pokračovať | Pokračovat | Continue |
+| Nič nezadané | Zadaj e-mail. | Zadej e-mail. | Enter your email. |
+| Zlý tvar | Skontroluj, či je e-mail napísaný správne. | Zkontroluj, jestli je e-mail napsaný správně. | Check that your email is written correctly. |
+| Bez internetu | Si offline. Skontroluj pripojenie a skús to znova. | Jsi offline. Zkontroluj připojení a zkus to znovu. | You’re offline. Check your connection and try again. |
+| Priveľa pokusov | Priveľa pokusov. Skús to znova o chvíľu. | Příliš mnoho pokusů. Zkus to znovu za chvíli. | Too many attempts. Try again in a moment. |
+
+**Stavy**
+- *Prázdne:* kurzor je v poli, klávesnica otvorená. Tlačidlo je aktívne vždy, prázdne pole ukáže chybu až po ťuku.
+- *Nič nezadané, zlý tvar:* obrys poľa `#FF8FB0` a chyba. Zmizne pri prvom znaku. Tvar sa kontroluje až pri odoslaní, nie počas písania.
+- *Odosiela sa:* v tlačidle krúžok 22 px `#1A0710`, pole je zamknuté.
+- *Offline, priveľa pokusov (HTTP 429):* chyba bez farebného obrysu poľa, lebo adresa je v poriadku. Adresa ostáva v poli.
+
+**Správanie:** `type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="go"`. Enter = Pokračovať. Medzery na okrajoch sa odstránia. Appka nikdy nepovie, či účet s adresou už existuje. Späť → odkiaľ prišiel (úvodná obrazovka alebo otvorený panel), zadaná adresa sa pamätá.
+
+### 7d.3 Zadanie kódu
+Rovnaká kostra ako 7d.2. Zhora:
+1. **Späť** → 7d.2 s vyplnenou adresou.
+2. **Nadpis** Bricolage 28/700.
+3. **Podnadpis** Outfit 15/21 `#B9B6CC`, adresa `#F4F2FF` 600. Dlhá adresa sa zalomí, neskracuje sa.
+4. **Šesť políčok** 24 px pod ním: rovnako široké (na 390 px asi 51,7), medzery 8, výška 56, zaoblenie 14, výplň `#23232F`, obrys 2 px `#3A3A50`, číslica Outfit 24/600. Políčko, do ktorého sa píše, má obrys `#F4F2FF`.
+5. **Riadok stavu** 10 px pod políčkami, výška aspoň 20 (miesto je vždy vyhradené, obsah neskáče).
+6. **Riadok akcií** 10 px pod ním, výška 44: vľavo „Poslať znova“, vpravo „Zmeniť e-mail“ (Outfit 15/600, `#B9B6CC`).
+
+**Políčka sú len kresba.** V kóde je jediné pole cez celú šírku: `inputmode="numeric" autocomplete="one-time-code" maxlength="6"`, priehľadné, písmo 16 px. Šesť samostatných polí pokazí automatické vyplnenie aj vloženie kódu.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Zadaj kód | Zadej kód | Enter the code |
+| Podnadpis | Poslali sme ho na **{e-mail}**. Ak ho nevidíš, pozri aj spam. | Poslali jsme ho na **{e-mail}**. Pokud ho nevidíš, koukni i do spamu. | We sent it to **{email}**. If you can’t see it, check your spam folder. |
+| Odpočet | Poslať znova o 0:45 | Poslat znovu za 0:45 | Resend code in 0:45 |
+| Po odpočte | Poslať znova | Poslat znovu | Resend code |
+| Zmena adresy | Zmeniť e-mail | Změnit e-mail | Change email |
+| Overuje sa | Overujeme kód… | Ověřujeme kód… | Checking the code… |
+| Poslaný znova | Poslali sme ti nový kód. | Poslali jsme ti nový kód. | We’ve sent you a new code. |
+| Zlý kód | Kód nesedí. Skús to znova. | Kód nesedí. Zkus to znovu. | That code doesn’t match. Try again. |
+| Vypršal | Kód už neplatí. Pošli si nový. | Kód už neplatí. Pošli si nový. | That code is no longer valid. Get a new one. |
+| Zopakovať po výpadku | Skúsiť znova | Zkusit znovu | Try again |
+
+Offline a priveľa pokusov: texty z 7d.2.
+
+**Stavy**
+- *Píše sa:* po 6. číslici sa kód sám odošle. Tlačidlo na potvrdenie nie je.
+- *Overuje sa:* číslice `#B9B6CC`, v riadku stavu krúžok 18 px a text, písanie zamknuté.
+- *Zlý kód:* políčka sa vyprázdnia, obrys `#FF8FB0`, zatrasenie 300 ms a vibrácia ako pri „Ďalej“ v 080. Klávesnica ostáva, prvá číslica chybu zruší.
+- *Vypršal:* ako zlý kód bez zatrasenia, „Poslať znova“ je hneď aktívne.
+- *Priveľa pokusov:* chyba, odpočet začne znova od 1:00.
+- *Offline:* číslice ostanú, vľavo dole „Skúsiť znova“ odošle ten istý kód.
+- *Poslaný znova:* políčka prázdne, v riadku stavu potvrdenie, odpočet od 1:00.
+
+**Zlý alebo vypršaný kód:** Supabase má v oboch prípadoch rovnakú chybu („token has expired or is invalid“, `otp_expired`). Appka si preto pamätá čas odoslania: ak uplynula platnosť kódu (predvolene 60 min), ukáže „Kód už neplatí“, inak „Kód nesedí“.
+
+**Odpočet 60 s** zodpovedá limitu Supabase (jeden kód na adresu za 60 s).
+
+**Odskok do pošty:** adresa, čas odoslania a čakajúca akcia sa uložia do telefónu. Keď systém appku medzitým zavrie, otvorí sa znova na tejto obrazovke s bežiacim odpočtom. Platí, kým platí kód. Pri návrate do appky dostane pole znova kurzor.
+
+**Automatické vyplnenie:** iPhone od iOS 17 vie ponúknuť kód z appky Mail, nie je to spoľahlivé. Na Androide pri e-mailoch s ničím nepočítať. Vloženie zo schránky musí fungovať aj s medzerami a okolitým textom (vyberú sa číslice).
+
+### 7d.4 Panel „Prihlás sa“
+Spoločný pre srdiečko, uloženie akcie (Idem), Pre teba a zapnutie notifikácií. Texty sú vždy rovnaké, bez zmienky o tom, na čo človek ťukol.
+
+- Panel zdola v štýle Filtra: `#1C1C27`, zaoblenie hore 28, horný obrys 1 px `#2E2D3C`, úchytka 40 × 5 `#3A3A50` 10 px od vrchu, pozadie stmavené `rgba(8,8,12,0.6)`, pohyb ako Filter. Výška podľa obsahu, prekryje aj spodnú lištu.
+- Okraje 20 px. Nadpis Bricolage 24/700, riadok 28, `text-wrap: balance`. Vpravo krížik 20 px `#B9B6CC`, dotyková plocha 44 × 44.
+- 20 px pod nadpisom tlačidlá a drobný text (spoločný komponent), dole 16 px nad „spodkom“. Bez loga.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Prihlás sa alebo sa zaregistruj | Přihlas se nebo se zaregistruj | Log in or sign up |
+| Toast | Prihlásené ako {e-mail} | Přihlášeno jako {e-mail} | Logged in as {email} |
+
+**Zatvorenie:** krížik, ťuk na stmavené pozadie, potiahnutie dole, systémové Späť. Nič sa nezmení, čakajúca akcia sa zahodí. Panel sa môže ukázať pri každom ďalšom ťuku, sám od seba nikdy.
+
+**Po prihlásení** sa človek vráti presne tam, kde bol (obrazovka, posun, otvorená akcia), a vykoná sa to, čo chcel:
+- *srdiečko, Idem:* vždy sa **zapne**. Ak už na účte zapnuté bolo, ostane zapnuté;
+- *Pre teba:* čip sa zapne. Bez preferencií sa ukáže existujúca správa z 080 s tlačidlom Nastaviť;
+- *notifikácie:* prepínač sa sám nezapne. Povolenie v prehliadači treba vyžiadať priamo po ťuku, takže človek ťukne ešte raz.
+- Dole toast ako karta „nová verzia“ (`#2A2838`, zaoblenie 20, 12 px nad lištou, Outfit 14/600, bez tlačidla), 5 s. Dlhá adresa končí „…“.
+- Onboarding sa odtiaľto **nespúšťa**. *(potvrdené 2026-12-25 21:14)*
+
+**Google presmeruje mimo appky** a appka sa načíta nanovo. Čakajúca akcia aj miesto návratu sa preto musia uložiť pred odchodom.
+
+**Pred prihlásením** sú srdiečka viditeľné ako nezapnuté (obrys `#5D5677`), čip Pre teba vyzerá ako vypnutý. **Zmena oproti rozhodnutiu 2026-12-13** („neregistrovaným sa srdiečko nezobrazí“), vyplýva zo zadania.
+
+### 7d.5 Môj účet: neprihlásený
+Existujúca stránka Môj účet, okraje 16 px. Zhora:
+1. **Nadpis** „Môj účet“ (bez zmeny, Bricolage 32/700).
+2. **Karta** 24 px pod nadpisom: rovnaká ako karta „Nastav si, čo ťa baví“ pri Pre teba (`#2A2838`, zaoblenie 20, okraje 14 / 16). Veta Outfit 14/19, 500, `text-wrap: balance`, pred ✦ pevná medzera; 12 px pod ňou ružové tlačidlo vľavo, výška 36, zaoblenie 18, Outfit 14/700. Otvorí panel 7d.4. *(variant A, potvrdené 2026-12-25 21:13; veta je výnimka z pravidla „bez výhod“)*
+3. **Jazyk** 32 px pod kartou (bez zmeny).
+4. **Podmienky, Zásady ochrany súkromia** 32 px pod jazykom, bez nadpisu: riadky v štýle výberu jazyka (Outfit 17/24, okraj 14 hore a dole, spodná čiara 1 px `#23232F`, vpravo šípka 18 px `#8E8AA6`).
+5. **Podpis** „fuzzer“ a verzia (bez zmeny).
+
+Zmizne: Preferencie akcií, zoznam uložených akcií, sekcia Účet.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Veta | S účtom si uložíš miesta a akcie a nájdeš, čo ťa baví ✦ | S účtem si uložíš místa a akce a najdeš, co tě baví ✦ | With an account, you can save places and events and find what you’re into ✦ |
+| Tlačidlo | Prihlásiť sa | Přihlásit se | Log in |
+| Podmienky | Podmienky | Podmínky | Terms |
+| Zásady | Zásady ochrany súkromia | Zásady ochrany soukromí | Privacy Policy |
+
+Po prihlásení odtiaľto sa ukáže tá istá stránka prihlásená, dole toast „Prihlásené ako …“. Onboarding sa nespúšťa.
+
+**Nevybrané varianty (nakreslené):** B = tá istá veta pod nadpisom (Outfit 15/21, `#B9B6CC`) a ružové tlačidlo na celú šírku „Prihlásiť sa“. C = len riadok „Prihlásiť sa“ v štýle riadku Preferencie akcií, bez vety.
+
+### 7d.6 Môj účet: prihlásený
+1. **Nadpis**, 4 px pod ním **e-mail**: Outfit 15/21, `#B9B6CC`. Dlhý sa zalomí. Bez mena, fotky aj iniciály.
+2. **Preferencie akcií** 24 px pod e-mailom (bez zmeny). **Kým účet nemá vybratý žiadny typ**, je na tom istom mieste namiesto riadku karta z 080: „Nastav si, čo ťa baví, a označíme ti akcie ✦“ a „Nastaviť“ → Preferencie akcií. Po výbere prvého typu ju natrvalo nahradí riadok.
+3. **Akcie** (uložené, bez zmeny aj v prázdnom stave).
+4. **Jazyk** (bez zmeny).
+5. **Účet:** nadpis sekcie ako „Jazyk“ (Outfit 20/700), pod ním riadky v tomto poradí:
+
+| Riadok | SK | CS | EN | Vpravo | Farba |
+|---|---|---|---|---|---|
+| 1 | Stiahnuť moje dáta | Stáhnout moje data | Download my data | nič | `#F4F2FF` |
+| 2 | Podmienky | Podmínky | Terms | šípka | `#F4F2FF` |
+| 3 | Zásady ochrany súkromia | Zásady ochrany soukromí | Privacy Policy | šípka | `#F4F2FF` |
+| 4 | Odhlásiť sa | Odhlásit se | Log out | nič | `#F4F2FF` |
+| 5 | Zrušiť účet | Zrušit účet | Delete account | nič | `#B9B6CC` |
+
+Šípka je len pri riadkoch, ktoré otvoria ďalšiu stránku. Zrušenie účtu je posledné a sivé, bez červenej; výrazné je až v potvrdení.
+
+6. **Podpis** (bez zmeny).
+
+Nadpis sekcie: SK Účet, CS Účet, EN Account. Vypínač notifikácií tu zatiaľ nie je, pribudne s ich návrhom.
+
+### Spoločné: potvrdzovací panel
+Pre 7d.7, 7d.8 a 7d.9. Je to dnešný panel „Preskočiť nastavenie?“ z onboardingu, nie nový komponent a nie systémové okno prehliadača.
+- Zdola, `#1C1C27`, zaoblenie hore 28, horný obrys 1 px `#2E2D3C`, okraje 24 hore, 20 po stranách, dole 16 nad „spodkom“; pozadie `rgba(8,8,12,0.6)`.
+- Nadpis Bricolage 24/700, riadok 28; 8 px pod ním text Outfit 15/21 `#B9B6CC`; 20 px pod ním dve tlačidlá pod sebou, medzera 12, obe 52 × celá šírka, zaoblenie 26, Outfit 16/700.
+- Horné tlačidlo vykoná akciu, dolné (`#2A2838`, text `#F4F2FF`) zatvorí. Zatvorí aj ťuk mimo a systémové Späť.
+- Počas práce: krúžok 22 px v hornom tlačidle, dolné tlačidlo má text `#8E8AA6` a panel sa nedá zatvoriť.
+- Chyba: medzi textom a tlačidlami, štýl chýb z tejto sekcie. Panel ostane otvorený.
+- Dolné tlačidlo sa v slovenčine a češtine nikdy nevolá „Zrušiť / Zrušit“, plietlo by sa so zrušením účtu.
+
+### 7d.7 Zrušenie účtu
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Zrušiť účet? | Zrušit účet? | Delete account? |
+| Text | Natrvalo zmažeme účet {e-mail} aj obľúbené miesta, uložené akcie a preferencie. Nedá sa to vrátiť. | Natrvalo smažeme účet {e-mail} i oblíbená místa, uložené akce a preference. Nejde to vrátit. | We’ll permanently delete the account {email} and your favourite places, saved events and preferences. This can’t be undone. |
+| Horné tlačidlo | Zrušiť účet | Zrušit účet | Delete account |
+| Dolné tlačidlo | Ponechať účet | Ponechat účet | Keep account |
+| Chyba | Niečo sa nepodarilo. Skús to znova. | Něco se nepodařilo. Zkus to znovu. | Something went wrong. Try again. |
+| Toast | Účet je zrušený | Účet je zrušený | Account deleted |
+
+- Horné tlačidlo: výplň `#3A1420`, text `#FF8FB0` (dvojica, ktorú appka používa pri zrušenej akcii).
+- Jeden krok. Žiadny dôvod, heslo, kód ani opisovanie slova.
+- Offline: chyba z 7d.2.
+- **Potom:** appka vymaže údaje z telefónu ako pri odhlásení a ostane na Môj účet (neprihlásený) s toastom. Údaje sa z telefónu mažú až po úspešnej odpovedi servera.
+
+### 7d.8 Odhlásenie
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Odhlásiť sa? | Odhlásit se? | Log out? |
+| Text | Obľúbené miesta, uložené akcie a preferencie ostanú na účte. Z tohto telefónu sa vymažú. | Oblíbená místa, uložené akce a preference zůstanou na účtu. Z tohoto telefonu se smažou. | Your favourite places, saved events and preferences stay in your account. They’ll be removed from this phone. |
+| Text, keď sú neuložené zmeny | Si offline a posledné zmeny ešte nie sú uložené na účte. Keď sa odhlásiš teraz, stratia sa. | Jsi offline a poslední změny ještě nejsou uložené na účtu. Když se odhlásíš teď, ztratí se. | You’re offline and your latest changes aren’t saved to your account yet. If you log out now, they’ll be lost. |
+| Horné tlačidlo | Odhlásiť sa | Odhlásit se | Log out |
+| Dolné tlačidlo | Späť | Zpět | Back |
+| Toast | Odhlásené | Odhlášeno | Logged out |
+
+- Horné tlačidlo je ružové hlavné.
+- Appka pred odhlásením najprv odošle neuložené zmeny. Druhý text sa ukáže, len keď zmeny existujú a nedajú sa odoslať.
+- **Vymaže sa:** obľúbené, uložené akcie, preferencie, prihlásenie a filter. **Ostane:** jazyk a príznaky „úvodnú obrazovku už videl“ a „onboarding hotový“, inak by sa po odhlásení ukázala úvodná obrazovka znova.
+- **Potom:** Môj účet (neprihlásený) s toastom.
+
+### 7d.9 Stiahnuť moje dáta
+Ťuk na riadok → vpravo v riadku krúžok 18 px `#B9B6CC`, druhý ťuk nič nespraví.
+- **Android a prehliadač:** stiahne sa `fuzzer-data.json`, toast.
+- **iPhone, appka z plochy:** obyčajné stiahnutie nepoužiť. Podľa hlásenia WebKit 290847 (iOS 18.4) appka po ňom ostane na obrazovke bez možnosti návratu. Namiesto toho sa po príprave ukáže panel a „Uložiť súbor“ otvorí systémové zdieľanie, kde je aj uloženie do Súborov. Panel je nutný: zdieľanie sa smie spustiť len priamo po ťuku.
+- MDN medzi bežne zdieľateľnými typmi `.json` neuvádza, `.txt` áno. Appka to overí cez `navigator.canShare`; ak JSON neprejde, zdieľa ten istý obsah ako `fuzzer-data.txt`.
+- Po zatvorení zdieľania sa panel zavrie, bez toastu (appka nevie, či sa súbor uložil).
+- Chyba: toast s textom z 7d.7, offline s textom z 7d.2 (môže mať dva riadky).
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Toast | Súbor fuzzer-data.json je stiahnutý | Soubor fuzzer-data.json je stažený | fuzzer-data.json downloaded |
+| Nadpis panela (iPhone) | Súbor je pripravený | Soubor je připravený | Your file is ready |
+| Text | Môžeš si ho uložiť do telefónu alebo poslať ďalej. | Můžeš si ho uložit do telefonu nebo poslat dál. | You can save it to your phone or share it. |
+| Tlačidlá | Uložiť súbor / Zavrieť | Uložit soubor / Zavřít | Save file / Close |
+
+Obsah súboru: e-mail, dátum založenia, obľúbené miesta, uložené akcie, preferencie, jazyk, záznamy o súhlase, zariadenia s notifikáciami.
+
+### 7d.10 Spoločné stavy a správy
+**Toast:** karta „nová verzia“ bez krížika: `#2A2838`, zaoblenie 20, okraje 12 / 16, 12 px nad lištou, Outfit 14/600, jeden riadok, 5 s. Naraz len jeden, novší nahradí starší. Texty bez rodu („Prihlásené ako“, nie „Prihlásený ako“).
+
+| Stav | Kde | SK | CS | EN |
+|---|---|---|---|---|
+| Google zlyhal | nad tlačidlami v 7d.1 a 7d.4, štýl chyby | Prihlásenie cez Google sa nepodarilo. Skús to znova alebo pokračuj e-mailom. | Přihlášení přes Google se nepodařilo. Zkus to znovu nebo pokračuj e-mailem. | Google sign-in didn’t work. Try again or continue with email. |
+| Ťuk na Google bez internetu | to isté miesto | text „Bez internetu“ z 7d.2 | | |
+| Človek výber Google zavrel | – | nič sa neukáže, ostane na obrazovke, odkiaľ išiel | | |
+| Prihlásenie vypršalo | toast s ružovým tlačidlom „Prihlásiť sa“ (ako „Aktualizovať“) | Prihlásenie vypršalo | Přihlášení vypršelo | Your login has expired |
+
+- Toast „Prihlásenie vypršalo“ ostáva, kým ho človek nepoužije alebo neprejde inam. Treba ho aj preto, že zrušenie účtu na jednom telefóne ten druhý samo neodhlási. Údaje v telefóne sa pri vypršaní nemažú.
+- Bez internetu na Môj účet: dnešný pás „Offline“ hore. Riadky ostávajú aktívne a povedia chybu až po ťuku.
+- **Načítavanie:** vždy krúžok v prvku, na ktorý človek ťukol. Celoobrazovkové načítavanie nie je; po návrate z Google je krúžok v tlačidle Google.
+
+### Nahratie údajov z telefónu
+Nepotrebuje žiadny prvok UI. Ak nahranie zlyhá, údaje ostanú v telefóne a appka to potichu zopakuje pri ďalšom otvorení.
+
+### 7d.11 Prihlásený, ale bez nastavenia
+Týka sa toho, kto onboarding preskočí, aj toho, kto sa prihlási cez srdiečko, Pre teba alebo Môj účet (tam sa onboarding nespúšťa).
+
+**Ako sa dá onboarding preskočiť**
+- *Miesta:* Preskočiť → Typy (bez zmeny).
+- *Typy:* **pribudne Preskočiť** na rovnakom mieste. Otvorí existujúci panel „Preskočiť nastavenie?“. „Nastaviť“ panel zatvorí, „Preskočiť“ ukončí celý onboarding → Akcie (Dnes). „Ďalej“ bez typu sa ďalej zatrasie.
+- *Žánre:* bez zmeny.
+- **Zmena oproti 091:** typ ostáva povinný na „Ďalej“, nie na odchod. Dnes sa z kroku Typy bez výberu nedá odísť, preskočiť celý onboarding sa dalo len na uvítaní, ktoré 7d.1 ruší.
+
+| | SK | CS | EN |
+|---|---|---|---|
+| Nadpis | Preskočiť nastavenie? | Přeskočit nastavení? | Skip setup? |
+| Text | Bez nastavenia ti nevieme odporučiť akcie, ktoré by ťa mohli baviť. Doplniť ho môžeš kedykoľvek v Môj účet. | Bez nastavení ti nedokážeme doporučit akce, které by tě mohly bavit. Doplnit ho můžeš kdykoli v Můj účet. | Without it, we can’t recommend events you might like. You can set it up anytime in My account. |
+| Tlačidlá | Nastaviť / Preskočiť | Nastavit / Přeskočit | Set up / Skip |
+
+Prvá veta je dnešná, druhá nahrádza dnešný toast po preskočení.
+
+**Čo potom**
+- Miesta označené pred preskočením ostanú uložené.
+- *Môj účet:* karta namiesto riadku Preferencie akcií (7d.6).
+- *Pre teba:* dnešná správa s „Nastaviť“ (080).
+- Onboarding sa už sám neotvorí, ani na inom telefóne. Príznak „onboarding hotový“ preto treba uložiť aj na účet (`user_settings`), nie len do telefónu.
+- Kto appku počas onboardingu len zavrie, uvidí ho pri ďalšom otvorení znova (ako dnes, `onboardingPending`).
+
+### 7d.12 Okrajové prípady
+Nepotrebuje novú obrazovku, len pravidlá. Spojenie údajov telefónu a účtu a zdieľaný odkaz: potvrdené 2026-12-25 21:13. Ostatné pravidlá sú technický návrh.
+
+**Čie sú údaje v telefóne**
+- Pri údajoch v telefóne je uložené aj ID účtu, ktorému patria. Údaje spred prihlásenia nemajú žiadne.
+- Prihlási sa **ten istý účet** (napr. po vypršaní): neodoslané zmeny sa odošlú.
+- Prihlási sa **iný účet**: údaje predošlého účtu sa z telefónu najprv vymažú, nič sa nenahrá. Inak by sa miesta jedného človeka dostali do účtu druhého. To isté chráni pred tým, aby sa údaje zrušeného účtu vrátili do nového.
+- Údaje **bez účtu** sa nahrajú na prvý účet, ktorý sa prihlási.
+
+**Keď má údaje telefón aj účet** (prvé prihlásenie na telefóne)
+- Obľúbené miesta a uložené akcie: spoja sa, nič sa nestratí. Minulé akcie sa nenahrávajú.
+- Preferencie: platí účet. Z telefónu sa použijú, len ak účet žiadne nemá. Nespájajú sa (žánrov môže byť najviac 5).
+- Jazyk: ostáva ten, ktorý je v telefóne.
+
+**Poradie po prihlásení:** najprv nahratie a spojenie, až potom rozhodnutie, či ukázať onboarding. Opačne by ho videl aj človek, ktorý už preferencie v telefóne má. Ak zistenie zlyhá, onboarding sa neukáže a ide sa do Akcií.
+
+**„Onboarding hotový“ na účte:** v `user_settings` naň dnes nie je pole, treba ho pridať migráciou.
+
+**Otvorenie cez zdieľaný odkaz** (akcia alebo miesto)
+- Úvodná obrazovka sa neukáže, otvorí sa rovno akcia alebo miesto. Ukáže sa až pri ďalšom bežnom otvorení appky.
+- Dnes sa po skončení onboardingu ide vždy do Akcií a odkaz sa stratí.
+
+**Odkaz otvorený v Instagrame, Messengeri a podobne:** Google v takomto vstavanom prehliadači prihlásenie blokuje (`legal.md`). Ak ho appka rozpozná, použije variant bez Google. Rozpoznanie nie je stopercentné, e-mail funguje vždy.
+
+**E-mail a kód**
+- Pokračovať s tou istou adresou do 60 s: nový kód sa neposiela, otvorí sa obrazovka kódu s bežiacim odpočtom. Bez toho by Supabase vrátil „Priveľa pokusov“.
+- Google aj e-mail s rovnakou adresou vedú do jedného účtu (Supabase ich spája sám).
+- Server neodpovedá, hoci internet je: „Niečo sa nepodarilo. Skús to znova.“ (7d.7) na mieste chyby. Prehliadanie akcií funguje ďalej.
+
+**Systémové Späť**
+
+| Kde | Kam |
+|---|---|
+| E-mail, kód | o krok späť |
+| Panel „Prihlás sa“, potvrdzovací panel | zatvorí panel, okrem práve bežiaceho mazania |
+| Miesta (prvý krok onboardingu) | otvorí „Preskočiť nastavenie?“ |
+| Typy, Žánre, Hotovo | predošlý krok |
+
+**Správa po Preskočiť a „Je dostupná nová verzia“** sú na tom istom mieste. Najprv správa, nová verzia až po nej.
+
+**Prihlásenie cez Google a adresy appky:** appka používa adresy s `#/`. Supabase treba nastaviť na PKCE (návrat s `?code=`), aby sa návrat z Google nebil s adresou obrazovky. Po prihlásení sa `?code=` z adresy odstráni.
+
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.
 
