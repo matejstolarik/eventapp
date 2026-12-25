@@ -623,6 +623,37 @@ Nepotrebuje novú obrazovku, len pravidlá. Spojenie údajov telefónu a účtu 
 
 **Prihlásenie cez Google a adresy appky:** appka používa adresy s `#/`. Supabase treba nastaviť na PKCE (návrat s `?code=`), aby sa návrat z Google nebil s adresou obrazovky. Po prihlásení sa `?code=` z adresy odstráni.
 
+### 7d.13 Nastavenia (zmena 2026-12-26, Matej) – platí pred 7d.5 a 7d.6, kde sa líšia
+**Prečo:** Môj účet miešal obsah (uložené akcie), personalizáciu (preferencie) a nastavenia (jazyk, účet, právne texty). Podľa Instagramu, Spotify a Vintedu sa nastavenia presúvajú na samostatnú podstránku za ikonou ozubeného kolieska. Žiadna nová funkcia, len presun.
+
+**Môj účet (prihlásený)**, zhora:
+1. Riadok nadpisu: vľavo „Môj účet“ (Bricolage 32/700, bez zmeny), vpravo na tej istej výške **tlačidlo Nastavenia**: kruh 44 × 44, výplň `#23232F`, ikona ozubeného kolieska 22 px, ťah 2, `#F4F2FF`, v strede (rovnaký vzhľad ako ostatné okrúhle tlačidlá appky, napr. fajka v Preferenciách akcií). `aria-label` SK Nastavenia, CS Nastavení, EN Settings. Posúva sa so stránkou.
+2. E-mail 4 px pod nadpisom (bez zmeny 7d.6).
+3. Preferencie akcií / karta „Nastav si…“ (bez zmeny 7d.6).
+4. Uložené akcie (bez zmeny).
+5. **Nič ďalšie** – jazyk, sekcia Účet, Podmienky, Zásady, odhlásenie, zrušenie a podpis sa presúvajú do Nastavení.
+
+**Môj účet (neprihlásený):** nadpis s tým istým tlačidlom Nastavenia, pod ním karta „Prihlásiť sa“ (7d.5), nič ďalšie.
+
+**Podstránka Nastavenia** (`#111118`, okraje 16 px, prechod ako pri Preferenciách akcií):
+1. **Hlavička:** šípka späť vľavo (24 px, ťah 2,2, `#F4F2FF`, dotyková plocha 44 × 44, ako 7d.2), 12 px pod „vrchom“; pod ňou 8 px nadpis „Nastavenia“ Bricolage 32/700 (CS Nastavení, EN Settings). Systémové Späť = šípka.
+2. **Skupiny** ako zoskupené zoznamy v nastaveniach iOS/Spotify: každá skupina je karta `#1C1C27`, zaoblenie 20, bez obrysu; nad kartou nadpis skupiny Outfit 13/600, `#8E8AA6`, veľké písmená, rozostup písmen 0,04 em, 8 px nad kartou, 28 px medzi skupinami (prvý nadpis 24 px pod nadpisom stránky).
+3. **Riadok v karte:** výška aspoň 52, okraje 16 vľavo a vpravo, vľavo ikona 20 px ťah 2 `#B9B6CC`, 12 px medzera, text Outfit 16/500 `#F4F2FF`; vpravo šípka 18 px `#8E8AA6` len pri riadku, ktorý otvára ďalšiu stránku; oddeľovač 1 px `#2A2838` od začiatku textu (nie pod ikonou) po pravý okraj, pri poslednom riadku nie je. Stlačenie: pozadie riadku `#23232F`, zaoblenie karty sa zachová.
+
+| Skupina (SK / CS / EN) | Riadky (ikona) | Kto vidí |
+|---|---|---|
+| Jazyk / Jazyk / Language | dnešný výber jazyka vložený do karty: tri riadky Slovenčina, Čeština, English, vpravo fajka 18 px `#FF4D8D` pri vybranom (bez ikon vľavo); správanie bez zmeny | všetci |
+| Účet / Účet / Account | Stiahnuť moje dáta (šípka dole do lišty) – stav ako 7d.9 | prihlásený |
+| Informácie / Informace / About | Podmienky (dokument), Zásady ochrany súkromia (štít) – so šípkou vpravo | všetci |
+| bez nadpisu | **Odhlásiť sa** (dvere so šípkou von) – text `#F4F2FF` | prihlásený |
+| bez nadpisu, 12 px pod predošlou | **Zrušiť účet** (kôš) – text a ikona `#B9B6CC`, sivé ako v 7d.6 | prihlásený |
+
+4. **Podpis** „fuzzer“ a verzia (bez zmeny vzhľadu) 32 px pod poslednou kartou, aj diagnostika 103 (5 ťukov na podpis) ostáva.
+5. Potvrdzovacie panely, toasty a stavy (7d.7, 7d.8, 7d.9, 7d.10) bez zmeny; po odhlásení a zrušení účtu sa appka vráti z Nastavení na **Môj účet (neprihlásený)** s toastom (7d.7, 7d.8 „ostáva Môj účet“ platí).
+6. Ikony: jednotný ťahový štýl (inline SVG ako ostatné ikony appky, ťah 2, zaoblené konce; tvary podľa Lucide `settings`, `download`, `file-text`, `shield`, `log-out`, `trash-2` – prekresliť, bez novej knižnice), žiadne farebné ikony.
+
+Texty skupín a riadkov SK/CS/EN sú v 7d.5, 7d.6 a v tabuľke vyššie; nové len „Nastavenia / Nastavení / Settings“ a „Informácie / Informace / About“.
+
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.
 
