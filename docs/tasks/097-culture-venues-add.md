@@ -80,8 +80,8 @@ python -c "import json,collections as C;d=json.load(open('site/events.json',enco
 - Rozdiel fetch → dáta (NoD −1, Rubín −2) neskúmaný; výstavy NoD sa vyraďujú už v adaptéri (log: 2× `skipped (exhibition)`), takže do 47 nie sú započítané.
 - Všetky akcie `status: scheduled` (žiadna zrušená v aktuálnom programe), žiadne flagy (ani `date_suspicious`), žiadny warning „50 položiek“ (Venuše 45). Všetky akcie začínajú až od 2027-01-09 (sviatočná pauza divadiel).
 - **Cache titulu (096):** 119 zo 172 akcií (69 %) prevzalo doplnenie od 48 predstavení-zdrojov → 119 ušetrených AI požiadaviek; vlastnú AI požiadavku malo 53 akcií. Dnešný beh: `enrich_ai: window=873 cached=864 reused=3 enriched=6 errors=0`.
-- **Typy:** theatre 129, stand-up 11, talk 6, dance 4, performance 1, film 1 (primary_format).
-- **Scénické žánre:** 158 akcií s formátom theatre/dance/performance, **88 bez žánru** (Venuše 20, X10 2, Studio Hrdinů 16, NoD 30, Rubín 21). Zastúpené: drama 57, cabaret 9, improv 4, puppet-theatre 4, ballet 1. Rubín „Norská žena + Koncert divadelních písní“ má `chanson` (z rodiča `concert`, nie scénický žáner).
+- **Typy:** theatre 149, stand-up 11, talk 6, dance 4, performance 1, film 1 (primary_format).
+- **Scénické žánre:** 158 akcií s formátom theatre/dance/performance, **89 bez žánru** (Venuše 20, X10 2, Studio Hrdinů 16, NoD 30, Rubín 21). Zastúpené: drama 57, cabaret 9, improv 4, puppet-theatre 4, ballet 1. Rubín „Norská žena + Koncert divadelních písní“ má `chanson` (z rodiča `concert`, nie scénický žáner).
 - Príklady, ktoré do zoznamu nesedia: Venuše „Burlesque Revolution: Burleska je svoboda!“ (burleska, `performance`, bez žánru), NoD „MICHAELŮV MASHUP“ (talk-show formát, `talk`+`performance`), NoD „UNDERGROUND COMEDY CLUB“ a „FAKE CRIME / Joke Division“ (stand-up/improv večery), Venuše „Lesby trpí láskou“, „Divadlo krve“ (performance bez žánru). Drag/lipsync v aktuálnych názvoch a popisoch nie je.
 
 ### Kontrola prebratia z 096 (bod 5)
@@ -99,6 +99,6 @@ python -c "import json,collections as C;d=json.load(open('site/events.json',enco
 
 ### Otvorené
 - Obrázok podniku Studio Hrdinů: Matej v `0c8d2c5` doplnil `image_url` zo `static.goout.cloud` (zdroj `studiohrdinu.cz/en/kontakty/`) – zadanie pôvodne vylučovalo CDN GoOut; ponechané ako Matejovo rozhodnutie, v `decisions.md` zatiaľ nezapísané. Akcie Studia Hrdinů sú bez obrázkov.
-- 88 scénických akcií bez žánru; burleska a talk-show formáty nemajú miesto v `stage_genres` (návrh žánrov = rozhodnutie Mateja).
+- 89 scénických akcií bez žánru; burleska a talk-show formáty nemajú miesto v `stage_genres` (návrh žánrov = rozhodnutie Mateja).
 - Úbytok fetch → dáta pri NoD (1) a Rubíne (2) neoverený.
 - Školské predstavenia: v dátach ráno len 3 akcie (Studio Hrdinů FAMUFEST43 2027-02-17, NoD „RICHARD 3, 2, 1... TEĎ!“ 2027-02-09, Rubín „Klovošrot“ 2027-02-27), žiadna nie je zdrojom označená „pro školy“ → ponechané.
