@@ -133,3 +133,6 @@ Najprv nastav dĺžku kódu na 6.
 - `service_role` nemá práva na tabuľky účtov (REST vracia 403). Job notifikácií a prípadne 106 budú potrebovať `grant` v migrácii.
 - Návrat z Google obnoví obrazovku a posun, nie však rozpísané hľadanie ani vybraný deň na mape.
 - Staršie Playwright skripty, ktoré ťukajú na „Začať“ alebo nastavujú srdiečka bez účtu (napr. 079, 080, 091), sú neplatné.
+
+### Doplnok 2026-12-25: dĺžka kódu opravená
+Matej nastavil Email OTP Length na 6. `login-real-105` spustený znova **bez** `OTP_ANY_LENGTH` (kód má presne 6 číslic): 1 passed. Skúšobný účet je zmazaný (0 účtov `login105-%`). Bod „Treba spraviť hneď“ je tým vybavený; kód appky sa nemenil, nové nasadenie netreba. Doručenie e-mailu a Google ostávajú na test podľa návodu.
