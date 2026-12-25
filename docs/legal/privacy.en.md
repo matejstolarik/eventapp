@@ -3,7 +3,7 @@
 Effective 25 Dec 2026 · version 2026-12
 
 ## Who is responsible
-Fuzzer is run by Matej Stolárik, an individual based in Prague, Czechia. Contact: {{CONTACT_EMAIL}}.
+Fuzzer is run by Matej Stolárik, an individual based in Prague, Czechia. Contact: fuzzer.team@gmail.com.
 
 ## What we process and why
 **Without an account** you can browse the app without us storing anything about you on a server. Settings (language, filter) are stored only on your phone.
@@ -31,7 +31,7 @@ We don't sell your data. To run the app we use:
 As long as you have an account. We delete accounts unused for 24 months, after warning you by email. Records of sent notifications are deleted after 30 days.
 
 ## Your rights
-You have the right to access, correct and delete your data, to restrict or object to processing, and to data portability. You can delete your account in the app (My account) or write to {{CONTACT_EMAIL}}. You can complain to the Czech Office for Personal Data Protection (www.uoou.gov.cz) or to the supervisory authority where you live.
+You have the right to access, correct and delete your data, to restrict or object to processing, and to data portability. You can delete your account in the app (My account) or write to fuzzer.team@gmail.com. You can complain to the Czech Office for Personal Data Protection (www.uoou.gov.cz) or to the supervisory authority where you live.
 
 ## Changes
 If we change this policy, we'll announce it in the app and update the date.

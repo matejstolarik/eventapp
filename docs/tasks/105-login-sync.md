@@ -41,7 +41,7 @@ Zadal: hlavný chat (Matej), 2026-12-25. **Mení appku (`web/`) a databázu (mig
 - Bez účtu: srdiečka viditeľné nezapnuté, ťuk → panel 7d.4 (7d.4 „Pred prihlásením“). Existujúce údaje v telefóne u neprihláseného ostanú skryté (7d.1).
 
 ### 4. Môj účet, odhlásenie, onboarding (7d.5, 7d.6, 7d.8, 7d.11)
-- Podľa 7d.5 a 7d.6 (bez riadkov zo 106). Riadky Podmienky a Zásady otvoria **stránky v appke** s textom z `docs/legal/{terms,privacy}.{sk,cs,en}.md` podľa jazyka (import pri builde ako `genre_hierarchy.json`; jednoduché vykreslenie Markdownu – nadpisy, odseky, zoznamy, tučné; bez novej knižnice, ak to ide). V textoch je zástupný `{{CONTACT_EMAIL}}` – **ak ho v čase tvojej práce hlavný chat ešte nenahradil, stop a opýtaj sa**, nevymýšľaj.
+- Podľa 7d.5 a 7d.6 (bez riadkov zo 106). Riadky Podmienky a Zásady otvoria **stránky v appke** s textom z `docs/legal/{terms,privacy}.{sk,cs,en}.md` podľa jazyka (import pri builde ako `genre_hierarchy.json`; jednoduché vykreslenie Markdownu – nadpisy, odseky, zoznamy, tučné; bez novej knižnice, ak to ide). Kontaktný e-mail v textoch je `fuzzer.team@gmail.com`.
 - Odhlásenie 7d.8: najprv odoslať neuložené zmeny, potom vymazať podľa zoznamu „Vymaže sa / Ostane“.
 - Onboarding 7d.11: nové Preskočiť v kroku Typy (mení 091), spúšťanie len po prihlásení z úvodnej obrazovky a len pri účte bez typov, príznak „onboarding hotový“ aj na účte.
 - Prihlásenie vypršalo (7d.10): toast, údaje sa nemažú.

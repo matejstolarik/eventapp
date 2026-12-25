@@ -3,7 +3,7 @@
 Platné od 25. 12. 2026 · verzia 2026-12
 
 ## O čom je Fuzzer
-Fuzzer ukazuje akcie v podnikoch v Prahe. Program preberáme z webov podnikov a iných verejných zdrojov a časť popisov dopĺňa umelá inteligencia. Appku prevádzkuje Matej Stolárik, kontakt {{CONTACT_EMAIL}}. Používanie je zadarmo.
+Fuzzer ukazuje akcie v podnikoch v Prahe. Program preberáme z webov podnikov a iných verejných zdrojov a časť popisov dopĺňa umelá inteligencia. Appku prevádzkuje Matej Stolárik, kontakt fuzzer.team@gmail.com. Používanie je zadarmo.
 
 ## Údaje o akciách
 Snažíme sa, aby boli údaje správne, ale nevieme to zaručiť. Časy, ceny a konanie akcie si pred cestou over u podniku – každá akcia má odkaz na pôvodný zdroj. Za zmenu, zrušenie alebo priebeh akcie nezodpovedáme; lístky predávajú podniky a predajcovia, nie my.

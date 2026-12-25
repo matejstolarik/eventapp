@@ -3,7 +3,7 @@
 Platné od 25. 12. 2026 · verze 2026-12
 
 ## O čem je Fuzzer
-Fuzzer ukazuje akce v podnicích v Praze. Program přebíráme z webů podniků a jiných veřejných zdrojů a část popisů doplňuje umělá inteligence. Aplikaci provozuje Matej Stolárik, kontakt {{CONTACT_EMAIL}}. Používání je zdarma.
+Fuzzer ukazuje akce v podnicích v Praze. Program přebíráme z webů podniků a jiných veřejných zdrojů a část popisů doplňuje umělá inteligence. Aplikaci provozuje Matej Stolárik, kontakt fuzzer.team@gmail.com. Používání je zdarma.
 
 ## Údaje o akcích
 Snažíme se, aby byly údaje správné, ale nemůžeme to zaručit. Časy, ceny a konání akce si před cestou ověř u podniku – každá akce má odkaz na původní zdroj. Za změnu, zrušení nebo průběh akce neodpovídáme; vstupenky prodávají podniky a prodejci, ne my.

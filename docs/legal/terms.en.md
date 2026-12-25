@@ -3,7 +3,7 @@
 Effective 25 Dec 2026 · version 2026-12
 
 ## What Fuzzer is
-Fuzzer shows events at venues in Prague. We take the programme from venue websites and other public sources, and some descriptions are completed by artificial intelligence. The app is run by Matej Stolárik, contact {{CONTACT_EMAIL}}. It's free to use.
+Fuzzer shows events at venues in Prague. We take the programme from venue websites and other public sources, and some descriptions are completed by artificial intelligence. The app is run by Matej Stolárik, contact fuzzer.team@gmail.com. It's free to use.
 
 ## Event information
 We try to keep the information correct but can't guarantee it. Check times, prices and whether an event is on with the venue before you go – every event links to its original source. We're not responsible for changes, cancellations or how an event goes; tickets are sold by venues and ticket sellers, not by us.

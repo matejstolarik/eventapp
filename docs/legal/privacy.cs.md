@@ -3,7 +3,7 @@
 Platné od 25. 12. 2026 · verze 2026-12
 
 ## Kdo je správce
-Fuzzer provozuje fyzická osoba Matej Stolárik, Praha, Česko. Kontakt: {{CONTACT_EMAIL}}.
+Fuzzer provozuje fyzická osoba Matej Stolárik, Praha, Česko. Kontakt: fuzzer.team@gmail.com.
 
 ## Jaké údaje zpracováváme a proč
 **Bez účtu** si aplikaci prohlížíš, aniž bychom o tobě cokoli ukládali na serveru. Nastavení (jazyk, filtr) se ukládají jen v tvém telefonu.
@@ -31,7 +31,7 @@ Neukládáme tvou polohu (pokud povolíš polohu na mapě, použije se jen v tel
 Dokud máš účet. Účet, který 24 měsíců nepoužiješ, smažeme; předem tě upozorníme e-mailem. Záznamy o odeslaných upozorněních mažeme po 30 dnech.
 
 ## Tvá práva
-Máš právo na přístup k údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a námitku. Účet můžeš zrušit v aplikaci (Můj účet) nebo napsat na {{CONTACT_EMAIL}}. Stížnost můžeš podat u Úřadu pro ochranu osobních údajů (www.uoou.gov.cz) nebo u dozorového úřadu v zemi, kde žiješ.
+Máš právo na přístup k údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a námitku. Účet můžeš zrušit v aplikaci (Můj účet) nebo napsat na fuzzer.team@gmail.com. Stížnost můžeš podat u Úřadu pro ochranu osobních údajů (www.uoou.gov.cz) nebo u dozorového úřadu v zemi, kde žiješ.
 
 ## Změny
 Když tyto zásady změníme, oznámíme to v aplikaci a uvedeme nové datum.
