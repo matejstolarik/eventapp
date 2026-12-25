@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import type { EventsData, Language } from '../../core/types'
+import { getDict } from '../../i18n'
+import { hideGoogle, KEY, lsJson, type LoginAction } from '../../core/account'
+import { completeLogin, dropSession, finishGoogle, googleUrl, LoginError, type OtpLast } from '../../core/auth'
+import { captureScroll, clearPending, savePending, type LoginPending } from '../../core/authReturn'
+import { useBackTrap } from '../../core/backTrap'
+import { isIosStandalone } from '../../core/viewport'
+import { FuzzerIcon } from '../Brand'
+import { BOTTOM_PAD, FONT, HEAD, LoginButtons, topPad } from './parts'
+import { Sheet, waitSheetClosed } from './Sheet'
+import { EmailStep } from './EmailStep'
+import { CodeStep } from './CodeStep'
+import { LegalPage, type LegalDoc } from './LegalPage'
+
+// Task 105: the login itself, over the welcome screen (7d.1) or in the panel (7d.4).
+
+export interface LoginRequest {
+  kind: 'welcome' | 'sheet'
+  action: LoginAction | null
+  /** Continue after a return to the app */
+  start?: { type: 'google-code'; code: string } | { type: 'google-error' } | { type: 'email-code'; email: string; sentAt: number }
+}
+
+export interface LoginDone { email: string; onboarding: boolean }
+
+interface Props {
+  request: LoginRequest
+  data: EventsData | null
+  lang: Language
+  /** Tab under an open event / place, to restore after Google */
+  tabHash: string
+  onDone: (r: LoginDone) => void
+  /** Closed without a login (Skip, cross, Back) */
+  onClose: () => void
+}
+
+export function LoginFlow({ request, data, lang, tabHash, onDone, onClose }: Props) {
+  const dict = getDict(lang)
+  const t = dict.auth
+  const { kind, action, start } = request
+  const welcome = kind === 'welcome'
+  const [step, setStep] = useState<'buttons' | 'email' | 'code'>(start?.type === 'email-code' ? 'code' : 'buttons')
+  const [email, setEmail] = useState(() => start?.type === 'email-code' ? start.email : lsJson<OtpLast | null>(KEY.otpLast, null)?.email ?? '')
+  const [sentAt, setSentAt] = useState(start?.type === 'email-code' ? start.sentAt : 0)
+  const [googleBusy, setGoogleBusy] = useState(start?.type === 'google-code')
+  const [error, setError] = useState<string | null>(start?.type === 'google-error' ? t.googleFailed : null)
+  const [legal, setLegal] = useState<LegalDoc | null>(null)
+  const [closing, setClosing] = useState(false)
+  const closed = useRef(false)
+  /** Raised when the person does something else than wait for Google */
+  const googleRun = useRef(0)
+  const finishing = useRef(false)
+
+  const release = useBackTrap(() => {
+    if (finishing.current) return true
+    if (step !== 'buttons') { stepBack(); return true }
+    void close()
+    return false
+  })
+
+  function pending(via: 'google' | 'code', extra: Partial<LoginPending> = {}): LoginPending {
+    return { via, kind, action, hash: window.location.hash, tabHash, scroll: captureScroll(), at: Date.now(), ...extra }
+  }
+
+  async function leave(then: () => void) {
+    if (closed.current) return
+    closed.current = true
+    clearPending()
+    setClosing(true)
+    await Promise.all([release(), welcome ? undefined : waitSheetClosed()])
+    then()
+  }
+  function close() {
+    googleRun.current++
+    return leave(onClose)
+  }
+
+  function stepBack() {
+    clearPending()
+    setStep(s => s === 'code' ? 'email' : 'buttons')
+  }
+
+  async function finish(session: Session) {
+    finishing.current = true
+    const r = await completeLogin(session, kind, action, data)
+    await leave(() => onDone(r))
+  }
+
+  // Return from Google
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current || start?.type !== 'google-code') return
+    started.current = true
+    const run = googleRun.current
+    finishGoogle(start.code).then(
+      async s => { if (run !== googleRun.current) await dropSession(); else await finish(s) },
+      e => { if (run === googleRun.current) { setGoogleBusy(false); setError(e instanceof LoginError && e.kind === 'offline' ? t.offline : t.googleFailed) } },
+    )
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Back from Google's page without choosing: the page may come from the browser's cache
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { googleRun.current++; clearPending(); setGoogleBusy(false) } }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
+  async function tapGoogle() {
+    if (googleBusy) return
+    setError(null)
+    setGoogleBusy(true)
+    const run = ++googleRun.current
+    try {
+      const url = await googleUrl()
+      if (run !== googleRun.current) return
+      savePending(pending('google'))
+      window.location.assign(url)
+    } catch (e) {
+      if (run !== googleRun.current) return
+      setGoogleBusy(false)
+      setError(e instanceof LoginError && e.kind === 'offline' ? t.offline : t.googleFailed)
+    }
+  }
+
+  function tapEmail() {
+    if (finishing.current) return
+    googleRun.current++
+    clearPending()
+    setGoogleBusy(false)
+    setError(null)
+    setStep('email')
+  }
+
+  const buttons = (
+    <LoginButtons dict={dict} noGoogle={hideGoogle({ ua: navigator.userAgent, iosStandalone: isIosStandalone() })}
+      googleBusy={googleBusy} error={error} onGoogle={() => void tapGoogle()} onEmail={tapEmail} onLegal={setLegal} />
+  )
+
+  return (
+    <>
+      {welcome ? (
+        <div data-testid="welcome" style={{
+          position: 'fixed', inset: 0, zIndex: 200, background: '#111118', color: '#F4F2FF', fontFamily: FONT,
+          display: 'flex', flexDirection: 'column', boxSizing: 'border-box', padding: `${topPad(12)} 20px ${BOTTOM_PAD}`,
+        }}>
+          <div style={{ height: 44, display: 'flex', justifyContent: 'flex-end', flex: 'none' }}>
+            <button type="button" data-testid="welcome-skip" onClick={() => { if (!finishing.current) void close() }} style={{
+              height: 44, border: 0, background: 'none', color: '#B9B6CC', padding: '0 4px', fontFamily: FONT, fontSize: 15, fontWeight: 600, cursor: 'pointer',
+            }}>{dict.onboarding.skip}</button>
+          </div>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, textAlign: 'center' }}>
+            <FuzzerIcon size={72} />
+            <h1 style={{ margin: 0, fontFamily: HEAD, fontSize: 34, fontWeight: 700, lineHeight: 1.1 }}>{dict.onboarding.welcomeTitle}</h1>
+          </div>
+          <div style={{ flex: 'none' }}>{buttons}</div>
+        </div>
+      ) : (
+        <Sheet label={t.sheetTitle} testId="login-sheet" closing={closing} drag padding={`10px 20px ${BOTTOM_PAD}`}
+          onRequestClose={() => { if (!finishing.current) void close() }}>
+          <span style={{ display: 'block', width: 40, height: 5, borderRadius: 3, background: '#3A3A50', margin: '0 auto' }} />
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '18px 0 20px' }}>
+            <h2 style={{ margin: 0, flex: 1, fontFamily: HEAD, fontSize: 24, fontWeight: 700, lineHeight: '28px', textWrap: 'balance' } as React.CSSProperties}>{t.sheetTitle}</h2>
+            <button type="button" data-testid="login-sheet-close" aria-label={dict.update.close} onClick={() => { if (!finishing.current) void close() }} style={{
+              width: 44, height: 44, margin: '-8px -12px -8px 0', padding: 0, border: 0, background: 'none', color: '#B9B6CC', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none',
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+          </div>
+          {buttons}
+        </Sheet>
+      )}
+      {step === 'email' && !closing && (
+        <EmailStep dict={dict} email={email} onEmail={setEmail} onBack={stepBack} onSent={(e, at) => {
+          setEmail(e); setSentAt(at); setStep('code')
+          savePending(pending('code', { email: e, at }))
+        }} />
+      )}
+      {step === 'code' && !closing && (
+        <CodeStep dict={dict} email={email} sentAt={sentAt} onBack={() => { if (!finishing.current) stepBack() }}
+          onResent={at => { setSentAt(at); savePending(pending('code', { email, at })) }} onVerified={finish} />
+      )}
+      {legal && <LegalPage doc={legal} lang={lang} onClose={() => setLegal(null)} />}
+    </>
+  )
+}

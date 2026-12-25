@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { EventsData, Language } from '../core/types'
 import { getDict } from '../i18n'
 import { pressClass } from '../core/motion'
@@ -13,11 +13,12 @@ import { ForYouChip } from '../components/ForYouChip'
 import { FilterButton } from '../components/FilterButton'
 import { OutlinedSparkleIcon } from '../components/EventRow'
 import { fixedBottom } from '../core/viewport'
-import { FuzzerIcon } from '../components/Brand'
+import { useBackTrap } from '../core/backTrap'
+import { ConfirmSheet } from '../components/auth/Sheet'
 
-// Onboarding on a new install (docs/design.md 7c, task 079).
+// Onboarding after the first login (docs/design.md 7c, 7d.11; tasks 079, 105).
 
-type Step = 'welcome' | 'places' | 'types' | 'genres' | 'done'
+type Step = 'places' | 'types' | 'genres' | 'done'
 const PICK_STEPS: Step[] = ['places', 'types', 'genres']
 const PINK = '#FF4D8D'
 const FONT = "'Outfit', sans-serif"
@@ -26,8 +27,8 @@ const HEAD = "'Bricolage Grotesque', sans-serif"
 interface Props {
   data: EventsData
   lang: Language
-  /** Called once the overlay is gone; skipped = the welcome Skip was confirmed */
-  onClose: (skipped: boolean) => void
+  /** Called once the overlay is gone */
+  onClose: () => void
 }
 
 const primaryBtn: React.CSSProperties = {
@@ -95,7 +96,7 @@ function DoneCard({ control, preview, text, testId }: { control: React.ReactNode
 export function OnboardingPage({ data, lang, onClose }: Props) {
   const dict = getDict(lang)
   const t = dict.onboarding
-  const [step, setStep] = useState<Step>('welcome')
+  const [step, setStep] = useState<Step>('places')
   const [dir, setDir] = useState<1 | -1>(1)
   const [confirmSkip, setConfirmSkip] = useState(false)
   const [prefs, setPrefsState] = useState<Preferences>(getPreferences)
@@ -110,7 +111,6 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
   function changePrefs(p: Preferences) { setPrefsState(p); setPreferences(p) }
 
   function nextOf(s: Step): Step {
-    if (s === 'welcome') return 'places'
     if (s === 'places') return 'types'
     if (s === 'types') return hasMusicType(prefs) ? 'genres' : 'done'
     return 'done'
@@ -118,8 +118,7 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
   function prevOf(s: Step): Step {
     if (s === 'done') return hasMusicType(prefs) ? 'genres' : 'types'
     if (s === 'genres') return 'types'
-    if (s === 'types') return 'places'
-    return 'welcome'
+    return 'places'
   }
   function go(s: Step, d: 1 | -1) { setDir(d); setShake(0); setStep(s) }
 
@@ -133,35 +132,19 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
     go(nextOf(step), 1)
   }
 
-  // System Back: previous step; on the welcome screen like Skip (design 7c).
-  const stateRef = useRef({ step, confirmSkip })
-  stateRef.current = { step, confirmSkip }
+  // System Back: previous step; on the first one it asks about skipping (7d.12).
+  const release = useBackTrap(() => {
+    if (step === 'places') setConfirmSkip(true)
+    else go(prevOf(step), -1)
+    return true
+  })
   const closingRef = useRef(false)
-  useEffect(() => {
-    history.pushState({ onboarding: true }, '', window.location.href)
-    function onPop() {
-      if (closingRef.current) return
-      history.pushState({ onboarding: true }, '', window.location.href)
-      const { step: s, confirmSkip: c } = stateRef.current
-      if (c) setConfirmSkip(false)
-      else if (s === 'welcome') setConfirmSkip(true)
-      else go(prevOf(s), -1)
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  function finish(skipped: boolean) {
+  function finish() {
     if (closingRef.current) return
     closingRef.current = true
     setOnboardingDone()
     setStoredPeriod({ type: 'today' })
-    // Drop our history entry, then hand over to the app.
-    let done = false
-    const end = () => { if (done) return; done = true; window.removeEventListener('popstate', end); onClose(skipped) }
-    window.addEventListener('popstate', end)
-    history.back()
-    setTimeout(end, 400)
+    void release().then(onClose)
   }
 
   const anim = reduced ? undefined : `onbIn${dir > 0 ? 'R' : 'L'} 200ms cubic-bezier(.2,.8,.2,1)`
@@ -178,8 +161,9 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
           }} />
         ))}
       </div>
-      {/* Task 091: a type is required – no Skip on the Types step (Next shakes without a pick) */}
-      {step !== 'types' && <button data-testid="onb-step-skip" style={textBtn} onClick={() => go(nextOf(step), 1)}>{t.skip}</button>}
+      {/* Task 105 (changes 091): Skip on the Types step leaves the whole onboarding, after a question;
+          Next without a type still shakes */}
+      <button data-testid="onb-step-skip" style={textBtn} onClick={() => step === 'types' ? setConfirmSkip(true) : go(nextOf(step), 1)}>{t.skip}</button>
     </div>
   )
   const footer = (label: string, onClick: () => void, testId: string, shakeN = 0) => (
@@ -191,16 +175,7 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
   )
 
   let body: React.ReactNode
-  if (step === 'welcome') {
-    body = (
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 18 }}>
-        {/* Task 095 (A1): app icon replaces the four type circles */}
-        <FuzzerIcon size={72} />
-        <h1 style={{ margin: '10px 0 0', fontFamily: HEAD, fontSize: 34, fontWeight: 700, lineHeight: 1.1, color: '#F4F2FF' }}>{t.welcomeTitle}</h1>
-        <p style={{ margin: 0, maxWidth: 320, fontSize: 16, lineHeight: 1.45, color: '#B9B6CC' }}>{t.welcomeText}</p>
-      </div>
-    )
-  } else if (step === 'places') {
+  if (step === 'places') {
     body = (
       <>
         {topBar}
@@ -270,7 +245,6 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
       <style>{`
         @keyframes onbInR { from { opacity: 0; transform: translateX(28px) } to { opacity: 1; transform: none } }
         @keyframes onbInL { from { opacity: 0; transform: translateX(-28px) } to { opacity: 1; transform: none } }
-        @keyframes onbFade { from { opacity: 0 } to { opacity: 1 } }
         @keyframes onbShake { 0%, 100% { transform: none } 20% { transform: translateX(-8px) } 40% { transform: translateX(7px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(3px) } }
         @media (prefers-reduced-motion: reduce) { [data-testid="onb-next"] { animation: none !important } }
         @media (prefers-reduced-motion: reduce) { [data-onb-anim] { animation: none !important } }
@@ -280,36 +254,13 @@ export function OnboardingPage({ data, lang, onClose }: Props) {
         padding: 'calc(12px + env(safe-area-inset-top)) 20px 0', boxSizing: 'border-box', animation: anim,
       }}>
         {body}
-        {step === 'welcome' && (
-          <div style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 0 calc(12px + env(safe-area-inset-bottom))' }}>
-            <button data-testid="onb-start" className={pressClass()} style={primaryBtn} onClick={() => go('places', 1)}>{t.start}</button>
-            <button data-testid="onb-skip" style={textBtn} onClick={() => setConfirmSkip(true)}>{t.skip}</button>
-          </div>
-        )}
         {(step === 'places' || step === 'types' || step === 'genres') && footer(t.next, next, 'onb-next', shake)}
-        {step === 'done' && footer(t.doneButton, () => finish(false), 'onb-finish')}
+        {step === 'done' && footer(t.doneButton, () => finish(), 'onb-finish')}
       </div>
 
       {confirmSkip && (
-        <>
-          <div onClick={() => setConfirmSkip(false)} style={{
-            position: 'absolute', inset: 0, background: 'rgba(8,8,12,0.6)', zIndex: 1,
-            animation: reduced ? undefined : 'onbFade 200ms',
-          }} />
-          <div role="dialog" aria-label={t.skipTitle} data-testid="onb-skip-confirm" style={{
-            position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2,
-            background: '#1C1C27', borderRadius: '28px 28px 0 0', borderTop: '1px solid #2E2D3C',
-            padding: '24px 20px calc(12px + env(safe-area-inset-bottom))',
-            display: 'flex', flexDirection: 'column', gap: 8,
-            animation: reduced ? undefined : 'onbInUp 220ms cubic-bezier(.2,.8,.2,1)',
-          }}>
-            <style>{'@keyframes onbInUp { from { transform: translateY(100%) } to { transform: none } }'}</style>
-            <h2 style={{ margin: 0, fontFamily: HEAD, fontSize: 24, fontWeight: 700 }}>{t.skipTitle}</h2>
-            <p style={{ margin: '0 0 12px', fontSize: 15, lineHeight: 1.4, color: '#B9B6CC' }}>{t.skipText}</p>
-            <button data-testid="onb-skip-setup" className={pressClass()} style={primaryBtn} onClick={() => { setConfirmSkip(false); go('places', 1) }}>{t.skipSetUp}</button>
-            <button data-testid="onb-skip-confirm-btn" style={{ ...textBtn, alignSelf: 'center' }} onClick={() => finish(true)}>{t.skipConfirm}</button>
-          </div>
-        </>
+        <ConfirmSheet testId="onb-skip-confirm" title={t.skipTitle} text={t.skipText} top={t.skipSetUp} bottom={t.skipConfirm}
+          onTop={() => true} onBottom={finish} onDismiss={() => setConfirmSkip(false)} />
       )}
     </div>
   )

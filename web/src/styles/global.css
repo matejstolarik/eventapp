@@ -217,3 +217,13 @@ a {
   .m-bump, .m-twinkle, .m-count-in { animation: none; }
   .m-count-out, .m-burst-dot { display: none; }
 }
+
+/* Task 105: login screens */
+@keyframes fzSpin { to { transform: rotate(360deg) } }
+@keyframes fzInRight { from { opacity: 0; transform: translateX(28px) } to { opacity: 1; transform: none } }
+@keyframes fzShake { 0%, 100% { transform: none } 20% { transform: translateX(-8px) } 40% { transform: translateX(7px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(3px) } }
+.fz-input { user-select: text; -webkit-user-select: text; }
+.fz-input::placeholder { color: #5D5677; opacity: 1; }
+.fz-code::selection { background: transparent; }
+/* No browser autofill background over the drawn boxes */
+.fz-code:-webkit-autofill { -webkit-text-fill-color: transparent; transition: background-color 99999s; }

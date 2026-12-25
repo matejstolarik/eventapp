@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import type { EventsData, Language } from '../core/types'
 import { getEventType, EVENT_TYPE_COLOR, EVENT_TYPE_DARK, EVENT_TYPE_TAG_TEXT, primaryTypeTag, eventIconKey } from '../core/eventType'
 import { joinDot, DOT_SEP } from '../core/dot'
-import { isGoing, toggleGoing } from '../core/store'
+import { isGoing, toggleGoing, PREFERENCES_EVENT } from '../core/store'
+import { AUTH_EVENT, requireLogin } from '../core/account'
 import { goingBurst, pressClass } from '../core/motion'
 import { PosterZoom } from '../components/PosterZoom'
 import { haversine, formatDistance } from '../core/distance'
@@ -40,7 +41,12 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
   const [toast, setToast] = useState<string | null>(null)
 
   useEffect(() => {
-    setGoing(isGoing(eventId))
+    const read = () => setGoing(isGoing(eventId))
+    read()
+    // Login, logout and sync (task 105)
+    window.addEventListener(AUTH_EVENT, read)
+    window.addEventListener(PREFERENCES_EVENT, read)
+    return () => { window.removeEventListener(AUTH_EVENT, read); window.removeEventListener(PREFERENCES_EVENT, read) }
   }, [eventId])
 
   useEffect(() => {
@@ -113,7 +119,8 @@ export function EventPage({ eventId, data, lang, userLocation, onBack, onVenueOp
     window.open(ev.ticket_url ?? sourceUrl, '_blank', 'noopener')
   }
   function handleGoing(e: React.MouseEvent<HTMLButtonElement>) {
-    const newState = toggleGoing(eventId)
+    if (!requireLogin({ kind: 'going', eventId })) return
+    const newState = toggleGoing(ev)
     if (newState) goingBurst(e.currentTarget)
     setGoing(newState)
     showToast(newState ? dict.event.addedToGoing : dict.event.removedFromGoing)

@@ -6,6 +6,7 @@ import { getEventType, eventIconKey } from '../core/eventType'
 import { getVenueEvents, getPrimaryEvent, isEventPulsing } from '../core/events'
 import { getToday, toDateString, getUpcomingDays, getYesterday, isTomorrow } from '../core/day'
 import { isFavorite } from '../core/store'
+import { useForYouPrefs } from '../core/useForYouPrefs'
 import { visibleEvents, nearestVisibleDay } from '../core/visible'
 import { matchesFilter, isDefaultFilter, filterBadgeCount, DEFAULT_FILTER, type EventFilter, type FilterItem } from '../core/filter'
 import { FilterSheet } from '../components/FilterSheet'
@@ -177,6 +178,9 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
     [data.events]
   )
 
+  // Hearts on pins follow login, logout and sync (task 105)
+  const { favorites } = useForYouPrefs()
+
   const buildMarkers = useCallback((): MarkerData[] => {
     const curNow = new Date()
     const venueById = Object.fromEntries(data.venues.map(v => [v.id, v]))
@@ -211,7 +215,7 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
         lat: venue.lat, lng: venue.lng,
       }
     })
-  }, [data, selectedDay, showFavorites, eventFilter])
+  }, [data, selectedDay, showFavorites, eventFilter, favorites]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateMarkers = useCallback((drop = false) => {
     const map = mapRef.current

@@ -10,6 +10,8 @@ export default defineConfig({
   base: '/eventapp/',
   define: { __BUILD_DATE__: JSON.stringify(BUILD_DATE) },
   // Task 075: the app imports data/genre_hierarchy.json from the repo root
+  // Task 105: the Google logo in the bundle, so the login buttons are complete offline too
+  build: { assetsInlineLimit: file => file.endsWith('google-g.png') || undefined },
   server: { fs: { allow: ['..'] } },
   plugins: [
     react(),

@@ -7,6 +7,8 @@ import { priceLabel } from '../core/eventText'
 import { getEventType, EVENT_TYPE_COLOR, EVENT_TYPE_DARK, EVENT_TYPE_TAG_TEXT, eventTags, eventIconKey } from '../core/eventType'
 import type { EventIconKey } from '../core/eventType'
 import { isFavorite, toggleFavorite } from '../core/store'
+import { requireLogin } from '../core/account'
+import { useForYouPrefs } from '../core/useForYouPrefs'
 import { heartPop } from '../core/motion'
 import { haversine, formatDistance } from '../core/distance'
 import { getToday } from '../core/day'
@@ -109,6 +111,7 @@ export function VenuePage({ venueId, data, lang, userLocation, onBack, onEventOp
   const dict = getDict(lang)
   const [descExpanded, setDescExpanded] = useState(false)
   const [, forceUpdate] = useState(0)
+  useForYouPrefs() // the heart follows login, logout and sync (task 105)
   const [showCount, setShowCount] = useState(20)
 
   const venue: Venue | undefined = data.venues.find(v => v.id === venueId)
@@ -168,7 +171,7 @@ export function VenuePage({ venueId, data, lang, userLocation, onBack, onEventOp
           <IconChevronLeft size={22} color="#F4F2FF" />
         </button>
         {/* Heart button: white circle + dark outline when off; pink circle + filled heart when on */}
-        <button onClick={e => { if (toggleFavorite(venueId)) heartPop(e.currentTarget); forceUpdate(n => n + 1) }} style={{
+        <button onClick={e => { if (!requireLogin({ kind: 'favorite', venueId })) return; if (toggleFavorite(venueId)) heartPop(e.currentTarget); forceUpdate(n => n + 1) }} style={{
           position: 'absolute', top: safeTop(52), right: 16,
           width: 44, height: 44, borderRadius: 22,
           background: isFav ? '#FF4D8D' : '#F4F2FF',

@@ -1,19 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { preferenceGenres, togglePrefGenre, togglePrefType, hasMusicType, stepHasPick, PREF_SECTION_ORDER, forYouNeedsSetup, canToggleTypeOff } from './preferences'
-import { shouldShowOnboarding, parsePreferences, EMPTY_PREFERENCES, MAX_PREF_GENRES } from './store'
+import { parsePreferences, EMPTY_PREFERENCES, MAX_PREF_GENRES } from './store'
 import type { Event } from './types'
 
 const ev = (formats: string[], genres: string[]): Event => ({ formats, genres } as unknown as Event)
-
-describe('shouldShowOnboarding', () => {
-  const store = (o: Record<string, string>) => (k: string) => o[k] ?? null
-  it('new install → yes', () => expect(shouldShowOnboarding(store({}))).toBe(true))
-  it('done flag → no', () => expect(shouldShowOnboarding(store({ onboardingDone: '1' }))).toBe(false))
-  it('started but not finished → yes again', () =>
-    expect(shouldShowOnboarding(store({ onboardingPending: '1', filter: '{}', eventsLastFetched: '1' }))).toBe(true))
-  it.each(['favorites', 'going', 'filter', 'eventsPeriod', 'eventsFilters', 'language', 'eventsLastFetched'])(
-    'existing user with %s → no', k => expect(shouldShowOnboarding(store({ [k]: '[]' }))).toBe(false))
-})
 
 describe('preferenceGenres', () => {
   it('music umbrellas with events, by count, without culture', () => {

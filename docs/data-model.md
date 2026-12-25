@@ -390,7 +390,7 @@ Všetky tabuľky sú v schéme `public`, majú zapnuté RLS a `user_id` → `aut
 | `auth.users` (spravuje Supabase) | `id`, `email`, poskytovateľ prihlásenia, časy | – (jediný osobný identifikátor = e-mail) |
 | `favorite_venues` | `user_id`, `venue_id` (text, `id` podniku), `created_at`; PK (`user_id`,`venue_id`) | čítať / pridať / zmazať svoje |
 | `saved_events` | `user_id`, `event_id`, `status` (`going`; rozšírenie = nová migrácia check-u), `event_date` (`date`), `venue_id`, `title`, `created_at`; PK (`user_id`,`event_id`) | čítať / pridať / meniť / zmazať svoje |
-| `user_settings` | `user_id` PK, `language`, `pref_types[]`, `pref_subtypes[]`, `pref_genres[]` (max 5, check v DB), `notify_enabled` (default `false`), `last_active_at`, `created_at`, `updated_at` (trigger pri zmene) | čítať / vložiť / meniť svoj riadok (nie mazať) |
+| `user_settings` | `user_id` PK, `language`, `pref_types[]`, `pref_subtypes[]`, `pref_genres[]` (max 5, check v DB), `notify_enabled` (default `false`), `last_active_at`, `onboarding_done` (bool, default `false`; úloha 105, migrácia `20261225120000_onboarding_done.sql`), `created_at`, `updated_at` (trigger pri zmene) | čítať / vložiť / meniť svoj riadok (nie mazať) |
 | `consents` | `user_id`, `kind` (`privacy`, `terms`, `age_16`), `version` (text, napr. `2027-01`), `accepted_at`; PK (`user_id`,`kind`,`version`) | čítať a **len pridať** svoje (dôkaz súhlasu; bez úprav a mazania, zmaže sa len so zrušením účtu) |
 | `push_subscriptions` | `id` (uuid), `user_id`, `platform` (napr. `web`), `endpoint` (web push endpoint / token), `p256dh`, `auth`, `user_agent` (krátky, napr. „iOS Safari“), `created_at`, `last_ok_at`; unique (`user_id`,`endpoint`) | čítať / pridať / zmazať svoje |
 | `notifications_sent` | `id` (bigint), `user_id`, `kind` (voľný text, typy navrhne samostatná úloha), `event_id` (nullable), `sent_at`; index na `sent_at` | len čítať svoje; zapisuje iba server (`service_role`) |
@@ -400,6 +400,29 @@ Všetky tabuľky sú v schéme `public`, majú zapnuté RLS a `user_id` → `aut
 - **Uchovanie:** neaktívny účet (`last_active_at`) sa po **24 mesiacoch** zmaže, vopred príde upozornenie e-mailom (Matej 2026-12-25; mazanie a e-mail = samostatná úloha). Záznamy `notifications_sent` staršie ako **30 dní** maže job notifikácií (neskoršia úloha).
 - **Neukladá sa:** meno (ani keď ho Google ponúkne), poloha, história prezerania, filtre obrazoviek (`filter`, `eventsPeriod`, `eventsFilters` ostávajú lokálne). Žiadna analytika. Sledovaní umelci a skryté akcie zatiaľ nie (prídu s návrhom „Pre teba“).
 - `public.health_check()` (vracia 1, bez tabuľky, bez osobných údajov): jediná funkcia dostupná pre `anon`; volá ju denne `.github/workflows/supabase-check.yml` (kontrola pozastavenia Free projektu).
+
+### Údaje účtu v telefóne (úloha 105)
+
+`localStorage`, kód `web/src/core/account.ts`. Telefón je kópia účtu na použitie bez internetu; zmeny čakajú v `syncOutbox`, kým ich server neprijme.
+
+| Kľúč | Obsah | Po odhlásení |
+|---|---|---|
+| `favorites`, `going`, `preferences` | ako doteraz; bez prihlásenia ostávajú uložené, ale appka ich neukazuje | vymaže sa |
+| `goingInfo` | `event_id` → `event_date`, `venue_id`, `title` (kópie pre `saved_events`) | vymaže sa |
+| `accountId` | ID účtu, ktorému údaje v telefóne patria; chýba = údaje spred prihlásenia | vymaže sa |
+| `authUser` | `id` a `email` prihláseného | vymaže sa |
+| `fuzzer-auth` | prihlásenie knižnice Supabase | vymaže sa |
+| `syncOutbox` | neodoslané zmeny | vymaže sa |
+| `lastActiveDay` | deň posledného zápisu `last_active_at` (Praha) | vymaže sa |
+| `loginPending` | čakajúca akcia a miesto návratu (Google 15 min, kód 60 min) | vymaže sa |
+| `otpLast` | adresa a čas posledného kódu | vymaže sa |
+| `onboardingPending` | onboarding začatý a nedokončený | vymaže sa |
+| `welcomeSeen` | úvodnú obrazovku už videl | ostane |
+| `onboardingDone`, `language` | ako doteraz | ostane |
+
+- Prihlási sa iný účet než `accountId`: údaje predošlého sa vymažú a nič sa nenahrá. Údaje bez účtu sa nahrajú na prvý účet.
+- Obľúbené a uložené akcie sa pri prvom prihlásení spoja, preferencie platia z účtu (z telefónu len ak účet žiadne nemá), jazyk platí z telefónu.
+- Uložená akcia, ktorá už nie je v `events.json`, sa nezobrazí a nezmaže.
 
 ## Otvorené otázky
 

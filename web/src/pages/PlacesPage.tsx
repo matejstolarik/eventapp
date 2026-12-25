@@ -3,6 +3,8 @@ import type { EventsData, Language, Venue, EventType } from '../core/types'
 import { getDict } from '../i18n'
 import { usePullToRefresh } from '../core/usePullToRefresh'
 import { isFavorite, toggleFavorite } from '../core/store'
+import { requireLogin } from '../core/account'
+import { useForYouPrefs } from '../core/useForYouPrefs'
 import { PullRefreshIndicator } from '../components/PullRefreshIndicator'
 import { IconHeart, EventTypeIcon } from '../icons'
 import { EVENT_TYPE_COLOR, EVENT_TYPE_DARK } from '../core/eventType'
@@ -74,6 +76,7 @@ export function PlacesPage({ data, lang, onVenueOpen, showFavoritesInit = false,
   const [query, setQuery] = useState('')
   const [showFavorites, setShowFavorites] = useState(showFavoritesInit)
   const [, forceUpdate] = useState(0)
+  useForYouPrefs() // hearts follow login, logout and sync (task 105)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
   const { pullDist, isRefreshing, refreshError } = usePullToRefresh(scrollRef, onRefresh)
@@ -92,6 +95,7 @@ export function PlacesPage({ data, lang, onVenueOpen, showFavoritesInit = false,
 
   const handleToggleFav = useCallback((e: React.MouseEvent, venueId: string) => {
     e.stopPropagation()
+    if (!requireLogin({ kind: 'favorite', venueId })) return
     if (toggleFavorite(venueId)) heartPop(e.currentTarget)
     forceUpdate(n => n + 1)
   }, [])

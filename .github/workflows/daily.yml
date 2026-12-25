@@ -152,6 +152,9 @@ jobs:
 
       - name: Build web app
         working-directory: web
+        env:   # task 105: public settings of the login (protected by RLS)
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
       - name: Copy web app into site/

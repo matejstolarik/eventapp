@@ -35,6 +35,14 @@ begin
   update public.user_settings set language = 'en' where user_id = a;
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'FAIL: A cannot update own user_settings'; end if;
+  -- task 105: onboarding_done defaults to false, the owner can set it
+  if (select onboarding_done from public.user_settings where user_id = a) is distinct from false then
+    raise exception 'FAIL: onboarding_done default';
+  end if;
+  update public.user_settings set onboarding_done = true where user_id = a;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'FAIL: A cannot set onboarding_done'; end if;
+  checks := checks + 2;
   checks := checks + 7;
 
   -- A cannot write rows for B
@@ -102,6 +110,10 @@ begin
   update public.user_settings set language = 'xx' where user_id = a;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: B updated A''s user_settings'; end if;
+  update public.user_settings set onboarding_done = false where user_id = a;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: B changed A''s onboarding_done'; end if;
+  checks := checks + 1;
   delete from public.favorite_venues where user_id = a;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FAIL: B deleted A''s favorite'; end if;

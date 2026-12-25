@@ -1,8 +1,8 @@
-import type { Language, EventsData } from './types'
-import { isEventFinished } from './events'
+import type { Event, Language } from './types'
 import { parseFilter, serializeFilter, FILTER_TYPES, type EventFilter, type FilterType } from './filter'
 import { CULTURE_SUBTYPES, type CultureSubtype } from './eventType'
 import type { ForYouPrefs } from './search'
+import { getAuthUser, getGoingInfo, isLoggedIn, queueChange, setGoingInfo } from './account'
 
 function safeGet(key: string): string | null {
   try { return localStorage.getItem(key) } catch { return null }
@@ -11,69 +11,68 @@ function safeSet(key: string, value: string): void {
   try { localStorage.setItem(key, value) } catch { /* ignore */ }
 }
 
-// ── Favorites ──────────────────────────────────────────────────────────────
+// Task 105: favourites, saved events and preferences belong to an account. The phone
+// keeps a copy (works offline) and an outbox of unsent changes (core/account.ts,
+// core/sync.ts). Without a login the stored data stays, but reads as empty (7d.1).
 
-export function getFavorites(): Set<string> {
-  const raw = safeGet('favorites')
+function idSet(key: string): Set<string> {
+  if (!isLoggedIn()) return new Set()
+  const raw = safeGet(key)
   if (!raw) return new Set()
   try { return new Set(JSON.parse(raw) as string[]) } catch { return new Set() }
 }
+
+// ── Favorites ──────────────────────────────────────────────────────────────
+
+export function getFavorites(): Set<string> { return idSet('favorites') }
 
 export function isFavorite(venueId: string): boolean {
   return getFavorites().has(venueId)
 }
 
-export function toggleFavorite(venueId: string): boolean {
+export function setFavorite(venueId: string, on: boolean): void {
+  if (!isLoggedIn()) return
   const favs = getFavorites()
-  if (favs.has(venueId)) {
-    favs.delete(venueId)
-  } else {
-    favs.add(venueId)
-  }
+  if (favs.has(venueId) === on) return
+  if (on) favs.add(venueId); else favs.delete(venueId)
   safeSet('favorites', JSON.stringify([...favs]))
+  queueChange(o => { o.fav[venueId] = on })
   notifyPreferencesChanged()
-  return favs.has(venueId)
+}
+
+export function toggleFavorite(venueId: string): boolean {
+  setFavorite(venueId, !isFavorite(venueId))
+  return isFavorite(venueId)
 }
 
 // ── Going ──────────────────────────────────────────────────────────────────
 
-export function getGoing(): Set<string> {
-  const raw = safeGet('going')
-  if (!raw) return new Set()
-  try { return new Set(JSON.parse(raw) as string[]) } catch { return new Set() }
-}
+export function getGoing(): Set<string> { return idSet('going') }
 
 export function isGoing(eventId: string): boolean {
   return getGoing().has(eventId)
 }
 
-export function toggleGoing(eventId: string): boolean {
+export function setGoing(event: Pick<Event, 'id' | 'date' | 'venue_id' | 'title'>, on: boolean): void {
+  if (!isLoggedIn()) return
   const going = getGoing()
-  if (going.has(eventId)) {
-    going.delete(eventId)
+  if (going.has(event.id) === on) return
+  const info = getGoingInfo()
+  if (on) {
+    going.add(event.id)
+    info[event.id] = { event_date: event.date, venue_id: event.venue_id, title: event.title }
   } else {
-    going.add(eventId)
+    going.delete(event.id)
+    delete info[event.id]
   }
   safeSet('going', JSON.stringify([...going]))
-  return going.has(eventId)
+  setGoingInfo(info)
+  queueChange(o => { o.going[event.id] = on })
 }
 
-/** Remove finished events from the stored going list to prevent unbounded growth. */
-export function pruneGoing(data: EventsData, now: Date): void {
-  const going = getGoing()
-  if (going.size === 0) return
-  const eventMap = new Map(data.events.map(e => [e.id, e]))
-  const venueMap = new Map(data.venues.map(v => [v.id, v]))
-  const before = going.size
-  for (const id of [...going]) {
-    const event = eventMap.get(id)
-    if (!event) { going.delete(id); continue }
-    const venue = venueMap.get(event.venue_id)
-    if (isEventFinished(event, now, venue?.closing ?? null, venue?.character ?? [])) {
-      going.delete(id)
-    }
-  }
-  if (going.size !== before) safeSet('going', JSON.stringify([...going]))
+export function toggleGoing(event: Pick<Event, 'id' | 'date' | 'venue_id' | 'title'>): boolean {
+  setGoing(event, !isGoing(event.id))
+  return isGoing(event.id)
 }
 
 // ── Language ───────────────────────────────────────────────────────────────
@@ -86,6 +85,7 @@ export function getStoredLanguage(): Language | null {
 
 export function setStoredLanguage(lang: Language): void {
   safeSet('language', lang)
+  queueChange(o => { o.language = true })
 }
 
 /** Task 072: first of cs / sk / en in the device's language list (in order), else en. */
@@ -202,11 +202,13 @@ export function parsePreferences(raw: string | null): Preferences {
 }
 
 export function getPreferences(): Preferences {
-  return parsePreferences(safeGet('preferences'))
+  return isLoggedIn() ? parsePreferences(safeGet('preferences')) : EMPTY_PREFERENCES
 }
 
 export function setPreferences(p: Preferences): void {
+  if (!isLoggedIn()) return
   safeSet('preferences', JSON.stringify(p))
+  queueChange(o => { o.prefs = 'set' })
   notifyPreferencesChanged()
 }
 
@@ -219,20 +221,13 @@ export function notifyPreferencesChanged(): void {
 
 // ── Onboarding (task 079) ─────────────────────────────────────────────────
 
-/** Keys an existing install has written; any of them = not a new install. */
-export const EXISTING_STATE_KEYS = [
-  'favorites', 'going', 'filter', 'eventsPeriod', 'eventsFilters', 'language', 'eventsLastFetched', 'preferences',
-] as const
-
-/** Onboarding shows only on a new install: no done flag and no earlier state. */
-export function shouldShowOnboarding(get: (key: string) => string | null = safeGet): boolean {
-  if (get('onboardingDone')) return false
-  // Started but not finished (app closed midway): show again, although state keys exist by now
-  if (get('onboardingPending')) return true
-  return EXISTING_STATE_KEYS.every(k => get(k) === null)
+/** Started after a login and not finished (app closed midway): open it again (7d.11).
+ *  When it starts is decided in core/account.ts, shouldStartOnboarding. */
+export function isOnboardingPending(): boolean {
+  return getAuthUser() !== null && safeGet('onboardingPending') !== null
 }
 
-/** Mark the onboarding as started, before the app writes any other state. */
+/** Mark the onboarding as started. */
 export function setOnboardingPending(): void {
   safeSet('onboardingPending', '1')
 }
@@ -240,6 +235,7 @@ export function setOnboardingPending(): void {
 export function setOnboardingDone(): void {
   safeSet('onboardingDone', '1')
   try { localStorage.removeItem('onboardingPending') } catch { /* ignore */ }
+  queueChange(o => { o.onboarding = true })
 }
 
 /** Favourites + preferences in the shape isForYou takes. */

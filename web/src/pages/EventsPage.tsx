@@ -6,6 +6,9 @@ import { getEventsForPeriod, sortEvents, sortAfterForYouToggle, formatPeriodShor
 import { getStoredPeriod, setStoredPeriod, getLastKnownLocation, setLastKnownLocation, getStoredEventsFilters, setStoredEventsFilters } from '../core/store'
 import { matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore, forYouTier } from '../core/search'
 import { useForYouPrefs } from '../core/useForYouPrefs'
+import { useAuth } from '../core/useAuth'
+import { KEY, lsGet, requireLogin } from '../core/account'
+import { FOR_YOU_ON_EVENT } from '../core/auth'
 import { ForYouSetupCard } from '../components/ForYouSetupCard'
 import { forYouNeedsSetup } from '../core/preferences'
 import { isNightMode, isNightEvent } from '../core/night'
@@ -124,7 +127,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
     return stored
   })
   // Task 087: Pre teba on (also restored from storage) → Best match; the sort before is remembered
-  const [sort, setSort] = useState<SortMode>(() => getStoredEventsFilters().forYou ? 'match' : 'date')
+  const [sort, setSort] = useState<SortMode>(() => getStoredEventsFilters().forYou && lsGet(KEY.user) ? 'match' : 'date')
   const sortBeforeForYouRef = useRef<SortMode>('date')
   const [showPeriodSheet, setShowPeriodSheet] = useState(false)
   const [showSortMenu, setShowSortMenu] = useState(false)
@@ -144,7 +147,8 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>(0 as unknown as ReturnType<typeof setTimeout>)
 
-  const [forYouActive, setForYouActive] = useState(() => getStoredEventsFilters().forYou)
+  const [forYouActive, setForYouActive] = useState(() => getStoredEventsFilters().forYou && lsGet(KEY.user) !== null)
+  const user = useAuth()
   const [isNewActive, setIsNewActive] = useState(() => getStoredEventsFilters().isNew)
 
   const [userLocationState, setUserLocationState] = useState(() => getLastKnownLocation())
@@ -309,6 +313,19 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
   // one after another (max 12, together ≤ 300 ms); the rest are shown at once.
   const forYouBadgesPendingRef = useRef(false)
   function toggleForYou() {
+    if (!requireLogin({ kind: 'forYou' })) return
+    switchForYou()
+  }
+  // Task 105: on after a login started from the chip, off when the login ends
+  const forYouRef = useRef({ active: forYouActive, flip: switchForYou })
+  forYouRef.current = { active: forYouActive, flip: switchForYou }
+  useEffect(() => {
+    const on = () => { if (!forYouRef.current.active) forYouRef.current.flip() }
+    window.addEventListener(FOR_YOU_ON_EVENT, on)
+    return () => window.removeEventListener(FOR_YOU_ON_EVENT, on)
+  }, [])
+  useEffect(() => { if (!user && forYouRef.current.active) forYouRef.current.flip() }, [user])
+  function switchForYou() {
     forYouBadgesPendingRef.current = !forYouActive && MOTION.forYouBadges
     const next = sortAfterForYouToggle(!forYouActive, sort, sortBeforeForYouRef.current, isSingleDayPeriod(period))
     sortBeforeForYouRef.current = next.remembered
@@ -569,7 +586,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
               : dict.events.emptyOther}
           </p>
           {isFilterActive ? (
-            <button style={{ height: 44, padding: '0 20px', borderRadius: 22, border: 0, background: '#F4F2FF', color: '#111118', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }} onClick={() => { if (forYouActive) toggleForYou(); setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() }}>
+            <button style={{ height: 44, padding: '0 20px', borderRadius: 22, border: 0, background: '#F4F2FF', color: '#111118', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }} onClick={() => { if (forYouActive) switchForYou(); setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() }}>
               {dict.events.clearFilters}
             </button>
           ) : (

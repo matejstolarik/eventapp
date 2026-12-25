@@ -1,12 +1,20 @@
-import { useEffect } from 'react'
+import { useState } from 'react'
 import type { EventsData, Language, Event, Venue } from '../core/types'
 import { getDict } from '../i18n'
-import { getGoing, pruneGoing, setStoredLanguage } from '../core/store'
+import { getGoing, setStoredLanguage } from '../core/store'
+import { getAuthUser, requestLogin } from '../core/account'
+import { flushBeforeLogout, logout } from '../core/auth'
+import { useAuth } from '../core/useAuth'
+import { useForYouPrefs } from '../core/useForYouPrefs'
+import { ForYouSetupCard } from '../components/ForYouSetupCard'
+import { ConfirmSheet } from '../components/auth/Sheet'
+import { LegalPage, type LegalDoc } from '../components/auth/LegalPage'
 import { isEventFinished } from '../core/events'
 import { joinDot, formatDateDMY } from '../core/dot'
 import { SparkleIcon, useImageFallback } from '../components/EventRow'
 import { thumbCandidates } from '../core/eventImage'
 import { safeTop } from '../core/viewport'
+import { pressClass } from '../core/motion'
 import { FuzzerSignature } from '../components/Brand'
 
 interface Props {
@@ -16,15 +24,32 @@ interface Props {
   onEventOpen: (eventId: string) => void
   /** Task 079: My account → Event preferences */
   onOpenPreferences: () => void
+  /** Task 105: after a logout */
+  onLoggedOut: () => void
 }
 
-export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPreferences }: Props) {
-  const dict = getDict(lang)
-  const now = new Date()
+const sectionTitle: React.CSSProperties = { fontSize: 20, fontWeight: 700, marginBottom: 12, color: '#F4F2FF' }
 
-  useEffect(() => {
-    if (data) pruneGoing(data, now)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+function Row({ label, arrow = false, onClick, testId }: { label: string; arrow?: boolean; onClick: () => void; testId: string }) {
+  return (
+    <button data-testid={testId} onClick={onClick} style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 0', borderBottom: '1px solid #23232F',
+      background: 'none', cursor: 'pointer', color: '#F4F2FF', fontSize: 17, lineHeight: '24px', textAlign: 'left',
+    }}>
+      {label}
+      {arrow && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8AA6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M9 6l6 6-6 6" /></svg>}
+    </button>
+  )
+}
+
+export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPreferences, onLoggedOut }: Props) {
+  const dict = getDict(lang)
+  const user = useAuth()
+  const hasTypes = useForYouPrefs().types.length > 0
+  const [legal, setLegal] = useState<LegalDoc | null>(null)
+  const [confirmOut, setConfirmOut] = useState(false)
+  const [unsaved, setUnsaved] = useState(false)
+  const now = new Date()
 
   const venueMap = data ? new Map(data.venues.map(v => [v.id, v])) : new Map()
   const goingIds = getGoing()
@@ -49,7 +74,25 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
     onLangChange(newLang)
   }
 
+  // 7d.8: unsent changes go to the account first; the second text only when they cannot
+  function openLogout() {
+    setUnsaved(false)
+    setConfirmOut(true)
+    void flushBeforeLogout().then(ok => setUnsaved(!ok))
+  }
+  async function confirmLogout(): Promise<boolean> {
+    if (!unsaved && !await flushBeforeLogout()) { setUnsaved(true); return false }
+    await logout()
+    return true
+  }
+
   const languages: Language[] = ['cs', 'sk', 'en']
+  const legalRows = (
+    <>
+      <Row testId="account-terms" label={dict.auth.terms} arrow onClick={() => setLegal('terms')} />
+      <Row testId="account-privacy" label={dict.auth.privacy} arrow onClick={() => setLegal('privacy')} />
+    </>
+  )
 
   return (
     <div style={{
@@ -59,13 +102,33 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
       <div style={{ padding: `${safeTop(56)} 16px 0` }}>
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
-          fontSize: 32, fontWeight: 700, marginBottom: 24
+          fontSize: 32, fontWeight: 700, marginBottom: user ? 4 : 24
         }}>
           {dict.account.title}
         </h1>
+        {user && <p data-testid="account-email" style={{ margin: '0 0 24px', fontSize: 15, lineHeight: '21px', color: '#B9B6CC', overflowWrap: 'anywhere' }}>{user.email}</p>}
 
+        {/* Task 105 (7d.5): not logged in */}
+        {!user && (
+          <div data-testid="account-login-card" style={{
+            background: '#2A2838', borderRadius: 20, padding: '14px 16px', marginBottom: 32, boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
+            display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12,
+          }}>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: '19px', fontWeight: 500, textWrap: 'balance' } as React.CSSProperties}>{dict.auth.welcomeToast.replace(' ✦', '\u00a0✦')}</p>
+            <button data-testid="account-login" onClick={() => requestLogin(null)} className={pressClass()} style={{
+              height: 36, padding: '0 14px', borderRadius: 18, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', background: '#FF4D8D', color: '#1A0710',
+            }}>{dict.auth.logIn}</button>
+          </div>
+        )}
+
+        {/* Task 105 (7d.6): the set-up card until the account has a type, then the row */}
+        {user && !hasTypes && (
+          <div style={{ marginBottom: 32 }}>
+            <ForYouSetupCard text={dict.prefs.forYouEmpty} button={dict.prefs.forYouEmptyButton} onSetUp={onOpenPreferences} />
+          </div>
+        )}
         {/* Task 079: Event preferences */}
-        <button data-testid="account-preferences" onClick={onOpenPreferences} style={{
+        {user && hasTypes && <button data-testid="account-preferences" onClick={onOpenPreferences} style={{
           width: '100%', display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32,
           padding: '14px 16px', borderRadius: 16, border: 0, background: '#1C1C27', color: '#F4F2FF',
           fontFamily: "'Outfit', sans-serif", fontSize: 17, fontWeight: 600, textAlign: 'left', cursor: 'pointer',
@@ -73,10 +136,10 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
           <SparkleIcon size={18} color="#FF4D8D" />
           <span style={{ flex: 1 }}>{dict.prefs.title}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8AA6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-        </button>
+        </button>}
 
         {/* Going list */}
-        <section style={{ marginBottom: 32 }}>
+        {user && <section style={{ marginBottom: 32 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, color: '#F4F2FF' }}>
             {dict.account.going}
           </h2>
@@ -111,10 +174,10 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
               })}
             </div>
           )}
-        </section>
+        </section>}
 
         {/* Language selector */}
-        <section>
+        <section style={{ marginBottom: 32 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, color: '#F4F2FF' }}>
             {dict.account.language}
           </h2>
@@ -142,9 +205,24 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
           </div>
         </section>
 
+        {/* Task 105 (7d.5, 7d.6). "Stiahnuť moje dáta" and "Zrušiť účet" come with task 106. */}
+        <section>
+          {user && <h2 style={sectionTitle}>{dict.auth.account}</h2>}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {legalRows}
+            {user && <Row testId="account-logout" label={dict.auth.logOut} onClick={openLogout} />}
+          </div>
+        </section>
+
         {/* Task 095 (C2): brand signature + version, scrolls with the content */}
         <FuzzerSignature lang={lang} />
       </div>
+      {legal && <LegalPage doc={legal} lang={lang} onClose={() => setLegal(null)} />}
+      {confirmOut && (
+        <ConfirmSheet testId="logout-confirm" title={dict.auth.logOutTitle} text={unsaved ? dict.auth.logOutUnsaved : dict.auth.logOutText}
+          top={dict.auth.logOut} bottom={dict.auth.back} onTop={confirmLogout}
+          onDismiss={() => { setConfirmOut(false); if (!getAuthUser()) onLoggedOut() }} />
+      )}
     </div>
   )
 }

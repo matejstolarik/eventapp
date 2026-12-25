@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import type { EventsData, Language } from './core/types'
-import { detectLanguage, shouldShowOnboarding, setOnboardingPending } from './core/store'
+import { detectLanguage, isOnboardingPending, setOnboardingPending, setStoredPeriod } from './core/store'
 import { setLastFetched, getLastFetched, getStoredFilter, setStoredFilter } from './core/store'
-import type { EventFilter } from './core/filter'
+import { DEFAULT_FILTER, type EventFilter } from './core/filter'
 import { BottomNav } from './components/BottomNav'
 import type { Tab } from './components/BottomNav'
 import { OfflineBanner } from './components/OfflineBanner'
@@ -16,6 +16,15 @@ import { MyAccountPage } from './pages/MyAccountPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { PreferencesPage } from './pages/PreferencesPage'
 import { getDict } from './i18n'
+import {
+  LOGIN_REQUEST_EVENT, clearExpired, isLoggedIn, isWelcomeSeen, requestLogin, setWelcomeSeen, shouldShowWelcome, type LoginAction,
+} from './core/account'
+import { installAuth } from './core/auth'
+import { restoreScroll, takeAuthReturn } from './core/authReturn'
+import { installSync, setSyncData } from './core/sync'
+import { useAuth, useExpired } from './core/useAuth'
+import { LoginFlow, type LoginDone, type LoginRequest } from './components/auth/LoginFlow'
+import { Toast, type ToastData } from './components/Toast'
 import { DebugViewport } from './components/DebugViewport'
 import { fixedBottom, isViewportDebug, setViewportDebug, DBG_EVENT } from './core/viewport'
 
@@ -67,6 +76,28 @@ export function tabOfRoute(r: Route): Tab {
 }
 
 
+/** Hash of a tab, used below an open event / place when returning from Google. */
+const TAB_HASH: Record<Tab, string> = { events: '#/akcie', map: '#/mapa', places: '#/miesta', account: '#/ucet' }
+
+// Task 105: read (and clean) the address before the first render looks at the hash
+const authReturn = takeAuthReturn()
+
+/** Login shown on start: return from Google, a code being typed, or the welcome screen. */
+function initialLogin(): LoginRequest | null {
+  const r = authReturn
+  const page = typeof window === 'undefined' ? 'events' : parseHash(window.location.hash).page
+  const welcome = shouldShowWelcome({ loggedIn: isLoggedIn(), seen: isWelcomeSeen(), sharedLink: page === 'event' || page === 'venue' })
+  if (r) {
+    const kind = r.pending?.kind ?? (welcome ? 'welcome' : 'sheet')
+    const base = { kind, action: r.pending?.action ?? null }
+    if (r.type === 'google-code') return { ...base, start: { type: 'google-code', code: r.code } }
+    if (r.type === 'email-code') return { ...base, start: { type: 'email-code', email: r.pending.email ?? '', sentAt: r.pending.at } }
+    if (!r.cancelled) return { ...base, start: { type: 'google-error' } }
+    if (r.pending) return base
+  }
+  return welcome ? { kind: 'welcome', action: null } : null
+}
+
 type MapPendingSelect = { venueId: string; date: string } | null
 
 export default function App() {
@@ -77,12 +108,15 @@ export default function App() {
   const [lastFetched, setLastFetchedState] = useState<Date | null>(null)
   const [lang, setLang] = useState<Language>(detectLanguage)
   const [activeTab, setActiveTab] = useState<Tab>(() => tabOfRoute(parseHash(window.location.hash)))
-  // Task 079: onboarding only on a new install (decided before any state is written)
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    if (shouldShowOnboarding()) { setOnboardingPending(); return true }
-    return DEBUG_ONBOARDING
-  })
-  const [skipToast, setSkipToast] = useState(false)
+  // Task 105: login first (7d.1); the onboarding starts only after it, or continues when left midway
+  const user = useAuth()
+  const expired = useExpired()
+  const [login, setLogin] = useState<LoginRequest | null>(initialLogin)
+  const [showOnboarding, setShowOnboarding] = useState(() => isOnboardingPending() || DEBUG_ONBOARDING)
+  const blocked = showOnboarding || login?.kind === 'welcome'
+  const [toast, setToast] = useState<ToastData | null>(null)
+  const toastId = useRef(0)
+  const showToast = (t: Omit<ToastData, 'id'>) => setToast({ ...t, id: ++toastId.current })
   const [mapPendingSelect, setMapPendingSelect] = useState<MapPendingSelect>(null)
   const [mapPanelOpen, setMapPanelOpen] = useState(false)
   // Task 075: one filter for Mapa and Akcie, stored locally
@@ -99,8 +133,8 @@ export default function App() {
   const mapMountedRef = useRef(false)
   const eventsMountedRef = useRef(false)
   const accountMountedRef = useRef(false)
-  if (data !== null && !showOnboarding) mapMountedRef.current = true
-  if (activeTab === 'events' && !showOnboarding) eventsMountedRef.current = true
+  if (data !== null && !blocked) mapMountedRef.current = true
+  if (activeTab === 'events' && !blocked) eventsMountedRef.current = true
   if (activeTab === 'account') accountMountedRef.current = true
 
   useEffect(() => {
@@ -158,16 +192,64 @@ export default function App() {
   }
 
   function openPreferences() {
-    setSkipToast(false)
     navigate({ page: 'preferences' })
   }
 
-  function closeOnboarding(skipped: boolean) {
-    setShowOnboarding(false)
+  function goToEventsToday() {
+    setStoredPeriod({ type: 'today' })
     setActiveTab('events')
     if (parseHash(window.location.hash).page !== 'events') window.location.hash = '/akcie'
-    if (skipped) setSkipToast(true)
   }
+
+  // ── Login (task 105) ──
+  useEffect(() => {
+    const offAuth = installAuth()
+    const offSync = installSync()
+    const onRequest = (e: Event) => {
+      setToast(null)
+      setLogin(cur => cur ?? { kind: 'sheet', action: (e as CustomEvent<LoginAction | null>).detail })
+    }
+    window.addEventListener(LOGIN_REQUEST_EVENT, onRequest)
+    return () => { offAuth(); offSync(); window.removeEventListener(LOGIN_REQUEST_EVENT, onRequest) }
+  }, [])
+  useEffect(() => { if (data) setSyncData(data) }, [data])
+  useEffect(() => {
+    if (!loading && authReturn?.pending?.scroll.length) restoreScroll(authReturn.pending.scroll)
+  }, [loading])
+
+  function onLoginClosed() {
+    const welcome = login?.kind === 'welcome'
+    setLogin(null)
+    if (!welcome) return
+    setWelcomeSeen()
+    goToEventsToday()
+    const t = getDict(lang).auth
+    showToast({ text: t.welcomeToast, button: t.logIn, onButton: () => requestLogin(null), wrap: true })
+  }
+  function onLoginDone(r: LoginDone) {
+    const welcome = login?.kind === 'welcome'
+    setLogin(null)
+    if (r.onboarding) { setOnboardingPending(); setShowOnboarding(true); return }
+    if (welcome) goToEventsToday()
+    showToast({ text: getDict(lang).auth.loggedInAs(r.email) })
+  }
+  function onLoggedOut() {
+    setFilter(DEFAULT_FILTER)
+    showToast({ text: getDict(lang).auth.loggedOut })
+  }
+
+  // "Prihlásenie vypršalo" (7d.10): stays until used or until the person goes elsewhere
+  useEffect(() => {
+    if (!expired) return
+    const t = getDict(lang).auth
+    showToast({ text: t.expired, button: t.logIn, onButton: () => requestLogin(null), sticky: true })
+    clearExpired()
+  }, [expired]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setToast(t => t?.sticky ? null : t) }, [route, activeTab])
+  // Preferences belong to an account
+  useEffect(() => {
+    if (!user && route.page === 'preferences') { history.replaceState(null, '', '#/ucet'); setRoute({ page: 'account' }); setActiveTab('account') }
+  }, [user, route])
 
   function goToMap(venueId: string, date: string) {
     setActiveTab('map')
@@ -229,9 +311,6 @@ export default function App() {
       window.removeEventListener('offline', onOffline)
     }
   }, [])
-
-  const dict = getDict(lang)
-  void dict // used below
 
   if (loading) {
     return (
@@ -314,12 +393,13 @@ export default function App() {
               onLangChange={newLang => setLang(newLang)}
               onEventOpen={openEvent}
               onOpenPreferences={openPreferences}
+              onLoggedOut={onLoggedOut}
             />
           </div>
         )}
       </div>
 
-      <UpdatePrompt lang={lang} visible={!isOverlay && !(isMapActive && mapPanelOpen)} />
+      <UpdatePrompt lang={lang} visible={!isOverlay && !(isMapActive && mapPanelOpen) && !toast} />
 
       {!isOverlay && (
         <BottomNav active={activeTab} lang={lang} onChange={handleTabChange} />
@@ -353,14 +433,15 @@ export default function App() {
         </div>
       )}
 
-      {/* Task 079: onboarding on a new install, above everything */}
+      {/* Task 079: onboarding, above everything; task 105: only after a login */}
       {showOnboarding && data && (
-        <OnboardingPage data={data} lang={lang} onClose={closeOnboarding} />
+        <OnboardingPage data={data} lang={lang} onClose={() => { setShowOnboarding(false); goToEventsToday() }} />
       )}
 
-      {skipToast && !isOverlay && (
-        <SkipToast text={dict.onboarding.skipToast} onTap={openPreferences} onHide={() => setSkipToast(false)} />
+      {login && (
+        <LoginFlow request={login} data={data} lang={lang} tabHash={TAB_HASH[activeTab]} onDone={onLoginDone} onClose={onLoginClosed} />
       )}
+      {toast && <Toast toast={toast} onHide={() => setToast(null)} />}
 
       {/* Venue profile renders as overlay above everything */}
       {route.page === 'venue' && (
@@ -378,21 +459,5 @@ export default function App() {
         </div>
       )}
     </div>
-  )
-}
-
-/** Short toast after skipping the onboarding (design 7c); tap -> Event preferences. */
-function SkipToast({ text, onTap, onHide }: { text: string; onTap: () => void; onHide: () => void }) {
-  useEffect(() => {
-    const id = setTimeout(onHide, 5000)
-    return () => clearTimeout(id)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <div role="status" data-testid="onb-skip-toast" onClick={onTap} style={{
-      position: 'fixed', left: 16, right: 16, bottom: fixedBottom(28 + 72 + 12), zIndex: 40,
-      background: '#2A2838', color: '#F4F2FF', borderRadius: 20, padding: '12px 16px',
-      fontFamily: "'Outfit', sans-serif", fontSize: 14, fontWeight: 600, lineHeight: 1.35,
-      boxShadow: '0 4px 20px rgba(0,0,0,0.5)', cursor: 'pointer',
-    }}>{text}</div>
   )
 }
