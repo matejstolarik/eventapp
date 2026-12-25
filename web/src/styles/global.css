@@ -181,6 +181,8 @@ a {
 /* Task 081 animations (switches in src/core/motion.ts). Only transform/opacity. */
 .m-press { transition: transform 100ms ease-out; }
 .m-press.is-pressed { transform: scale(0.97); }
+/* Task 107: rows in a Settings card change colour instead of shrinking */
+.m-press-row.is-pressed, .m-press-row:active { background: #23232F; transform: none; }
 
 @keyframes m-bump {
   0% { transform: scale(1); }

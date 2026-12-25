@@ -1,6 +1,6 @@
 // Task 095: Fuzzer brand mark in the app. Shapes copied from
 // docs/design/brand/fuzzer/fuzzer-icon.svg and fuzzer-logo-lockup-white.svg;
-// only the colours change (grey signature in My account).
+// only the colours change (grey signature in Settings).
 import type { Language } from '../core/types'
 import { getDict } from '../i18n'
 import { onSignatureTap } from '../core/viewport'
@@ -43,13 +43,13 @@ export function formatBuildDate(iso: string, lang: Language): string {
   return `${d}. ${m}. ${y}`
 }
 
-/** Task 095 (design C2): small grey signature at the end of My account. */
+/** Task 095 (design C2): small grey signature at the end of Settings (107, before in My account). */
 export function FuzzerSignature({ lang }: { lang: Language }) {
   const dict = getDict(lang)
   return (
     // Task 102: 5 quick taps toggle the hidden viewport diagnostics.
     <div data-testid="account-signature" onClick={() => onSignatureTap()} style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '40px 0 8px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '32px 0 8px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5 }} aria-label="fuzzer" role="img">
         <FuzzerIcon size={16} bg={GREY} fg={APP_BG} />

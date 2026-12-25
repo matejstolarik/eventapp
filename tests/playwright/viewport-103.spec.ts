@@ -11,6 +11,7 @@ async function setup(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('language', 'sk')
     localStorage.setItem('onboardingDone', '1')
+    localStorage.setItem('welcomeSeen', '1')
   })
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
@@ -39,6 +40,7 @@ test('103 browser layout + diagnostics (webkit iPhone 15 Pro)', async () => {
   expect(Math.round(m.navBottom)).toBe(824)
 
   await nav.getByRole('button', { name: 'Môj účet' }).click()
+  await page.getByTestId('account-settings').click()
   const sig = page.getByTestId('account-signature')
   await sig.scrollIntoViewIfNeeded()
   const panel = page.getByTestId('dbg-viewport')

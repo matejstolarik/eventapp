@@ -101,6 +101,7 @@ test('new account, second phone, logout, deleted account', async ({ browser }) =
 
   // Logout keeps the account data and empties the phone
   await p2.goto('#/ucet')
+  await id(p2, 'account-settings').click()
   await id(p2, 'account-logout').click()
   await id(p2, 'logout-confirm-top').click()
   await expect(id(p2, 'toast')).toHaveText('Odhlásené', { timeout: 15000 })

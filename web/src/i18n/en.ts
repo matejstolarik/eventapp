@@ -75,6 +75,8 @@ export const en = {
     noGoing: 'No saved events',
     version: 'version',
     language: 'Language',
+    settings: 'Settings',
+    about: 'About',
     languages: { sk: 'Slovenčina', cs: 'Čeština', en: 'English' }
   },
   places: {

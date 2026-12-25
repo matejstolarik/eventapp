@@ -10,7 +10,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true })
 async function setup(page: Page, onboardingDone: boolean) {
   await page.addInitScript((done) => {
     localStorage.setItem('language', 'sk')
-    if (done) localStorage.setItem('onboardingDone', '1')
+    if (done) { localStorage.setItem('onboardingDone', '1'); localStorage.setItem('welcomeSeen', '1') }
   }, onboardingDone)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
@@ -49,6 +49,7 @@ test.describe('095', () => {
     const nav = page.locator('nav[aria-label="Hlavná navigácia"]')
     await expect(nav).toBeVisible({ timeout: 20000 })
     await nav.getByRole('button', { name: 'Môj účet' }).click()
+    await page.getByTestId('account-settings').click()
     const sig = page.getByTestId('account-signature')
     await sig.scrollIntoViewIfNeeded()
     await expect(sig).toContainText(/verzia \d{1,2}\. \d{1,2}\. \d{4}/)

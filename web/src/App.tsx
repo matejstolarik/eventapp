@@ -15,6 +15,7 @@ import { PlacesPage } from './pages/PlacesPage'
 import { MyAccountPage } from './pages/MyAccountPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { PreferencesPage } from './pages/PreferencesPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { getDict } from './i18n'
 import {
   LOGIN_REQUEST_EVENT, clearExpired, isLoggedIn, isWelcomeSeen, requestLogin, setWelcomeSeen, shouldShowWelcome, type LoginAction,
@@ -33,6 +34,7 @@ type Route =
   | { page: 'event'; eventId: string }
   | { page: 'venue'; venueId: string }
   | { page: 'preferences' }
+  | { page: 'settings' }
 
 // Debug switch for screenshots/tests: ?dbg=onboarding always shows the onboarding.
 const DEBUG_ONBOARDING = typeof window !== 'undefined'
@@ -65,13 +67,14 @@ export function parseHash(hash: string): Route {
   if (path === 'mapa') return { page: 'map' }
   if (path === 'ucet') return { page: 'account' }
   if (path === 'preferencie') return { page: 'preferences' }
+  if (path === 'nastavenia') return { page: 'settings' }
   return { page: 'events' }
 }
 
-/** Tab shown for a route (overlays keep the tab underneath; preferences belong to My account). */
+/** Tab shown for a route (overlays keep the tab underneath; preferences and settings belong to My account). */
 export function tabOfRoute(r: Route): Tab {
   if (r.page === 'map' || r.page === 'places' || r.page === 'account' || r.page === 'events') return r.page
-  if (r.page === 'preferences') return 'account'
+  if (r.page === 'preferences' || r.page === 'settings') return 'account'
   return 'events'
 }
 
@@ -133,9 +136,12 @@ export default function App() {
   const mapMountedRef = useRef(false)
   const eventsMountedRef = useRef(false)
   const accountMountedRef = useRef(false)
+  const settingsMountedRef = useRef(false)
+  const settingsFromAccount = useRef(false)
   if (data !== null && !blocked) mapMountedRef.current = true
   if (activeTab === 'events' && !blocked) eventsMountedRef.current = true
   if (activeTab === 'account') accountMountedRef.current = true
+  if (route.page === 'settings') settingsMountedRef.current = true
 
   useEffect(() => {
     function onHashChange() {
@@ -161,6 +167,8 @@ export default function App() {
       window.location.hash = '/ucet'
     } else if (newRoute.page === 'preferences') {
       window.location.hash = '/preferencie'
+    } else if (newRoute.page === 'settings') {
+      window.location.hash = '/nastavenia'
     } else {
       window.location.hash = '/mapa'
     }
@@ -193,6 +201,23 @@ export default function App() {
 
   function openPreferences() {
     navigate({ page: 'preferences' })
+  }
+
+  function openSettings() {
+    settingsFromAccount.current = true
+    navigate({ page: 'settings' })
+  }
+
+  /** Task 107: Settings always close to My account, also when the app was opened right on them. */
+  function closeSettings() {
+    if (settingsFromAccount.current) {
+      settingsFromAccount.current = false
+      window.history.back()
+    } else {
+      history.replaceState(null, '', '#/ucet')
+      setRoute({ page: 'account' })
+      setActiveTab('account')
+    }
   }
 
   function goToEventsToday() {
@@ -235,6 +260,7 @@ export default function App() {
   }
   function onLoggedOut(text: string) {
     setFilter(DEFAULT_FILTER)
+    if (parseHash(window.location.hash).page === 'settings') closeSettings()
     showToast({ text })
   }
 
@@ -329,7 +355,7 @@ export default function App() {
   }
 
   // Map is active when on map tab and not on overlay page
-  const isOverlay = route.page === 'event' || route.page === 'venue' || route.page === 'preferences'
+  const isOverlay = route.page === 'event' || route.page === 'venue' || route.page === 'preferences' || route.page === 'settings'
   const isMapActive = !isOverlay && activeTab === 'map'
 
   return (
@@ -390,11 +416,9 @@ export default function App() {
             <MyAccountPage
               data={data}
               lang={lang}
-              onLangChange={newLang => setLang(newLang)}
               onEventOpen={openEvent}
               onOpenPreferences={openPreferences}
-              onLoggedOut={onLoggedOut}
-              onToast={showToast}
+              onOpenSettings={openSettings}
             />
           </div>
         )}
@@ -430,6 +454,23 @@ export default function App() {
             data={data ?? { schema_version: 1, generated_at: '', venues: [], events: [] }}
             lang={lang}
             onBack={goBack}
+          />
+        </div>
+      )}
+
+      {/* Task 107: My account -> Settings. Stays mounted once opened, like My account:
+          an export or its panel must not be lost when the person goes elsewhere. */}
+      {settingsMountedRef.current && (
+        <div style={{ position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118', zIndex: 55, display: route.page === 'settings' ? undefined : 'none' }}>
+          {isOffline && <OfflineBanner lang={lang} lastFetched={lastFetched} />}
+          <SettingsPage
+            lang={lang}
+            visible={route.page === 'settings'}
+            offline={isOffline}
+            onLangChange={setLang}
+            onBack={closeSettings}
+            onLoggedOut={onLoggedOut}
+            onToast={showToast}
           />
         </div>
       )}

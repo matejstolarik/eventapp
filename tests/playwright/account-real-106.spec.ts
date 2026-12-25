@@ -93,6 +93,7 @@ test('app: download my data, offline error, delete account', async ({ page, cont
   await page.goto('#/ucet')
   await expect(id('account-email')).toHaveText(u.email, { timeout: 20000 })
 
+  await id('account-settings').click()
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), id('account-download').click()])
   expect(dl.suggestedFilename()).toBe('fuzzer-data.json')
   const file = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'))

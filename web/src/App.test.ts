@@ -30,6 +30,11 @@ describe('parseHash — tab navigation (task 079: Akcie first)', () => {
     expect(tabOfRoute({ page: 'preferences' })).toBe('account')
   })
 
+  it('#/nastavenia → settings, under My account', () => {
+    expect(parseHash('#/nastavenia')).toEqual({ page: 'settings' })
+    expect(tabOfRoute({ page: 'settings' })).toBe('account')
+  })
+
   it('event overlay hash → event with id', () => {
     expect(parseHash('#/akcia/roxy-123')).toEqual({ page: 'event', eventId: 'roxy-123' })
   })

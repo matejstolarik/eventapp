@@ -9,3 +9,4 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 Icons used from Lucide (https://lucide.dev):
 - guitar-electric (concert icon)
 - clapperboard (film icon)
+- settings, download, file-text, shield, log-out, trash-2 (Settings page)

@@ -145,6 +145,7 @@ test('account logged in, logout', async ({ page }) => {
   await expect(page.getByText(saved[0].title).last()).toBeVisible()
   await page.waitForTimeout(1200)
   await shot(page, '06-ucet-prihlaseny.jpg')
+  await id(page, 'account-settings').click()
   await id(page, 'account-logout').click()
   await id(page, 'logout-confirm-top').click()
   await expect(id(page, 'toast')).toHaveText('Odhlásené')

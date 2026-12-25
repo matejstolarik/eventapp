@@ -75,6 +75,8 @@ export const cs = {
     noGoing: 'Žádné uložené akce',
     version: 'verze',
     language: 'Jazyk',
+    settings: 'Nastavení',
+    about: 'Informace',
     languages: { sk: 'Slovenčina', cs: 'Čeština', en: 'English' }
   },
   places: {

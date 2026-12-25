@@ -44,8 +44,9 @@ test('rows and delete panel', async ({ page }) => {
   const day = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
   const e = data.events.find((e: any) => e.date >= day && e.status === 'scheduled')
   await open(page, [{ event_id: e.id, event_date: e.date, venue_id: e.venue_id, title: e.title }])
-  const order = await page.locator('[data-testid^="account-"]:not([data-testid="account-signature"])').evaluateAll(els => els.map(x => x.getAttribute('data-testid')))
-  expect(order.slice(-5)).toEqual(['account-download', 'account-terms', 'account-privacy', 'account-logout', 'account-delete'])
+  await id(page, 'account-settings').click()
+  const order = await page.locator('[data-testid="settings-page"] [data-testid^="account-"]:not([data-testid="account-signature"])').evaluateAll(els => els.map(x => x.getAttribute('data-testid')))
+  expect(order).toEqual(['account-download', 'account-terms', 'account-privacy', 'account-logout', 'account-delete'])
   await id(page, 'account-delete').scrollIntoViewIfNeeded()
   await page.waitForTimeout(1000)
   await shot(page, '01-ucet-prihlaseny.jpg')
@@ -58,7 +59,7 @@ test('rows and delete panel', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('authUser'))).not.toBeNull()
   await id(page, 'delete-confirm-bottom').click()
   await expect(id(page, 'delete-confirm')).toHaveCount(0)
-  await expect(id(page, 'account-email')).toBeVisible()
+  await expect(id(page, 'settings-page')).toBeVisible()
 })
 
 test('iPhone home-screen app: panel and system sharing', async ({ page }) => {
@@ -68,6 +69,7 @@ test('iPhone home-screen app: panel and system sharing', async ({ page }) => {
     Object.defineProperty(navigator, 'share', { value: async (d: ShareData) => { (window as any).shared = [d.files![0]!.name, await d.files![0]!.text()] } })
   })
   await open(page)
+  await id(page, 'account-settings').click()
   await id(page, 'account-download').click()
   await expect(id(page, 'file-ready')).toBeVisible({ timeout: 15000 })
   await page.waitForTimeout(600)
