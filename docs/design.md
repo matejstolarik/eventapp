@@ -682,6 +682,14 @@ Texty skupín a riadkov SK/CS/EN sú v 7d.5, 7d.6 a v tabuľke vyššie; nové l
 - **Toast po Preskočiť sa ruší** (nie oboje naraz).
 - Panel sa ukáže pri každom Preskočiť na úvodnej obrazovke; úvodná obrazovka sama sa ukáže len raz (7d.1 „videl“ bez zmeny).
 
+### 7d.15 Čeština vždy prvá a Môj účet bez prihlásenia v strede (zmena 2026-12-26, Matej) – platí pred 7d.5 a 7d.13, kde sa líšia
+**Poradie jazykov:** všade, kde appka ponúka jazyky (Nastavenia 7d.13, onboarding, ktorýkoľvek iný výber), je poradie **Čeština, Slovenčina, English**. Appka je postavená pre Prahu. Opravuje poradie z tabuľky 7d.13 (chyba hlavného chatu). Predvolený jazyk podľa telefónu (`detectLanguage`) sa nemení.
+
+**Môj účet bez prihlásenia:** po presune nastavení (7d.13) ostala karta hore a pod ňou prázdna plocha. Namiesto karty je **prázdny stav v strede voľnej plochy** (zvislo aj vodorovne medzi nadpisom a spodnou lištou), v štýle prázdnych stavov appky (prázdny filter, Pre teba bez preferencií z 080) – použi ten istý komponent / rozmery, nevymýšľaj nový. Vzor: prázdne stavy „Uložené / Wishlists“ v Airbnb a podobných appkách (veta + tlačidlo), u nás v strede ako ostatné prázdne stavy.
+- Nadpis „Môj účet“ a koliesko Nastavení hore bez zmeny (7d.13).
+- V strede pod sebou: znak Fuzzer (`fuzzer-mark-black.svg` prefarbený na `#F4F2FF`, alebo existujúca ikona osoby z lišty – vyber to, čo sedí s ostatnými prázdnymi stavmi; 48 px), 16 px pod ním veta z 7d.5 („S účtem si uložíš místa a akce a najdeš, co tě baví ✦“ / SK / EN) na stred, Outfit 16/22, `#B9B6CC`, šírka najviac 280 px; 20 px pod ňou ružové tlačidlo „Přihlásit se / Prihlásiť sa / Log in“ – rovnaká veľkosť ako tlačidlo v prázdnom stave filtra. Otvorí panel 7d.4 (bez zmeny).
+- Karta zo 7d.5 sa ruší (len pre neprihláseného; karta „Nastav si, čo ťa baví“ prihláseného bez preferencií ostáva).
+
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.
 
