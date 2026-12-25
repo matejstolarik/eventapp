@@ -120,8 +120,10 @@ PRICE: only a price explicitly stated for THIS event and THIS date, with \
 price_source_url = the page where it is written; the venue page wins over other \
 sources. Copy it as written ("BASIC 290 Kč / VIP 500 Kč", "od 950 Kč", "zdarma", \
 "dobrovolné vstupné"), all price levels (reduced, presale / at the door, VIP). \
-Otherwise null. Ticket shops (GoOut, Ticketmaster, smsticket …) and public Facebook \
-events are fine; Instagram and ra.co never.
+Otherwise null. Ticket shops (Ticketmaster, smsticket, Ticketportal …) and public \
+Facebook events are fine; Instagram and ra.co never. Never take the price from GoOut \
+(goout.net): find it on the venue page or another ticket shop, else null (GoOut is \
+still fine for the other fields).
 START TIME: HH:MM only if explicitly stated for this event, with source_url; never \
 estimate. A happy hour, drink deal or opening / kitchen hours ("happy hour od 17:00 do \
 22:00") is NOT the start time: mention it in the description instead."""

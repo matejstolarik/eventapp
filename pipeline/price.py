@@ -18,7 +18,7 @@ import unicodedata
 
 _CUR = r"(?P<cur>kč|kc|czk|eur|€|,-)"
 _NUM = r"\d{1,3}(?:[  .,]\d{3})+(?:[.,]\d{2})?(?!\d)|\d+(?:[.,]\d{1,2})?"
-# number [– number] currency   |   € number / CZK number (GoOut, task 060)
+# number [– number] currency   |   € number / CZK number (ticket shops, task 060)
 _AMOUNT_RE = re.compile(
     rf"(?<![\d.,])(?P<a>{_NUM})(?:\s*(?:[–-]|až|to)\s*(?P<b>{_NUM}))?\s*(?:,-\s*)?{_CUR}"
     rf"|(?P<cur2>€|eur|czk|kč)\s*(?P<c>{_NUM})(?!\s*(?:kč|kc|czk|eur|€))", re.I)
@@ -82,3 +82,44 @@ def parse_price(text) -> dict | None:
                 else "free")
         return {"min": None, "max": None, "currency": None, "kind": kind}
     return None
+
+
+# ---------------------------------------------------------------------------
+# Task 101: GoOut is not a price source (terms of use, art. II: content only
+# for private use).  GoOut stays a source for other AI fields and ticket_url.
+# ---------------------------------------------------------------------------
+
+PRICE_BLOCKED_HOSTS = ("goout.net", "goout.cz")
+_E_PRICE_RE = re.compile(r"\|\s*price\b[^|]*", re.I)
+_E_URL_RE = re.compile(r"^E:\s*url\s+(\S+)", re.I)
+
+
+def is_goout(url) -> bool:
+    """True if the URL is on a GoOut host (any language version)."""
+    h = re.sub(r"^https?://", "", str(url or "").strip().lower()).split("/")[0].split(":")[0]
+    return any(h == d or h.endswith("." + d) for d in PRICE_BLOCKED_HOSTS)
+
+
+def strip_goout_prices(facts: str) -> tuple[str, int]:
+    """Remove the price part of research fact lines "E: url <..> | price <..>
+    | start <..>" whose URL is on GoOut or whose price names GoOut as its
+    source.  Other lines and the other parts (url, start) are kept.
+    Returns (text, number of price parts removed)."""
+    if not facts or "goout" not in facts.lower():
+        return facts, 0
+    n = 0
+    lines = []
+    for line in facts.split("\n"):
+        if line.lstrip().upper().startswith("E:"):
+            m = _E_URL_RE.match(line.lstrip())
+            goout_url = bool(m and is_goout(m.group(1)))
+            def repl(pm):
+                nonlocal n
+                if goout_url or "goout" in pm.group(0).lower():
+                    n += 1
+                    return ""
+                return pm.group(0)
+            new = _E_PRICE_RE.sub(repl, line)
+            line = new.rstrip() if new != line else line
+        lines.append(line)
+    return "\n".join(lines), n

@@ -25,23 +25,16 @@ def _res(url, price="350 Kč"):
     return {"price": price, "price_source_url": url, "artists": ["Bad Karma Boy"]}
 
 
-def test_goout_js_price_kept_unverified():
-    page = _text(FIX.read_text(encoding="utf-8"))
-    ok, why, verified = E.verify_price(EV, _res("https://goout.net/cs/listky/bad-karma-boy/abcd/"),
-                                       fetch=lambda u: page)
-    assert ok and verified is False and "JavaScript" in why
+def _no_fetch(u):
+    raise AssertionError(f"GoOut fetched: {u}")
 
 
-def test_goout_page_with_other_amount_dropped():
-    page = "Bad Karma Boy (album launch) Vstupenky 290 Kč"
-    ok, why, verified = E.verify_price(EV, _res("https://goout.net/cs/x/abcd/"), fetch=lambda u: page)
-    assert not ok and "not on page" in why
-
-
-def test_goout_page_with_amount_verified():
-    page = "Bad Karma Boy (album launch) Vstupenky CZK 350"
-    ok, why, verified = E.verify_price(EV, _res("https://goout.net/cs/x/abcd/"), fetch=lambda u: page)
-    assert ok and verified is True
+@pytest.mark.parametrize("url", ["https://goout.net/cs/listky/bad-karma-boy/abcd/",
+                                 "https://goout.net/cs/x/abcd/", "https://goout.net/en/x/abcd/"])
+def test_goout_price_dropped_without_fetch(url):
+    # task 101 (replaces the 060 GoOut tests): GoOut is no price source, never fetched
+    ok, why, verified = E.verify_price(EV, _res(url), fetch=_no_fetch)
+    assert not ok and verified is False and "GoOut" in why
 
 
 @pytest.mark.parametrize("host", ["https://www.smsticket.cz/vstupenky/1", "https://oazis.app/e/1",
@@ -72,7 +65,7 @@ def test_venue_page_without_amount_dropped():
 
 def test_unverified_flag_in_enrichment():
     res = {"formats": [], "genres": [], "genre_candidates": [], "price": "350 Kč",
-           "price_source_url": "https://goout.net/cs/x/abcd/", "price_verified": False,
+           "price_source_url": "https://www.smsticket.cz/vstupenky/1", "price_verified": False,
            "start_time": None, "artists": [], "artist_links": [], "descriptions": None}
     conv = E.result_to_enrichment(res, "m", "2026-11-17", 1, True)
     assert conv["enrichment"]["price_text"]["verified"] is False

@@ -58,7 +58,7 @@ from pipeline.ai_guards import (genre_supported, price_supported, strip_names, s
                                 venue_mentions)
 from pipeline.genres import (FILM_GENRES, STAGE_GENRES, TALK_GENRES, finalize_genres, map_genre,
                              talk_genres_from_text)
-from pipeline.price import parse_price
+from pipeline.price import is_goout, parse_price
 
 log = logging.getLogger(__name__)
 
@@ -512,6 +512,9 @@ def validate(raw: dict, ev: dict, seen_urls: set[str] | None,
     if price and not ok(psrc):
         dropped.append("price: no valid source_url")
         price = None
+    if price and is_goout(psrc):          # task 101: GoOut is not a price source
+        dropped.append(f"price '{price}': GoOut source not used")
+        price = None
     if price:
         ok_p, why = price_supported(price, research_text)   # task 062 (060 part 2)
         if not ok_p:
@@ -648,9 +651,9 @@ def _fetch_page_text(url: str) -> str | None:
 
 
 # task 060: presale (ticket shop) hosts.  Their pages often draw the price
-# with JavaScript (GoOut: "priceCents" loaded by the sale widget), so the
-# amount is not in the HTML although the price is right.
-PRESALE_HOSTS = ("goout.net", "smsticket.cz", "oazis.app", "ticketportal.cz", "ticketstream.cz")
+# with JavaScript, so the amount is not in the HTML although the price is
+# right.  Task 101: goout.net removed (no price from GoOut, no GET there).
+PRESALE_HOSTS = ("smsticket.cz", "oazis.app", "ticketportal.cz", "ticketstream.cz")
 
 
 def is_presale(url) -> bool:
@@ -677,6 +680,8 @@ def verify_price(ev: dict, res: dict, fetch=_fetch_page_text) -> tuple[bool, str
         return False, "no valid source_url", False
     if _host(url).endswith("facebook.com"):
         return False, "facebook page is not fetched by the pipeline", False
+    if is_goout(url):                     # task 101: never fetched, never a price source
+        return False, "GoOut source not used", False
     presale = is_presale(url)
     try:
         page = fetch(url)
@@ -1143,6 +1148,21 @@ def result_to_enrichment(res: dict, model: str, today: str, searches: int,
     return {"enrichment": enr, "values": vals}
 
 
+def goout_price_entry(enr: dict) -> bool:
+    """Task 101: the AI price of this enrichment has its source on GoOut."""
+    p = enr.get("price_text") or {}
+    return p.get("by") != "manual" and is_goout(p.get("source_url"))
+
+
+def drop_goout_price(enr: dict) -> bool:
+    """Task 101: remove an AI price with a GoOut source from a cached
+    enrichment (in place); price_text, price and free are then not applied."""
+    if goout_price_entry(enr):
+        enr.pop("price_text")
+        return True
+    return False
+
+
 def values_from_enrichment(enr: dict, prev: dict) -> dict:
     """Recover the AI values of a cached event from the previous output."""
     vals = {}
@@ -1450,11 +1470,21 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
 
     stats["genres_remapped"] = []
     stats["descriptions_dropped_review"] = []
+    stats["prices_goout_removed"] = []
+    # task 101: events whose cached GoOut price was removed; kept in the state
+    # so that the missing price never starts a full AI re-run (085 recheck)
+    goout_removed = set((state or {}).get("goout_price_removed") or [])
+    for ev in events:
+        c = cached_enrichment(ev, previous)
+        if c and goout_price_entry(c["enrichment"]):
+            goout_removed.add(ev["id"])
 
     def cached_values(ev, c):
         """Cached enrichment + values; task 065: genres re-mapped from the
         stored research (no API)."""
         enr = json.loads(json.dumps(c["enrichment"]))
+        if drop_goout_price(enr) and ev["id"] not in stats["prices_goout_removed"]:   # task 101
+            stats["prices_goout_removed"].append(ev["id"])
         vals = values_from_enrichment(enr, c["prev"])
         if (c["prev"].get("descriptions") and "description" in enr
                 and review_no_description(enr)):
@@ -1490,7 +1520,7 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
             continue
         stats["window"] += 1
         c = None if ev["id"] in force or ev["id"] in redo else cached_enrichment(ev, previous)
-        if needs_recheck(ev, c, today):       # task 085: once, within 60 days
+        if needs_recheck(ev, c, today) and ev["id"] not in goout_removed:   # task 085 (101)
             recheck[ev["id"]] = c["enrichment"]["run"]["checked_at"]
             c = None
         if c:
@@ -1713,6 +1743,11 @@ def enrich_events_ai(events: list[dict], venues: list[dict], previous: dict,
     stats["reused"] = stats["reused_previous"] + stats["reused_in_run"]
     for r in stats["genres_remapped"]:
         log.info("enrich_ai %s: genres re-mapped (task 065) %s -> %s", r["id"], r["old"], r["new"])
+    if state is not None:
+        ids = {e["id"] for e in events}
+        state["goout_price_removed"] = sorted(i for i in goout_removed if i in ids)
+    log.info("enrich_ai: cached GoOut prices removed (task 101) on %d events: %s",
+             len(stats["prices_goout_removed"]), ", ".join(stats["prices_goout_removed"][:20]))
     for i in stats["descriptions_dropped_review"]:
         log.info("enrich_ai %s: cached AI description dropped (needs_review, task 065)", i)
     if counter is not None:

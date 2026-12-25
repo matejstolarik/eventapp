@@ -35,6 +35,7 @@ import urllib.error
 import urllib.request
 
 from pipeline.fetch import USER_AGENT
+from pipeline.price import strip_goout_prices
 
 log = logging.getLogger(__name__)
 
@@ -60,7 +61,7 @@ def record_from(ev: dict, rec: dict, res: dict, conf: dict, today: str) -> dict:
         "research_model": r.get("model"), "research_thinking": r.get("thinking"),
         "decide_model": conf.get("decide_model"), "decide_thinking": conf.get("decide_thinking"),
         "searched": r.get("searched"), "queries": r.get("queries") or [],
-        "sources": r.get("sources") or [], "facts": r.get("text") or "",
+        "sources": r.get("sources") or [], "facts": strip_goout_prices(r.get("text") or "")[0],
         "kworb": res.get("kworb") or r.get("kworb") or [],
         "primary_format": res.get("primary_format"), "type_reason": res.get("type_reason"),
         "genres": res.get("genres") or [], "genre_facts": res.get("genre_facts") or {},
@@ -105,6 +106,8 @@ def _merge(store: dict, data: dict | None) -> int:
     later source).  Returns the number of records read."""
     recs = (data or {}).get("events", [])
     for rec in recs:
+        if rec.get("facts"):          # task 101: no prices from GoOut in the store
+            rec["facts"] = strip_goout_prices(rec["facts"])[0]
         old = store.get(rec["id"])
         if old is None or (rec.get("processed") or "") >= (old.get("processed") or ""):
             store[rec["id"]] = rec
