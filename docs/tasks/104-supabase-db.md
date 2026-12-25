@@ -44,3 +44,62 @@ Rozhodnutie 2026-12-13: denne skutočný dotaz do DB + alert, ak je projekt poza
 - Do reportu: čo presne musí Matej spraviť pred úlohou 105 (Gmail SMTP v nastaveniach Supabase, šablóna e-mailu s kódom, Google OAuth klient) – len zoznam, nič z toho nenastavuj.
 
 **Stop a opýtaj sa**, ak: Free projekt vyžaduje kartu; dokumentácia ukáže, že niečo z návrhu na Free nejde; treba ďalší secret alebo platenú službu.
+
+## Report
+
+**2026-12-25** · commity `5c75a32` (migrácia, test, workflow, docs), report v nasledujúcom commite.
+
+### Hotové
+1. **Projekt** (Matej): `Fuzzer`, ref `iybbqtogzqgvcdzbvqit`, `eu-central-1`, Free, bez karty. `npx supabase projects list`: `status ACTIVE_HEALTHY`, Postgres 17. Repo je prepojené (`npx supabase link`, CLI 3.8.0). Stačil token z `supabase login`, heslo DB nebolo treba (nikde ho nemám).
+2. **Tabuľky + RLS** – `supabase/migrations/20261225000000_accounts.sql`, nasadené `npx supabase db push --remote`. Obsah:
+   - tabuľky `favorite_venues`, `saved_events`, `user_settings`, `consents`, `push_subscriptions`, `notifications_sent` presne podľa zadania (doplnky 1–4);
+   - 16 politík RLS;
+   - rola `anon` má odobraté všetky práva na tabuľky; `authenticated` má len práva podľa stĺpca „Prístup“;
+   - `consents` bez `update`/`delete`, `notifications_sent` len `select`;
+   - `pref_genres` max 5 (check), `updated_at` mení trigger;
+   - index na `notifications_sent.sent_at`.
+3. **Test pravidiel** – `tests/supabase/rls_104.sql`, spúšťa sa `npx supabase db query -f tests/supabase/rls_104.sql --remote`. Docker tu nie je, preto nie `supabase test db`.
+   - Test je jeden `DO` blok, teda jedna transakcia. Založí 2 testovacích používateľov v `auth.users`, prepína rolu (`authenticated`/`anon`) a `request.jwt.claims` a robí 45 kontrol.
+   - Kontroly: každý vidí a mení len svoje; A nevie zapisovať za B; B nevie meniť ani mazať riadky A ani presunúť svoj riadok na A; anonym nečíta žiadnu tabuľku ani nezapisuje; `consents` nejde upraviť ani zmazať; do `notifications_sent` nejde zapisovať ako používateľ; 6 žánrov je odmietnutých; zmazanie používateľov cez cascade vyčistí všetkých 6 tabuliek.
+   - Testovacie účty test na konci sám zmaže; pri chybe sa všetko vráti (rollback).
+4. **Kontrola pozastavenia** – `.github/workflows/supabase-check.yml` + `pipeline/supabase_check.py`. Beží denne `37 11 * * *` UTC a dá sa spustiť cez `workflow_dispatch` (prepínač `bad_url` na test).
+   - Robí jeden dotaz `POST /rest/v1/rpc/health_check` (`select 1`, bez tabuľky a osobných údajov) s hlavičkou `apikey` = `SUPABASE_PUBLISHABLE_KEY`.
+   - Pri chybe otvorí alert issue `supabase:check` cez `alerts.sync`, rovnako ako dnešné alerty, a po úspešnom behu ho zavrie. Do logu ide len `OK` / `FAILED (<typ chyby>)`.
+5. **Dokumentácia** – `docs/data-model.md` sekcia „Účty (Supabase …)“, `docs/decisions.md` riadok 2026-12-25.
+
+### Rozhodnutia samostatne
+- **`event_date` je typ `date`:** Postgres ho vracia ako `YYYY-MM-DD` bez časovej zóny a dá sa podľa neho mazať skončené akcie.
+- **`status` check len `going`:** rozšírenie sa urobí novou migráciou.
+- **Kľúč `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) namiesto legacy `anon`:** dokumentácia uvádza koniec kľúčov `anon` začiatkom 2027 (https://supabase.com/docs/guides/api/api-keys).
+- **Kontrola cez REST RPC namiesto priameho pripojenia do DB:** podľa https://supabase.com/docs/guides/platform/free-project-pausing pozastaveniu bránia „API calls to your project“ a „a few user requests to the database each day“. RPC je skutočný dotaz do DB a nepotrebuje heslo ani `service_role`.
+- **Okrem RLS aj odobraté práva (`revoke`) pre `anon`:** Supabase dáva na nové tabuľky v `public` predvolene všetky práva rolám `anon` aj `authenticated`. Druhá vrstva ochrany pre prípad chybnej politiky.
+- **`push_subscriptions`:** pridal som `unique (user_id, endpoint)`, aby jedno zariadenie nemalo dva odbery.
+- **Čas behu kontroly 11:37 UTC:** mimo `daily.yml` (04:17) a `weekly-report.yml` (05:43).
+- **Súbory z `supabase init`:** `supabase/config.jsonc` a `README.md` ostali predvolené; `.temp` je v `.gitignore`.
+
+### Čísla
+Úloha nemení `events.json` ani appku; podľa pravidla pipeline ani `deploy-app` neboli spustené, dátové čísla sa neuvádzajú. Čísla z DB:
+- Test pravidiel: `npx supabase db query -f tests/supabase/rls_104.sql --remote` vrátil `RLS 104: finished without FAIL`, `test_users_left: 0`.
+- Kontrolný beh testu: kópia s chybnou podmienkou (`n <> 99`) skončila `FAIL: B sees 1 rows in favorite_venues`. Test teda naozaj beží a po zlyhaní zostalo 0 používateľov.
+- `select count(*) from auth.users` = 0 a `select count(*) from pg_policies where schemaname='public'` = 16 (`npx supabase db query "…" --remote`).
+- REST s verejným kľúčom bez prihlásenia: `GET /rest/v1/<tabuľka>?select=*` vrátil HTTP 401 pre všetkých 6 tabuliek; `rpc/health_check` vrátil `1`.
+- `pytest -q tests/test_supabase_check_104.py tests/test_alerts_098.py`: 6 passed.
+
+### Overenie
+- `workflow_dispatch` normálny: run https://github.com/matejstolarik/eventapp/actions/runs/51829215580 → success, `supabase check: OK`.
+- `workflow_dispatch` s `bad_url=true`: run https://github.com/matejstolarik/eventapp/actions/runs/51829277341 → failure, `supabase check: FAILED (URLError)`, `open #43 supabase:check`.
+- Ďalší normálny beh 51829330846 → success, `close #43 supabase:check`; issue #43 je `CLOSED`.
+
+### Pred úlohou 105 musí Matej (nič z toho nie je nastavené)
+1. **Gmail SMTP v Supabase** (Authentication → Emails → SMTP Settings): `smtp.gmail.com`, port 587, používateľ = Gmail adresa, heslo = **heslo aplikácie** Google (vyžaduje dvojstupňové overenie), meno odosielateľa „fuzzer“. Heslo aplikácie len do Supabase a do správcu hesiel.
+2. **Šablóna e-mailu s kódom** (Authentication → Emails → Templates, „Magic Link“, prípadne aj „Confirm signup“): namiesto odkazu `{{ .ConfirmationURL }}` dať kód `{{ .Token }}`. Text v CZ/SK/EN dodá úloha 105. Dĺžku kódu (6 číslic) skontrolovať v nastaveniach poskytovateľa Email (neoverené, kde presne v aktuálnom dashboarde).
+3. **Google OAuth klient** (Google Cloud Console → APIs & Services → Credentials → OAuth client ID, typ Web application):
+   - authorized redirect URI `https://iybbqtogzqgvcdzbvqit.supabase.co/auth/v1/callback`;
+   - OAuth consent screen (názov appky, e-mail, odkaz na zásady ochrany súkromia);
+   - Client ID a Client secret zadať do Supabase → Authentication → Providers → Google.
+4. **Site URL a Redirect URLs** v Supabase (Authentication → URL Configuration): adresa appky na GitHub Pages a `http://localhost:<port>` na vývoj.
+
+### Otvorené
+- Mazanie neaktívnych účtov po 24 mesiacoch + e-mail, mazanie `notifications_sent` po 30 dňoch, párovanie `saved_events`, zálohy – samostatné úlohy podľa zadania.
+- `service_role` / `sb_secret_…` zatiaľ nie je v GitHube (podľa zadania).
+- Či denná RPC požiadavka stačí proti pozastaveniu, sa ukáže až v prevádzke. Ak by sa projekt aj tak pozastavil, `supabase:check` otvorí alert.
