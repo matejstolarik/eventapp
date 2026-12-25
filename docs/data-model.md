@@ -2,7 +2,7 @@
 
 Hodnoty v JSON príkladoch sú ilustračné (čas, cena a odkazy nie sú overené údaje).
 Stav: návrh, väčšina rozhodnutí odsúhlasená 2026-10-29. Zdroj pravdy pre dátové štruktúry. Zmeny najprv navrhnúť, potom upraviť tento súbor.
-Posledná aktualizácia: 2026-11-23
+Posledná aktualizácia: 2026-12-25
 
 ## Prehľad
 
@@ -378,6 +378,28 @@ Jeden súbor na deň (pražský dátum; ďalší beh v ten istý deň ho prepí�
 
 - Obsahuje akcie od včera do +180 dní. Ostatné vypadávajú.
 - Podniky sú vo výstupe celé, PWA si z nich berie názvy, odkazy, IG a štítky.
+
+## Účty (Supabase, úloha 104, schválené Matejom 2026-12-25)
+
+Supabase projekt `fuzzer` (ref `iybbqtogzqgvcdzbvqit`), región Frankfurt (eu-central-1), plán Free, bez platobnej karty. Schéma: `supabase/migrations/` (prvá migrácia `20261225000000_accounts.sql`), test pravidiel: `tests/supabase/rls_104.sql`.
+
+Všetky tabuľky sú v schéme `public`, majú zapnuté RLS a `user_id` → `auth.users(id) on delete cascade`, takže zrušenie účtu zmaže všetky riadky používateľa. Rola `anon` (neprihlásený) nemá prístup k žiadnej tabuľke (práva odobraté, nielen RLS). Časy sú `timestamptz`; dátum akcie `event_date` je typ `date` = pražský dátum z `events.json` (`YYYY-MM-DD`, bez časovej zóny). `service_role` (server) obchádza RLS.
+
+| Tabuľka | Polia | Prihlásený používateľ smie |
+|---|---|---|
+| `auth.users` (spravuje Supabase) | `id`, `email`, poskytovateľ prihlásenia, časy | – (jediný osobný identifikátor = e-mail) |
+| `favorite_venues` | `user_id`, `venue_id` (text, `id` podniku), `created_at`; PK (`user_id`,`venue_id`) | čítať / pridať / zmazať svoje |
+| `saved_events` | `user_id`, `event_id`, `status` (`going`; rozšírenie = nová migrácia check-u), `event_date` (`date`), `venue_id`, `title`, `created_at`; PK (`user_id`,`event_id`) | čítať / pridať / meniť / zmazať svoje |
+| `user_settings` | `user_id` PK, `language`, `pref_types[]`, `pref_subtypes[]`, `pref_genres[]` (max 5, check v DB), `notify_enabled` (default `false`), `last_active_at`, `created_at`, `updated_at` (trigger pri zmene) | čítať / vložiť / meniť svoj riadok (nie mazať) |
+| `consents` | `user_id`, `kind` (`privacy`, `terms`, `age_16`), `version` (text, napr. `2027-01`), `accepted_at`; PK (`user_id`,`kind`,`version`) | čítať a **len pridať** svoje (dôkaz súhlasu; bez úprav a mazania, zmaže sa len so zrušením účtu) |
+| `push_subscriptions` | `id` (uuid), `user_id`, `platform` (napr. `web`), `endpoint` (web push endpoint / token), `p256dh`, `auth`, `user_agent` (krátky, napr. „iOS Safari“), `created_at`, `last_ok_at`; unique (`user_id`,`endpoint`) | čítať / pridať / zmazať svoje |
+| `notifications_sent` | `id` (bigint), `user_id`, `kind` (voľný text, typy navrhne samostatná úloha), `event_id` (nullable), `sent_at`; index na `sent_at` | len čítať svoje; zapisuje iba server (`service_role`) |
+
+- `venue_id` a `title` v `saved_events` sú kópie z akcie: `event_id` je odvodené z názvu a dátumu, pri jeho zmene sa podľa kópie dá uložená akcia znova spárovať alebo ukázať ako zmenená (párovanie = úloha synchronizácie).
+- `last_active_at` mení appka najviac raz denne (úloha synchronizácie).
+- **Uchovanie:** neaktívny účet (`last_active_at`) sa po **24 mesiacoch** zmaže, vopred príde upozornenie e-mailom (Matej 2026-12-25; mazanie a e-mail = samostatná úloha). Záznamy `notifications_sent` staršie ako **30 dní** maže job notifikácií (neskoršia úloha).
+- **Neukladá sa:** meno (ani keď ho Google ponúkne), poloha, história prezerania, filtre obrazoviek (`filter`, `eventsPeriod`, `eventsFilters` ostávajú lokálne). Žiadna analytika. Sledovaní umelci a skryté akcie zatiaľ nie (prídu s návrhom „Pre teba“).
+- `public.health_check()` (vracia 1, bez tabuľky, bez osobných údajov): jediná funkcia dostupná pre `anon`; volá ju denne `.github/workflows/supabase-check.yml` (kontrola pozastavenia Free projektu).
 
 ## Otvorené otázky
 

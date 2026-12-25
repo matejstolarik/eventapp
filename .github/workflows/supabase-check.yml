@@ -1,0 +1,37 @@
+name: Supabase check
+
+# Task 104: one real database query a day so the Free project is not paused
+# for inactivity, and an alert issue (key supabase:check) when it fails.
+on:
+  schedule:
+    # 11:37 UTC = 12:37 Prague winter / 13:37 summer; away from daily.yml
+    # (04:17 UTC) and weekly-report.yml (05:43 UTC), off the hour.
+    - cron: '37 11 * * *'
+  workflow_dispatch:
+    inputs:
+      bad_url:
+        description: 'Test: use a non-existent URL (the alert must be raised)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Query Supabase
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SUPABASE_URL: ${{ inputs.bad_url && 'https://invalid-ref-task104.supabase.co' || secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: python -m pipeline.supabase_check
