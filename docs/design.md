@@ -654,6 +654,34 @@ Nepotrebuje novú obrazovku, len pravidlá. Spojenie údajov telefónu a účtu 
 
 Texty skupín a riadkov SK/CS/EN sú v 7d.5, 7d.6 a v tabuľke vyššie; nové len „Nastavenia / Nastavení / Settings“ a „Informácie / Informace / About“.
 
+### 7d.14 Úvodná obrazovka ružová a potvrdenie pri Preskočiť (zmena 2026-12-26, Matej) – platí pred 7d.1, kde sa líši
+**Prečo:** čierna úvodná obrazovka pôsobila nudne (Matej). Ružová plocha značky nadväzuje na ružovú úvodnú obrazovku pri štarte (099); vzor Tinder (farba značky na celej ploche). Preskočiť dostane potvrdenie, aby sa ľudia radšej prihlásili.
+
+**Farby úvodnej obrazovky (7d.1)** – rozloženie, rozmery a texty bez zmeny, mení sa len toto:
+| Prvok | Predtým | Teraz |
+|---|---|---|
+| Pozadie celej obrazovky | `#111118` | `#FF4D8D` |
+| Logo | `fuzzer-icon.svg` 72 px | **`docs/design/brand/fuzzer/fuzzer-logo-stacked-black.svg`** (znak nad nápisom „fuzzer“, čierny `#0B0A0F`), výška 112 px, na stred |
+| Nadpis „Kam dnes večer?“ | `#F4F2FF` | `#0B0A0F`, 24 px pod logom |
+| Preskočiť | `#B9B6CC` | `#0B0A0F`, nepriehľadnosť 0,7 |
+| Pokračovať cez Google | tmavá varianta Google | **bez zmeny** (`#131314`, obrys `#8E918F`, text `#E3E3E3` – pravidlá Google, na ružovej dobre vidieť) |
+| Pokračovať e-mailom | `#2A2838`, text `#F4F2FF` | výplň `#0B0A0F`, text a ikona `#FFFFFF` (rovnaká veľkosť a tvar) |
+| Drobný text | `#8E8AA6`, odkazy `#B9B6CC` | `#0B0A0F` nepriehľadnosť 0,72, odkazy `#0B0A0F` podčiarknuté, 600 |
+| Chyba (napr. Google zlyhal) | `#FF8FB0` | `#0B0A0F`, ikona „!“ `#0B0A0F` (ružová na ružovej by nebola vidieť) |
+| Krúžok čakania v tlačidle Google | bez zmeny | bez zmeny |
+| Variant bez Google (7d) | e-mail ružový | e-mail ostáva `#0B0A0F` s bielym textom (ružové tlačidlo na ružovom pozadí nie) |
+
+- Farba stavového riadku (Android `theme-color`) je počas úvodnej obrazovky `#FF4D8D`, po odchode späť `#111118`. Ikony stavového riadku tmavé, ak to systém dovolí.
+- Prechod z ružovej úvodnej obrazovky pri štarte (099) na túto obrazovku má byť plynulý – žiadne čierne bliknutie medzi nimi.
+- E-mail (7d.2) a kód (7d.3) ostávajú tmavé `#111118`.
+
+**Preskočiť (mení 7d.1 „bez otázky“ a toast po Preskočiť; mení rozhodnutia 2026-12-25 20:20 a 21:13):**
+- Ťuk na Preskočiť (aj systémové Späť) otvorí **potvrdzovací panel „Pokračovať bez účtu?“** – to je nakreslený variant B zo 7d.1 (texty SK/CS/EN tam), vzhľad „Spoločné: potvrdzovací panel“ (tmavý panel `#1C1C27` nad ružovou plochou, stmavenie ako inde).
+- Horné tlačidlo **„Späť na prihlásenie“** – ružové hlavné (`#FF4D8D`, text `#1A0710`) – zatvorí panel. Dolné **„Preskočiť“** (`#2A2838`) → Akcie (Dnes).
+- Ťuk mimo panela, potiahnutie dole = Späť na prihlásenie.
+- **Toast po Preskočiť sa ruší** (nie oboje naraz).
+- Panel sa ukáže pri každom Preskočiť na úvodnej obrazovke; úvodná obrazovka sama sa ukáže len raz (7d.1 „videl“ bez zmeny).
+
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.
 
