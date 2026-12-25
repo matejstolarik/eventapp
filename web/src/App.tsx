@@ -233,9 +233,9 @@ export default function App() {
     if (welcome) goToEventsToday()
     showToast({ text: getDict(lang).auth.loggedInAs(r.email) })
   }
-  function onLoggedOut() {
+  function onLoggedOut(text: string) {
     setFilter(DEFAULT_FILTER)
-    showToast({ text: getDict(lang).auth.loggedOut })
+    showToast({ text })
   }
 
   // "Prihlásenie vypršalo" (7d.10): stays until used or until the person goes elsewhere
@@ -394,6 +394,7 @@ export default function App() {
               onEventOpen={openEvent}
               onOpenPreferences={openPreferences}
               onLoggedOut={onLoggedOut}
+              onToast={showToast}
             />
           </div>
         )}

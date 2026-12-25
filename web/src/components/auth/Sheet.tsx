@@ -61,8 +61,8 @@ export const waitSheetClosed = () => new Promise<void>(r => setTimeout(r, prefer
 
 /** Confirmation panel (7d "Spoločné: potvrdzovací panel"). `onTop` may be async; while it
  *  runs the panel cannot be closed. Returning false keeps it open. */
-export function ConfirmSheet({ title, text, top, bottom, error, testId, onTop, onBottom, onDismiss }: {
-  title: string; text: string; top: string; bottom: string; error?: string | null; testId: string
+export function ConfirmSheet({ title, text, top, bottom, error, topTone = 'main', testId, onTop, onBottom, onDismiss }: {
+  title: string; text: string; top: string; bottom: string; error?: string | null; topTone?: 'main' | 'danger'; testId: string
   onTop: () => Promise<boolean> | boolean
   /** Lower button; when missing it only closes */
   onBottom?: () => void
@@ -94,10 +94,10 @@ export function ConfirmSheet({ title, text, top, bottom, error, testId, onTop, o
   return (
     <Sheet label={title} testId={testId} closing={closing} onRequestClose={() => later(onDismiss)} padding={`24px 20px ${BOTTOM_PAD}`}>
       <h2 style={{ margin: 0, fontFamily: HEAD, fontSize: 24, fontWeight: 700, lineHeight: '28px' }}>{title}</h2>
-      <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: '21px', color: '#B9B6CC' }}>{text}</p>
+      <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: '21px', color: '#B9B6CC', overflowWrap: 'anywhere' }}>{text}</p>
       {error && <ErrorLine text={error} style={{ marginTop: 12 }} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 20 }}>
-        <BigButton testId={`${testId}-top`} label={top} busy={busy} onClick={() => void tapTop()} />
+        <BigButton testId={`${testId}-top`} label={top} tone={topTone} busy={busy} onClick={() => void tapTop()} />
         <BigButton testId={`${testId}-bottom`} label={bottom} tone="second" muted={busy} onClick={() => later(onBottom ?? onDismiss)} />
       </div>
     </Sheet>

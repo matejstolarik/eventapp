@@ -122,6 +122,23 @@ export async function flushBeforeLogout(): Promise<boolean> {
   return !hasUnsent()
 }
 
+/** Deletes the account on the server (7d.7, supabase/functions/delete-account), then the
+ *  phone's data as on logout. Throws LoginError; the phone's data is kept then. */
+export async function deleteAccount(): Promise<void> {
+  const c = getClient()
+  if (!navigator.onLine) throw new LoginError('offline')
+  if (!c) throw new LoginError('generic')
+  leaving = true // a sync running meanwhile may notice the deleted account: not an expired login
+  try {
+    const { data, error } = await c.functions.invoke('delete-account', { method: 'POST' })
+    if (error || data?.deleted !== true) throw new LoginError(navigator.onLine ? 'generic' : 'offline')
+    await logout()
+  } catch (e) {
+    if (getAuthUser() && lsGet(KEY.session) === null) setAuthUser(null, { expired: true })
+    throw e
+  } finally { leaving = false }
+}
+
 export async function logout(): Promise<void> {
   leaving = true
   try {

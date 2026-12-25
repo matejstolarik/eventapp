@@ -401,6 +401,13 @@ Všetky tabuľky sú v schéme `public`, majú zapnuté RLS a `user_id` → `aut
 - **Neukladá sa:** meno (ani keď ho Google ponúkne), poloha, história prezerania, filtre obrazoviek (`filter`, `eventsPeriod`, `eventsFilters` ostávajú lokálne). Žiadna analytika. Sledovaní umelci a skryté akcie zatiaľ nie (prídu s návrhom „Pre teba“).
 - `public.health_check()` (vracia 1, bez tabuľky, bez osobných údajov): jediná funkcia dostupná pre `anon`; volá ju denne `.github/workflows/supabase-check.yml` (kontrola pozastavenia Free projektu).
 
+### Meno a fotka z Google, zrušenie účtu, export (úloha 106)
+
+- **Triggery `strip_identity_profile` (`auth.identities`, len `provider = 'google'`) a `strip_user_profile` (`auth.users`)**, migrácia `20261225200000_drop_google_profile.sql`: pri vložení aj zmene nechajú v `identity_data` a `raw_user_meta_data` len `iss`, `sub`, `provider_id`, `email`, `email_verified`, `phone_verified`. Meno, fotka a všetko ostatné sa neuloží. Do `raw_user_meta_data` sa preto nedá ukladať nič vlastné; údaje appky patria do tabuliek. Test: `tests/supabase/google_profile_106.sql`.
+- **Edge Function `delete-account`** (`supabase/functions/delete-account/`, `verify_jwt` zapnuté): zmaže len volajúceho, ID berie z overeného prihlásenia, nie z požiadavky. Riadky zmaže `on delete cascade`. Serverový kľúč dáva funkcii Supabase (`SUPABASE_SECRET_KEYS`). Nasadenie: `npx supabase functions deploy delete-account --use-api`.
+- **Práva `service_role` na tabuľky účtov sa nepridali:** používateľa maže Supabase Auth a riadky cudzí kľúč, funkcia tabuľky nečíta.
+- **`fuzzer-data.json`** (skladá appka, `web/src/core/accountData.ts`): `exported_at`, `email`, `account_created_at`, `favorite_venues`, `saved_events`, `preferences`, `language`, `consents`, `notification_devices` (bez doručovacej adresy a kľúčov).
+
 ### Údaje účtu v telefóne (úloha 105)
 
 `localStorage`, kód `web/src/core/account.ts`. Telefón je kópia účtu na použitie bez internetu; zmeny čakajú v `syncOutbox`, kým ich server neprijme.

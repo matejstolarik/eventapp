@@ -1,19 +1,21 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { EventsData, Language, Event, Venue } from '../core/types'
 import { getDict } from '../i18n'
 import { getGoing, setStoredLanguage } from '../core/store'
 import { getAuthUser, requestLogin } from '../core/account'
-import { flushBeforeLogout, logout } from '../core/auth'
+import { deleteAccount, flushBeforeLogout, logout, LoginError } from '../core/auth'
+import { downloadText, prepareExport, shareableFile } from '../core/accountData'
 import { useAuth } from '../core/useAuth'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import { ForYouSetupCard } from '../components/ForYouSetupCard'
 import { ConfirmSheet } from '../components/auth/Sheet'
+import { Spinner } from '../components/auth/parts'
 import { LegalPage, type LegalDoc } from '../components/auth/LegalPage'
 import { isEventFinished } from '../core/events'
 import { joinDot, formatDateDMY } from '../core/dot'
 import { SparkleIcon, useImageFallback } from '../components/EventRow'
 import { thumbCandidates } from '../core/eventImage'
-import { safeTop } from '../core/viewport'
+import { isIosStandalone, safeTop } from '../core/viewport'
 import { pressClass } from '../core/motion'
 import { FuzzerSignature } from '../components/Brand'
 
@@ -24,31 +26,41 @@ interface Props {
   onEventOpen: (eventId: string) => void
   /** Task 079: My account → Event preferences */
   onOpenPreferences: () => void
-  /** Task 105: after a logout */
-  onLoggedOut: () => void
+  /** After a logout (105) or a deleted account (106), with the text of the message */
+  onLoggedOut: (text: string) => void
+  onToast: (t: { text: string; wrap?: boolean }) => void
 }
 
 const sectionTitle: React.CSSProperties = { fontSize: 20, fontWeight: 700, marginBottom: 12, color: '#F4F2FF' }
 
-function Row({ label, arrow = false, onClick, testId }: { label: string; arrow?: boolean; onClick: () => void; testId: string }) {
+function Row({ label, arrow = false, muted = false, busy = false, onClick, testId }: { label: string; arrow?: boolean; muted?: boolean; busy?: boolean; onClick: () => void; testId: string }) {
   return (
-    <button data-testid={testId} onClick={onClick} style={{
+    <button data-testid={testId} onClick={onClick} aria-busy={busy || undefined} style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 0', borderBottom: '1px solid #23232F',
-      background: 'none', cursor: 'pointer', color: '#F4F2FF', fontSize: 17, lineHeight: '24px', textAlign: 'left',
+      background: 'none', cursor: 'pointer', color: muted ? '#B9B6CC' : '#F4F2FF', fontSize: 17, lineHeight: '24px', textAlign: 'left',
     }}>
       {label}
+      {busy && <Spinner size={18} color="#B9B6CC" />}
       {arrow && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8AA6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M9 6l6 6-6 6" /></svg>}
     </button>
   )
 }
 
-export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPreferences, onLoggedOut }: Props) {
+export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPreferences, onLoggedOut, onToast }: Props) {
   const dict = getDict(lang)
   const user = useAuth()
   const hasTypes = useForYouPrefs().types.length > 0
   const [legal, setLegal] = useState<LegalDoc | null>(null)
   const [confirmOut, setConfirmOut] = useState(false)
   const [unsaved, setUnsaved] = useState(false)
+  // Task 106: e-mail of the account in the open "Delete account?" panel
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const deletedRef = useRef(false) // an expired login is not a deleted account
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const preparingRef = useRef(false)
+  const [shareFile, setShareFile] = useState<File | null>(null)
+  const [shareError, setShareError] = useState<string | null>(null)
   const now = new Date()
 
   const venueMap = data ? new Map(data.venues.map(v => [v.id, v])) : new Map()
@@ -84,6 +96,49 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
     if (!unsaved && !await flushBeforeLogout()) { setUnsaved(true); return false }
     await logout()
     return true
+  }
+
+  // 7d.7: the phone's data goes only after the server confirmed
+  async function confirmDelete(): Promise<boolean> {
+    setDeleteError(null)
+    try { await deleteAccount(); deletedRef.current = true; return true } catch (e) {
+      setDeleteError(e instanceof LoginError && e.kind === 'offline' ? dict.auth.offline : dict.auth.generic)
+      return false
+    }
+  }
+
+  // 7d.9
+  async function downloadData() {
+    if (preparingRef.current) return
+    if (!navigator.onLine) { onToast({ text: dict.auth.offline, wrap: true }); return }
+    preparingRef.current = true
+    setPreparing(true)
+    try {
+      const text = await prepareExport()
+      if (isIosStandalone()) {
+        // A plain download leaves the home-screen app stuck (WebKit 290847): system sharing instead
+        const file = shareableFile(text)
+        if (!file) throw new Error('sharing not available')
+        setShareError(null)
+        setShareFile(file)
+      } else {
+        downloadText(text)
+        onToast({ text: dict.auth.downloaded })
+      }
+    } catch {
+      onToast(navigator.onLine ? { text: dict.auth.generic } : { text: dict.auth.offline, wrap: true })
+    } finally {
+      preparingRef.current = false
+      setPreparing(false)
+    }
+  }
+  async function share(): Promise<boolean> {
+    setShareError(null)
+    try { await navigator.share({ files: [shareFile!] }); return true } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return true // closed by the person
+      setShareError(dict.auth.generic)
+      return false
+    }
   }
 
   const languages: Language[] = ['cs', 'sk', 'en']
@@ -205,12 +260,14 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
           </div>
         </section>
 
-        {/* Task 105 (7d.5, 7d.6). "Stiahnuť moje dáta" and "Zrušiť účet" come with task 106. */}
+        {/* 7d.5, 7d.6 (tasks 105, 106) */}
         <section>
           {user && <h2 style={sectionTitle}>{dict.auth.account}</h2>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {user && <Row testId="account-download" label={dict.auth.downloadData} busy={preparing} onClick={() => void downloadData()} />}
             {legalRows}
             {user && <Row testId="account-logout" label={dict.auth.logOut} onClick={openLogout} />}
+            {user && <Row testId="account-delete" label={dict.auth.deleteAccount} muted onClick={() => { deletedRef.current = false; setDeleteError(null); setDeleting(user.email) }} />}
           </div>
         </section>
 
@@ -221,7 +278,16 @@ export function MyAccountPage({ data, lang, onLangChange, onEventOpen, onOpenPre
       {confirmOut && (
         <ConfirmSheet testId="logout-confirm" title={dict.auth.logOutTitle} text={unsaved ? dict.auth.logOutUnsaved : dict.auth.logOutText}
           top={dict.auth.logOut} bottom={dict.auth.back} onTop={confirmLogout}
-          onDismiss={() => { setConfirmOut(false); if (!getAuthUser()) onLoggedOut() }} />
+          onDismiss={() => { setConfirmOut(false); if (!getAuthUser()) onLoggedOut(dict.auth.loggedOut) }} />
+      )}
+      {deleting !== null && (
+        <ConfirmSheet testId="delete-confirm" title={dict.auth.deleteTitle} text={dict.auth.deleteText(deleting)} error={deleteError}
+          top={dict.auth.deleteAccount} topTone="danger" bottom={dict.auth.keepAccount} onTop={confirmDelete}
+          onDismiss={() => { setDeleting(null); if (deletedRef.current) onLoggedOut(dict.auth.deleted) }} />
+      )}
+      {shareFile && (
+        <ConfirmSheet testId="file-ready" title={dict.auth.fileReady} text={dict.auth.fileText} error={shareError}
+          top={dict.auth.saveFile} bottom={dict.auth.close} onTop={share} onDismiss={() => setShareFile(null)} />
       )}
     </div>
   )

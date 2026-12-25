@@ -37,18 +37,19 @@ export function ErrorLine({ text, style }: { text: string; style?: React.CSSProp
   )
 }
 
-/** Main button 52 px; `tone` second = grey (#2A2838). */
+/** Main button 52 px; `tone` second = grey (#2A2838), danger = delete account (7d.7). */
 export function BigButton({ label, onClick, busy = false, tone = 'main', muted = false, testId }: {
-  label: string; onClick: () => void; busy?: boolean; tone?: 'main' | 'second'; muted?: boolean; testId?: string
+  label: string; onClick: () => void; busy?: boolean; tone?: 'main' | 'second' | 'danger'; muted?: boolean; testId?: string
 }) {
-  const main = tone === 'main'
+  const bg = { main: PINK, second: '#2A2838', danger: '#3A1420' }[tone]
+  const fg = { main: PINK_DARK, second: muted ? '#8E8AA6' : '#F4F2FF', danger: ERR }[tone]
   return (
     <button type="button" data-testid={testId} onClick={onClick} aria-busy={busy || undefined} className={pressClass()} style={{
       width: '100%', height: 52, borderRadius: 26, border: 0, flex: 'none', cursor: 'pointer',
-      background: main ? PINK : '#2A2838', color: main ? PINK_DARK : muted ? '#8E8AA6' : '#F4F2FF',
+      background: bg, color: fg,
       fontFamily: FONT, fontSize: 16, fontWeight: 700,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-    }}>{busy ? <Spinner size={22} color={main ? PINK_DARK : '#F4F2FF'} /> : label}</button>
+    }}>{busy ? <Spinner size={22} color={fg} /> : label}</button>
   )
 }
 
