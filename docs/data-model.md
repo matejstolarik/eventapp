@@ -406,7 +406,27 @@ Všetky tabuľky sú v schéme `public`, majú zapnuté RLS a `user_id` → `aut
 - **Triggery `strip_identity_profile` (`auth.identities`, len `provider = 'google'`) a `strip_user_profile` (`auth.users`)**, migrácia `20261225200000_drop_google_profile.sql`: pri vložení aj zmene nechajú v `identity_data` a `raw_user_meta_data` len `iss`, `sub`, `provider_id`, `email`, `email_verified`, `phone_verified`. Meno, fotka a všetko ostatné sa neuloží. Do `raw_user_meta_data` sa preto nedá ukladať nič vlastné; údaje appky patria do tabuliek. Test: `tests/supabase/google_profile_106.sql`.
 - **Edge Function `delete-account`** (`supabase/functions/delete-account/`, `verify_jwt` zapnuté): zmaže len volajúceho, ID berie z overeného prihlásenia, nie z požiadavky. Riadky zmaže `on delete cascade`. Serverový kľúč dáva funkcii Supabase (`SUPABASE_SECRET_KEYS`). Nasadenie: `npx supabase functions deploy delete-account --use-api`.
 - **Práva `service_role` na tabuľky účtov sa nepridali:** používateľa maže Supabase Auth a riadky cudzí kľúč, funkcia tabuľky nečíta.
-- **`fuzzer-data.json`** (skladá appka, `web/src/core/accountData.ts`): `exported_at`, `email`, `account_created_at`, `favorite_venues`, `saved_events`, `preferences`, `language`, `consents`, `notification_devices` (bez doručovacej adresy a kľúčov).
+- **`fuzzer-data.json`** (skladá appka, `web/src/core/accountData.ts`): `exported_at`, `email`, `account_created_at`, `favorite_venues`, `saved_events`, `preferences`, `language`, `consents`, `notification_devices` (bez doručovacej adresy a kľúčov). Od úlohy 112 aj `last_active_at`, `onboarding_done`, `notifications_enabled`, `notifications_sent` a `notification_devices_note` (veta, že adresa a kľúče zariadení sa ukladajú, ale v súbore nie sú).
+
+### Limity, časy, heslá, nepotvrdené účty (úloha 112)
+
+Migrácie `20261226150000_limits_times_passwords.sql` a `20261226150100_delete_unconfirmed.sql`, test `tests/supabase/limits_112.sql`. Porušenie limitu = chyba `23514` (HTTP 400), nič sa neuloží.
+
+| Čo | Limit |
+|---|---|
+| `venue_id` / `event_id` / `title` | 100 / 300 / 500 znakov (najdlhšie 2026-12-26: 24 / 94 / 100) |
+| `language` | 10 znakov |
+| `pref_types`, `pref_subtypes` | po 50 položiek a 2000 znakov spolu |
+| `pref_genres` | 5 položiek a 500 znakov spolu |
+| `push_subscriptions` | `platform` 20, `endpoint` 2048, `p256dh` 200, `auth` 100, `user_agent` 200 znakov |
+| `notifications_sent` | `kind` 50, `event_id` 300 znakov |
+| Riadky na účet (trigger `limit_rows`) | `favorite_venues` 500, `saved_events` 2000, `push_subscriptions` 10 |
+
+- **Časy určuje databáza:** pri zápise z appky sa `created_at`, `updated_at`, `accepted_at` a `last_active_at` nastavia na čas servera, hodnota z telefónu sa zahodí. Server (`postgres`, `service_role`) smie zapísať vlastný čas (obnova zo zálohy).
+- **`consents.version`** len zo zoznamu známych verzií (dnes `2026-12`). Nová verzia Zásad = nová migrácia, nasadená **pred** appkou, ktorá ju posiela. Inak zlyhá synchronizácia.
+- **Heslá sa neukladajú:** trigger `drop_password` na `auth.users` vymaže `encrypted_password`. Auth API na nastavenie hesla odpovie 200, prihlásenie heslom však nefunguje.
+- **Nepotvrdené účty** (kód nikdy nezadaný) maže `public.delete_unconfirmed_users()` 7 dní po poslednom odoslanom kóde; `pg_cron` job `delete-unconfirmed-users`, denne 02:23 UTC.
+- **Zálohy zatiaľ nie sú** (Matej 2026-12-26 „teraz nie“).
 
 ### Údaje účtu v telefóne (úloha 105)
 

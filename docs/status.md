@@ -106,6 +106,15 @@ Pipeline kontroluje `robots.txt` pri každom behu (`urllib.robotparser`, výsled
 
 Žiadny zdroj nie je v `robots.txt` zakázaný. Ak sa to zmení, pipeline zaloguje varovanie a vyhodí `LimitExceeded` pre danú URL (adaptér túto akciu zachytí a pokračuje bez nej).
 
+## Otvorené povinnosti – účty (úloha 112, 2026-12-26)
+
+| Čo | Termín | Stav |
+|---|---|---|
+| Ochrana proti robotom pri kóde z e-mailu (Turnstile, S1) | pred zdieľaním appky s ľuďmi | Matej „teraz nie“; ktokoľvek vie minúť spoločný limit 30 e-mailov za hodinu |
+| Zálohy účtov (S4) | čo najskôr, najneskôr pred zdieľaním | Matej „teraz nie“; pri strate databázy sa účty nedajú obnoviť |
+| Mazanie `notifications_sent` po 30 dňoch (S5) | spolu s notifikáciami | tabuľka je prázdna |
+| Mazanie účtov neaktívnych 24 mesiacov s e-mailom vopred (S5) | najneskôr 11/2028 | sľúbené v Zásadách |
+
 ## Úlohy
 
 Otvorené a dokončené úlohy sú v `docs/tasks/`. Historické úlohy (pred systémom súborov): `docs/tasks/000-history.md`.

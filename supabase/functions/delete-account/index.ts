@@ -4,14 +4,18 @@
 // Deploy: npx supabase functions deploy delete-account --use-api
 // The server key is given to functions by Supabase; it is not stored anywhere else.
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
+// Only our app and the local dev server (task 112). Other sites get no Allow-Origin.
+const ORIGINS = ['https://matejstolarik.github.io', 'http://localhost:5173']
+const COMMON = {
+  'Vary': 'Origin',
   'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type, x-retry-count',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
-const reply = (status: number, body: unknown) => Response.json(body, { status, headers: cors })
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get('Origin') ?? ''
+  const cors = ORIGINS.includes(origin) ? { ...COMMON, 'Access-Control-Allow-Origin': origin } : COMMON
+  const reply = (status: number, body: unknown) => Response.json(body, { status, headers: cors })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   if (req.method !== 'POST') return reply(405, { error: 'method_not_allowed' })
   try {

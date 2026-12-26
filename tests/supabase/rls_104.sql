@@ -27,7 +27,7 @@ begin
   insert into public.saved_events (user_id, event_id, event_date, venue_id, title)
     values (a, 'ev-a', '2027-01-15', 'roxy', 'Test A');
   insert into public.user_settings (user_id, language, pref_genres) values (a, 'sk', '{techno}');
-  insert into public.consents (user_id, kind, version) values (a, 'privacy', '2027-01');
+  insert into public.consents (user_id, kind, version) values (a, 'privacy', '2026-12');
   insert into public.push_subscriptions (user_id, platform, endpoint) values (a, 'web', 'https://push.invalid/a');
   update public.saved_events set status = 'going' where user_id = a;
   get diagnostics n = row_count;
@@ -51,7 +51,7 @@ begin
     raise exception 'FAIL: A inserted a favorite for B';
   exception when insufficient_privilege then null; end;
   begin
-    insert into public.consents (user_id, kind, version) values (b, 'terms', '2027-01');
+    insert into public.consents (user_id, kind, version) values (b, 'terms', '2026-12');
     raise exception 'FAIL: A inserted a consent for B';
   exception when insufficient_privilege then null; end;
   checks := checks + 2;
@@ -89,7 +89,7 @@ begin
   insert into public.saved_events (user_id, event_id, event_date, venue_id, title)
     values (b, 'ev-b', '2027-01-16', 'archa', 'Test B');
   insert into public.user_settings (user_id) values (b);
-  insert into public.consents (user_id, kind, version) values (b, 'age_16', '2027-01');
+  insert into public.consents (user_id, kind, version) values (b, 'age_16', '2026-12');
   insert into public.push_subscriptions (user_id, platform, endpoint) values (b, 'web', 'https://push.invalid/b');
   insert into public.notifications_sent (user_id, kind) values (b, 'test');
 

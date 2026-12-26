@@ -6,9 +6,10 @@ const full: ExportRows = {
   user: { email: 'a@example.com', created_at: '2026-12-25T10:00:00Z' },
   favorites: [{ venue_id: 'roxy', created_at: '2026-12-25T10:01:00Z' }],
   saved: [{ event_id: 'e1', status: 'going', event_date: '2027-01-15', venue_id: 'roxy', title: 'Test', created_at: '2026-12-25T10:02:00Z' }],
-  settings: { language: 'sk', pref_types: ['concert'], pref_subtypes: [], pref_genres: ['techno'] },
+  settings: { language: 'sk', pref_types: ['concert'], pref_subtypes: [], pref_genres: ['techno'], notify_enabled: false, onboarding_done: true, last_active_at: '2026-12-26T07:00:00Z' },
   consents: [{ kind: 'terms', version: '2026-12', accepted_at: '2026-12-25T10:00:00Z' }],
   devices: [],
+  sent: [{ kind: 'test', event_id: 'e1', sent_at: '2026-12-26T07:30:00Z' }],
 }
 
 describe('buildExport', () => {
@@ -21,14 +22,20 @@ describe('buildExport', () => {
       saved_events: full.saved,
       preferences: { types: ['concert'], subtypes: [], genres: ['techno'] },
       language: 'sk',
+      last_active_at: '2026-12-26T07:00:00Z',
+      onboarding_done: true,
+      notifications_enabled: false,
       consents: full.consents,
       notification_devices: [],
+      notification_devices_note: expect.stringContaining('delivery address'),
+      notifications_sent: full.sent,
     })
   })
   it('account without settings: empty values, nothing invented', () => {
     const r = buildExport({ ...full, settings: null, favorites: [], saved: [] })
     expect(r.preferences).toEqual({ types: [], subtypes: [], genres: [] })
     expect(r.language).toBeNull()
+    expect([r.last_active_at, r.onboarding_done, r.notifications_enabled]).toEqual([null, null, null])
     expect(r.favorite_venues).toEqual([])
   })
 })

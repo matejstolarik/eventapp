@@ -11,10 +11,14 @@ export interface ExportRows {
   user: { email?: string; created_at: string }
   favorites: { venue_id: string; created_at: string }[]
   saved: { event_id: string; status: string; event_date: string; venue_id: string; title: string; created_at: string }[]
-  settings: { language: string | null; pref_types: string[]; pref_subtypes: string[]; pref_genres: string[] } | null
+  settings: { language: string | null; pref_types: string[]; pref_subtypes: string[]; pref_genres: string[]; notify_enabled: boolean; onboarding_done: boolean; last_active_at: string | null } | null
   consents: { kind: string; version: string; accepted_at: string }[]
   devices: { platform: string; user_agent: string | null; created_at: string; last_ok_at: string | null }[]
+  sent: { kind: string; event_id: string | null; sent_at: string }[]
 }
+
+/** The delivery address and keys work like a password, so the file only says they exist. */
+const DEVICES_NOTE = 'For each device we also store its notification delivery address and encryption keys. They are left out because anyone who has them could misuse them.'
 
 /** Contents of the file, in the order of 7d.9. */
 export function buildExport(r: ExportRows, now: Date = new Date()) {
@@ -30,8 +34,13 @@ export function buildExport(r: ExportRows, now: Date = new Date()) {
       genres: r.settings?.pref_genres ?? [],
     },
     language: r.settings?.language ?? null,
+    last_active_at: r.settings?.last_active_at ?? null,
+    onboarding_done: r.settings?.onboarding_done ?? null,
+    notifications_enabled: r.settings?.notify_enabled ?? null,
     consents: r.consents,
     notification_devices: r.devices,
+    notification_devices_note: DEVICES_NOTE,
+    notifications_sent: r.sent,
   }
 }
 
@@ -44,14 +53,15 @@ async function rows<T>(q: PromiseLike<{ data: unknown; error: unknown }>): Promi
 async function readAccount(c: SupabaseClient, uid: string): Promise<ExportRows> {
   const { data, error } = await c.auth.getUser()
   if (error || data.user?.id !== uid) throw new Error('export failed')
-  const [favorites, saved, settings, consents, devices] = await Promise.all([
+  const [favorites, saved, settings, consents, devices, sent] = await Promise.all([
     rows<ExportRows['favorites']>(c.from('favorite_venues').select('venue_id, created_at').eq('user_id', uid).order('created_at')),
     rows<ExportRows['saved']>(c.from('saved_events').select('event_id, status, event_date, venue_id, title, created_at').eq('user_id', uid).order('event_date')),
-    rows<ExportRows['settings']>(c.from('user_settings').select('language, pref_types, pref_subtypes, pref_genres').eq('user_id', uid).maybeSingle()),
+    rows<ExportRows['settings']>(c.from('user_settings').select('language, pref_types, pref_subtypes, pref_genres, notify_enabled, onboarding_done, last_active_at').eq('user_id', uid).maybeSingle()),
     rows<ExportRows['consents']>(c.from('consents').select('kind, version, accepted_at').eq('user_id', uid).order('accepted_at')),
     rows<ExportRows['devices']>(c.from('push_subscriptions').select('platform, user_agent, created_at, last_ok_at').eq('user_id', uid).order('created_at')),
+    rows<ExportRows['sent']>(c.from('notifications_sent').select('kind, event_id, sent_at').eq('user_id', uid).order('sent_at')),
   ])
-  return { user: { email: data.user.email, created_at: data.user.created_at }, favorites, saved, settings, consents, devices }
+  return { user: { email: data.user.email, created_at: data.user.created_at }, favorites, saved, settings, consents, devices, sent }
 }
 
 /** Text of the file; changes waiting on the phone go to the account first. */

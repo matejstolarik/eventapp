@@ -80,4 +80,5 @@ test('iPhone home-screen app: panel and system sharing', async ({ page }) => {
   const [name, text] = await page.evaluate(() => (window as any).shared)
   expect(name).toBe('fuzzer-data.txt')
   expect(JSON.parse(text).email).toBe('matej@example.com')
+  expect(JSON.parse(text)).toMatchObject({ onboarding_done: true, notifications_sent: [], notification_devices_note: expect.any(String) }) // task 112
 })
