@@ -47,7 +47,7 @@ Do `## Report`:
 
 ## Report
 
-2026-12-26. **Hotovo** (len prieskum; kód, účty ani závislosti sa nemenili). Všetky odkazy čítané 2026-12-26, ak nie je uvedené inak. Rozhodnutie čaká na Mateja.
+2026-12-26, commit `524c13f`. **Hotovo** (len prieskum; kód, účty ani závislosti sa nemenili). Všetky odkazy čítané 2026-12-26, ak nie je uvedené inak. Rozhodnutie čaká na Mateja.
 
 ### Záver
 1. **Odporúčam C (Capacitor) pre oba obchody, PWA ostáva na webe.** Jeden kód, najmenej práce, rovnaká cesta pre Android aj iPhone.
