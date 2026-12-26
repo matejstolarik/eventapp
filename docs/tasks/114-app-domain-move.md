@@ -6,7 +6,7 @@ Zadal: hlavný chat (Matej), 2026-12-26. Doména `fuzzer.cz` je kúpená (Wedos)
 
 **Mení:** appku, workflow, pipeline (len adresy), Edge Function (CORS). Pipeline spusti **raz na konci** (menia sa adresy v `daily.yml` / pipeline); nasadenia a denný beh sa nesmú prekrývať (098).
 
-**Pracovný režim:** na začiatku naraz napíš Matejovi, čo potrebuješ (nižšie „Od Mateja“), v poradí, v akom to treba, a počkaj. Potom pracuj bez otázok. Zastav sa len pri „Stop a opýtaj sa“. Úloha má **dve nasadenia** (krok 1 a krok 2) – medzi nimi čakaj na Matejov pokyn.
+**Pracovný režim:** na začiatku naraz napíš Matejovi, čo potrebuješ (nižšie „Od Mateja“), v poradí, v akom to treba, a počkaj. Potom pracuj bez otázok. Zastav sa len pri „Stop a opýtaj sa“. ~~Úloha má dve nasadenia (krok 1 a krok 2) – medzi nimi čakaj na Matejov pokyn.~~ Krok 1 zrušený (nižšie) – jedno nasadenie.
 
 **Čítaj:** `grep -rn "matejstolarik.github.io" -- . ':!node_modules'` (workflow, pipeline, testy, `supabase/functions/delete-account`, dokumentácia); `web/vite.config.ts` (`base`, manifest), service worker, komponent karty „Je dostupná nová verzia“ (vzhľad pre oznámenie); `web/src/core/auth.ts` (Google prihlásenie dnes cez presmerovanie Supabase); `docs/design.md` 7d (tlačidlo Google, stavy); report 112 (CORS, Redirect URL); `CLAUDE.md`; `claude`-rozhodnutie o adresách je v tomto zadaní.
 
@@ -17,7 +17,10 @@ Zadal: hlavný chat (Matej), 2026-12-26. Doména `fuzzer.cz` je kúpená (Wedos)
 4. **Google Cloud → Google Auth Platform → Clients → Fuzzer web:** Authorized JavaScript origins pridať `https://app.fuzzer.cz` (staré nechať zatiaľ).
 5. Čokoľvek ďalšie, čo zistíš (napr. nastavenie pre Google tlačidlo v Supabase).
 
-### Krok 1: oznámenie o presťahovaní (nasadiť ešte na starej adrese)
+### Krok 1: oznámenie o presťahovaní – ZRUŠENÉ – NEROBIŤ
+**Matej 2026-12-26 17:38:** appku zatiaľ reálne skoro nikto nepoužíva, presun ide hneď, bez oznámenia a bez čakania. Rob rovno krok 2 a 3. Úloha má teda **jedno nasadenie**. Pôvodný text kroku 1 nižšie ostáva len pre záznam.
+
+~~Oznámenie o presťahovaní (nasadiť ešte na starej adrese)~~
 Cieľ: kamaráti sa o novej adrese dozvedia v appke, Matej nemusí písať každému.
 - V appke, keď beží na **`matejstolarik.github.io`** a **nová adresa už odpovedá** (napr. `fetch('https://app.fuzzer.cz/version.json')` alebo iný súbor, ktorý tam nasadenie publikuje – vyber spoľahlivý spôsob, bez CORS problémov), ukáž oznámenie. Kým nová adresa nebeží, nič.
 - Vzhľad: karta v štýle „Je dostupná nová verzia“ (rovnaký komponent/rozmery), **neodstrániteľná krížikom natrvalo** – po zatvorení sa ukáže pri ďalšom otvorení appky. Tlačidlo otvorí `https://app.fuzzer.cz` v prehliadači (nie v okne appky z plochy, ak sa to dá).
@@ -30,7 +33,7 @@ Cieľ: kamaráti sa o novej adrese dozvedia v appke, Matej nemusí písať každ
 - **Prečo krok 1 ide prvý:** stará appka z plochy beží z vyrovnávacej pamäte service workera; po presune ju už nemusí vedieť aktualizovať (presmerovanie na inú doménu). Oznámenie preto musí byť v appke **skôr**, než sa adresa prepne. Nasaď krok 1 a **počkaj na Matejov pokyn** (Matej dá kamarátom čas appku otvoriť, aby dostali novú verziu – aspoň 1–2 dni).
 - Over v teste: na starej adrese bez odpovede novej nič, s odpoveďou oznámenie.
 
-### Krok 2: presun (po Matejovom pokyne)
+### Krok 2: presun
 - `base` a manifest (`start_url`, `scope`, `id`) na koreň `https://app.fuzzer.cz/`; nové `id` manifestu, ak treba – zdôvodni.
 - Všetky výskyty starej adresy v appke, workflow (`deploy-app.yml`, `daily.yml`, `weekly-report.yml`), pipeline (čítanie z Pages, súhrny, alerty), testoch a dokumentácii (`CLAUDE.md`, `docs/`) na `https://app.fuzzer.cz/`.
 - `delete-account` CORS: pridať `https://app.fuzzer.cz` (stará adresa ostáva do odstránenia).
@@ -47,7 +50,7 @@ Cieľ: okno Google prestane ukazovať `iybbqtogzqgvcdzbvqit.supabase.co` (Matej:
 - Pravidlá 7d.4 (návrat na to isté miesto, dokončenie akcie) musia platiť aj s novým tlačidlom.
 
 ### Overenie a report
-- `npm test -- --reporter=dot`; Playwright: prihlásenie kódom, oznámenie (krok 1), appka na novej adrese; snímky `docs/tasks/114/01-oznamenie.jpg`, `02-uvod-google.jpg` (JPEG q80, 390 × 844). Nič viac.
+- `npm test -- --reporter=dot`; Playwright: prihlásenie kódom, appka na novej adrese; snímka `docs/tasks/114/02-uvod-google.jpg` (JPEG q80, 390 × 844). Nič viac.
 - `curl -I` dôkazy: `https://app.fuzzer.cz/` 200 cez HTTPS, stará adresa 301 na novú, `events.json` 200.
 - Report: čo musí Matej po prechode ešte spraviť (odstrániť staré adresy zo Supabase, Google a CORS – navrhni termín, napr. o 2 týždne; zapíš do `docs/status.md`), čo otestovať na Androide a iPhone, a **postup na overenie značky v Google** (pole po poli: názov Fuzzer, logo áno/nie, domovská stránka `https://fuzzer.cz/`, Zásady `https://fuzzer.cz/soukromi/`, Podmienky `https://fuzzer.cz/podminky/`, autorizovaná doména `fuzzer.cz`, overenie v Search Console) – odoslať až po 115.
 - `docs/decisions.md` riadok (adresy, GIS, oznámenie).
