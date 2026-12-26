@@ -26,3 +26,34 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Len appka (`web/`)** – pipeline ani
 - `docs/decisions.md`: riadok 2026-12-26 (7d.14, 7d.15).
 
 **Stop a opýtaj sa**, ak niečo zo 7d.14 nejde (napr. čierne bliknutie sa nedá odstrániť) alebo by to zmenilo prihlásenie cez Google.
+
+## Report
+**2026-12-26** · commit `cbd7a2c` (appka, testy, screenshoty, `decisions.md`), report v nasledujúcom commite. **Hotovo.**
+
+### Hotové
+- **Úvodná obrazovka** podľa tabuľky 7d.14: ružová, čierny znak 80 px bez nápisu, farby textov, tlačidla e-mailu a chyby. Tlačidlo Google a kód prihlásenia cez Google bez zmeny.
+- **Bez čierneho bliknutia:** krátky skript v `web/index.html` nastaví ružové pozadie a `theme-color` pred prvým vykreslením; ružové je aj načítavanie dát (krúžok je tam čierny). Po odchode sa vráti `#111118`. Na obrazovkách e-mailu, kódu a dokumentov je `theme-color` tmavý.
+- **Preskočiť aj systémové Späť** otvoria panel „Pokračovať bez účtu?“ (SK/CS/EN zo 7d.1). Zatvorí ho ružové tlačidlo, ťuk mimo, potiahnutie dole a Späť. Toast po Preskočiť je preč.
+- **Jazyky:** Čeština, Slovenčina, English. Výber je len v Nastaveniach, onboarding ho nemá.
+- **Môj účet bez prihlásenia:** prázdny stav bez karty, stred bloku v 45 % medzi nadpisom a lištou.
+
+### Rozhodnutia samostatne
+- **Spoločný komponent `EmptyState`** je vyňatý z prázdneho stavu Akcií (veta v strede a tlačidlo bez karty). Karty filtra a Pre teba som nepoužil, lebo 7d.15 kartu nechce.
+- **Tlačidlo „Prihlásiť sa“** má preto 44 px ako „Zrušiť filtre“ v Akciách, nie 36 px ako v karte filtra.
+- **Ikona:** znak Fuzzer v `#F4F2FF` (ostatné prázdne stavy ikonu nemajú).
+- **Znak sa kreslí priamo v kóde** (`FuzzerMark`, rovnaký tvar), aby sa dal prefarbiť a nedoskakoval. Súbor `fuzzer-mark-black.svg` je skopírovaný do `web/public/icons/` podľa zadania, appka ho zatiaľ nenačítava.
+- **Otvorenie panela preruší čakanie na Google**, rovnako ako predtým Preskočiť. Po „Späť na prihlásenie“ treba na Google ťuknúť znova.
+
+### Overenie
+Úloha nemení `events.json`, pipeline som nespúšťal, dátové čísla sa neuvádzajú.
+- `npm test -- --reporter=dot`: 328 passed (24 súborov). Žiadny z nich toast nečakal; upravené boli Playwright testy 105 a 107.
+- `npx playwright test screens-108 screens-107 screens-105` (z `web/`, `NODE_PATH=web/node_modules`, podvrhnutý Supabase): 13 passed.
+- `screens-108` overuje ružové pozadie a `theme-color` aj bez spusteného kódu appky a počas načítavania, všetky spôsoby zatvorenia panela, farbu chyby a polohu 45 % na 320 × 568, 390 × 844 a 430 × 932.
+- Screenshoty `docs/tasks/108/01`–`05`. Neprezeral som ich.
+
+### Nasadená verzia
+Run https://github.com/matejstolarik/eventapp/actions/runs/51868772318 → success (jediný deploy, pred ním nič nebežalo). https://matejstolarik.github.io/eventapp/ má v `index.html` skript `welcome-pink` a načítava `assets/index-BYiU-o06.js`, v ktorom je text „Pokračovať bez účtu?“ a starý toast už nie. `events.json` HTTP 200.
+
+### Neoverené
+- Skutočný iPhone a Android: plynulosť prechodu zo štartovej obrazovky, farba ikon stavového riadku a systémové Späť hneď po otvorení (Chrome na Androide môže pred prvým ťuknutím appku rovno zavrieť).
+- Prihlásenie so skutočným Google účtom.
