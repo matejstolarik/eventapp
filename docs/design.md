@@ -661,7 +661,7 @@ Texty skupín a riadkov SK/CS/EN sú v 7d.5, 7d.6 a v tabuľke vyššie; nové l
 | Prvok | Predtým | Teraz |
 |---|---|---|
 | Pozadie celej obrazovky | `#111118` | `#FF4D8D` |
-| Logo | `fuzzer-icon.svg` 72 px | **`docs/design/brand/fuzzer/fuzzer-logo-stacked-black.svg`** (znak nad nápisom „fuzzer“, čierny `#0B0A0F`), výška 112 px, na stred |
+| Logo | `fuzzer-icon.svg` 72 px | **`docs/design/brand/fuzzer/fuzzer-mark-black.svg`** – len čierny znak `#0B0A0F` **bez nápisu „fuzzer“** (Matej 01:04), výška 80 px, na stred |
 | Nadpis „Kam dnes večer?“ | `#F4F2FF` | `#0B0A0F`, 24 px pod logom |
 | Preskočiť | `#B9B6CC` | `#0B0A0F`, nepriehľadnosť 0,7 |
 | Pokračovať cez Google | tmavá varianta Google | **bez zmeny** (`#131314`, obrys `#8E918F`, text `#E3E3E3` – pravidlá Google, na ružovej dobre vidieť) |

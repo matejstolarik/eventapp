@@ -13,7 +13,7 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Len appka (`web/`)** – pipeline ani
 **Pracovný režim:** ak niečo od Mateja potrebuješ, napíš to naraz na začiatku; potom pracuj bez otázok. Zastav sa len pri „Stop a opýtaj sa“.
 
 ### 1. Zmeny
-- Farby úvodnej obrazovky podľa tabuľky 7d.14, logo `fuzzer-logo-stacked-black.svg` (skopírovať do `web/` ako ostatné súbory značky).
+- Farby úvodnej obrazovky podľa tabuľky 7d.14, logo `fuzzer-mark-black.svg` (len znak, bez nápisu) (skopírovať do `web/` ako ostatné súbory značky).
 - `theme-color` počas úvodnej obrazovky `#FF4D8D`, potom späť `#111118`; bez čierneho bliknutia po štarte (pozadie 099 je ružové).
 - Potvrdzovací panel pri Preskočiť (variant B zo 7d.1), zrušiť toast po Preskočiť. Systémové Späť na úvodnej obrazovke tiež otvorí panel.
 - Tlačidlo Google bez zmeny.
