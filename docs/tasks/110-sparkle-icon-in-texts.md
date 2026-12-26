@@ -24,3 +24,25 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Len appka (`web/`).** Na konci jeden 
 - `docs/decisions.md`: riadok 2026-12-26 (7d.16).
 
 **Stop a opýtaj sa**, ak by ikona v niektorom texte nešla (napr. text ide do notifikácie alebo systémového dialógu).
+
+## Report
+
+2026-12-26, commit `f41487b` (kód, rozhodnutie, screenshoty). **Hotovo.**
+
+**Urobené**
+- `i18n/sk.ts`, `cs.ts`, `en.ts`: znak ✦ v 4 textoch × 3 jazyky (`doneForYou`, `forYouEmpty`, `forYouTypesOnly`, `loginPitch`) nahradený tokenom `{sparkle}`.
+- Nový `components/SparkleText.tsx`: na mieste tokenu `SparkleIcon`, 1 em, `#FF4D8D`, stred na stred veľkých písmen. Používajú ho `EmptyState` (Môj účet bez prihlásenia), `ForYouSetupCard` (Pre teba bez preferencií, Môj účet) a karta Hotovo v onboardingu.
+- `.replace(' ✦', …)` v `MyAccountPage.tsx` odstránené.
+- Test `i18n/sparkle.test.ts`: žiadny súbor prekladov neobsahuje znak ✦.
+
+**Rozhodnuté samostatne**
+- Slovo pred ikonou a ikona sú spolu v `white-space: nowrap`: samotná pevná medzera pred vloženou grafikou nemusí zalomeniu zabrániť.
+- Panel „Pokračovať bez účtu?“ sa nemenil: jeho text (`skipLoginText`, aj tabuľka v `design.md`) znak ✦ neobsahuje, hoci ho 7d.16 menuje. `FilterEmptyCard` tiež znak nemá.
+- Žiadny z týchto textov sa nepoužíva v `aria-label`/`title` ani na ružovom pozadí. Farbu `#0B0A0F` možno zadať cez `color`, zatiaľ ju nič nepoužíva.
+
+**Overenie**
+- Jednotkové testy: 329 passed (25 súborov), `tsc -b` bez chýb.
+- `playwright test screens-110` (z `web/`, `NODE_PATH=web/node_modules`, podvrhnutý Supabase): 3 passed; kontroluje výšku 1 em, farbu a že ikona je v riadku so slovom pred ňou. Len SK. Screenshoty `01`–`03` v `docs/tasks/110/`, vzhľad som neposudzoval.
+- Pred nasadením nebežal žiadny workflow. `deploy-app` 1× (run 51871257312): success. Nasadený `https://matejstolarik.github.io/eventapp/assets/index-fiAyIt-u.js`: znak ✦ 0×, všetkých 12 textov s `{sparkle}`; `events.json` vracia 200.
+
+**Otvorené:** nič.
