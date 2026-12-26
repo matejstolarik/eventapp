@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 108: pink welcome screen, Skip confirmation, logged-out My account, Czech first.
 const PAGES = process.env.PAGES_URL ?? 'https://app.fuzzer.cz/'
-const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/108')
+const OUT_DIR = path.resolve(process.env.OUT_DIR ?? 'D:/AI/eventapp/test-results/108')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const PINK = 'rgb(255, 77, 141)'
 const id = (page: Page, t: string) => page.locator(`[data-testid="${t}"]`)

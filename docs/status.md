@@ -115,6 +115,16 @@ Pipeline kontroluje `robots.txt` pri každom behu (`urllib.robotparser`, výsled
 | Mazanie `notifications_sent` po 30 dňoch (S5) | spolu s notifikáciami | tabuľka je prázdna |
 | Mazanie účtov neaktívnych 24 mesiacov s e-mailom vopred (S5) | najneskôr 11/2028 | sľúbené v Zásadách |
 
+## Upratanie po presune na app.fuzzer.cz (úloha 114) – termín 2027-01-09
+
+| Kde | Čo odstrániť |
+|---|---|
+| Supabase → Authentication → URL Configuration → Redirect URLs | staré adresy `https://matejstolarik.github.io/eventapp/…` |
+| Google Cloud → Clients → Fuzzer web → Authorized JavaScript origins | `https://matejstolarik.github.io`, ak tam je. **Redirect URI `…supabase.co/auth/v1/callback` nechať** (iPhone z plochy) |
+| `supabase/functions/delete-account/index.ts` | `https://matejstolarik.github.io` z `ORIGINS` a funkciu znova nasadiť |
+
+Značku v Google (postup v reporte 114) odoslať až po úlohe 115.
+
 ## Úlohy
 
 Otvorené a dokončené úlohy sú v `docs/tasks/`. Historické úlohy (pred systémom súborov): `docs/tasks/000-history.md`.

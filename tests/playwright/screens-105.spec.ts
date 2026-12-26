@@ -5,7 +5,7 @@ import fs from 'fs'
 // Task 105: login screens with a faked Supabase (no request leaves for the project).
 // Real events.json from Pages. Needs VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY for the dev server (any value).
 const PAGES = process.env.PAGES_URL ?? 'https://app.fuzzer.cz/'
-const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/105')
+const OUT_DIR = path.resolve(process.env.OUT_DIR ?? 'D:/AI/eventapp/test-results/105')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const UID = '00000000-0000-4000-8000-000000000105'
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url')

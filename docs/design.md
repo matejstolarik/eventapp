@@ -297,6 +297,8 @@ Jeden komponent pre 7d.1 aj 7d.4.
 - logo použiť z balíka Google `signin-assets.zip`, nekresliť vlastné a nepoužiť staršiu verziu. SVG v prototype je z oficiálnej stránky pravidiel;
 - nikdy nemeniť farbu tlačidla na ružovú ani logo na jednofarebné.
 
+**Zmena (úloha 114):** tlačidlo kreslí Google (Google Identity Services: `filled_black`, `pill`, `large`, `continue_with`, zväčšené 1,15×, výška 46). „G“ je v bielom krúžku a text určuje Google („Pokračovať s Googlom“). Kým sa načíta, je na jeho mieste tmavá pilulka s krúžkom čakania. Vzhľad opísaný vyššie platí už len pre náhradu s presmerovaním: appka z plochy na iPhone a nenačítaný skript Google.
+
 **Pokračovať e-mailom:** rovnaká veľkosť a tvar, výplň `#2A2838`, bez obrysu, text `#F4F2FF` Outfit 16/600 v strede, ikona obálky 23 × 23 (ťah 2) na rovnakom mieste ako „G“.
 
 Medzera medzi tlačidlami 12.
@@ -438,7 +440,7 @@ Spoločný pre srdiečko, uloženie akcie (Idem), Pre teba a zapnutie notifikác
 - Dole toast ako karta „nová verzia“ (`#2A2838`, zaoblenie 20, 12 px nad lištou, Outfit 14/600, bez tlačidla), 5 s. Dlhá adresa končí „…“.
 - Onboarding sa odtiaľto **nespúšťa**. *(potvrdené 2026-12-25 21:14)*
 
-**Google presmeruje mimo appky** a appka sa načíta nanovo. Čakajúca akcia aj miesto návratu sa preto musia uložiť pred odchodom.
+**Od úlohy 114** sa Google otvorí v okne a appka ostane otvorená pod ním; nasledujúce platí len pre náhradu s presmerovaním. **Google presmeruje mimo appky** a appka sa načíta nanovo. Čakajúca akcia aj miesto návratu sa preto musia uložiť pred odchodom.
 
 **Pred prihlásením** sú srdiečka viditeľné ako nezapnuté (obrys `#5D5677`), čip Pre teba vyzerá ako vypnutý. **Zmena oproti rozhodnutiu 2026-12-13** („neregistrovaným sa srdiečko nezobrazí“), vyplýva zo zadania.
 

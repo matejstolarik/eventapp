@@ -56,3 +56,76 @@ Cieľ: okno Google prestane ukazovať `iybbqtogzqgvcdzbvqit.supabase.co` (Matej:
 - `docs/decisions.md` riadok (adresy, GIS, oznámenie).
 
 **Stop a opýtaj sa**, ak: presun by vymazal účty alebo údaje na serveri; treba nový secret alebo platenú službu; GIS nejde bez zmeny dátového modelu alebo bez vlastného servera.
+
+
+## Report
+
+**2026-12-26** · hotové. Commit práce: `20b980b`. Neoverené ostáva skutočné prihlásenie účtom Google a telefóny (nižšie).
+
+### Čo je hotové
+- Appka beží na `https://app.fuzzer.cz/`, HTTPS je vynútené. `base`, `start_url`, `scope` a `id` manifestu sú `/`. Workflow, pipeline, testy a platné časti dokumentácie majú novú adresu; staré reporty a riadky rozhodnutí sa neprepisovali.
+- `delete-account` je nasadená s novou adresou v CORS, stará ostáva do upratania.
+- Tlačidlo Google kreslí Google (`web/src/core/googleButton.ts`), prihlásenie ide cez `signInWithIdToken` s nonce. Účty sú tie isté, lebo klient Google je ten istý. Meno a fotka sa po prihlásení mažú ako predtým.
+- Doménu, HTTPS a nasadenie funkcie spravil Claude po Matejovom súhlase („Áno, nasaď a prepni“).
+
+### Dôkazy
+| Čo | Výsledok |
+|---|---|
+| `curl -I https://app.fuzzer.cz/` a `/events.json` | 200, 200 |
+| `curl -I https://matejstolarik.github.io/eventapp/` a `/events.json` | 301 na `https://app.fuzzer.cz/` a `/events.json` |
+| `http://app.fuzzer.cz/` | 301 na HTTPS |
+| staré `…/eventapp/#/akcia/cross-club-2026-12-27-sundej-se-sunday` a `#/miesto/roxy` v prehliadači | otvorí sa tá istá akcia / podnik na novej adrese |
+| CORS `delete-account` (preflight) | nová a stará adresa povolené, `evil.example` bez hlavičky |
+| Supabase `/callback` so zrušeným prihlásením | vráti na `https://app.fuzzer.cz/`; cudzia adresa sa nepoužije (Site URL je nastavená) |
+| okno Google na živej appke | „Sign in to continue to **fuzzer.cz**“, bez `supabase.co` (na localhoste „Fuzzer“) |
+
+Okno teda ukazuje `fuzzer.cz`, nie `app.fuzzer.cz`. Názov „Fuzzer“ by mal na živej adrese pribudnúť po overení značky.
+
+### Testy
+- `python -m pytest`: 783 passed, 2 skipped. `npm test -- --reporter=dot`: 331 passed.
+- Playwright na živej adrese (`APP_URL=https://app.fuzzer.cz/`, `google-114` + `screens-105`): 10 passed. Prihlásenie kódom, prihlásenie tokenom Google, návrat na to isté miesto a dokončenie srdiečka, odmietnutý token, náhrada s presmerovaním. **Server Supabase je v nich nahradený falošným**, okno Google je skutočné.
+- Obnova údajov po prihlásení na novej adrese je overená len s falošným serverom; synchronizácia sa nemenila.
+- Snímka: `docs/tasks/114/02-uvod-google.jpg`.
+
+### Čísla z behu
+Denný beh [51980413226](https://github.com/matejstolarik/eventapp/actions/runs/51980413226) úspešný, predošlé dáta načítal z novej adresy („Previous events: 872 loaded from https://app.fuzzer.cz/events.json“).
+`curl -s https://app.fuzzer.cz/events.json | python -c "import json,sys; d=json.load(sys.stdin); print(d['generated_at'], len(d['events']), len(d['venues']))"` → `2026-12-26T18:24:57.778780+01:00 882 31`.
+Obrázky budúcich akcií a podnikov (HEAD na každý): 1763 skontrolovaných, 0 prázdnych (0 B), 0 chýbajúcich. Jeden (`venuse-ve-svehlovce-2027-04-03-pinkbus-hezky-cesky.jpg`) raz odpovedal 503, pri opakovaní 200. Pri predošlej rýchlej kontrole GitHub dočasne vrátil 429, preto sa kontroluje po jednom.
+
+### Tlačidlo oproti 7d
+„G“ v bielom krúžku, text určuje Google („Pokračovať s Googlom“), výška 46 namiesto 52, text nie je presne v strede. Farbu, písmo ani text ďalej meniť nejde, je to rám od Google. Kým sa načíta, je tam tmavá pilulka s krúžkom.
+
+### Rozhodnuté samostatne
+- **iPhone z plochy: ostáva presmerovanie cez Supabase**, okno tam nevie spoľahlivo vrátiť výsledok a presmerovanie GIS potrebuje vlastný server. Google tam preto ďalej ukáže `supabase.co`.
+- To isté presmerovanie nastúpi, keď sa skript Google do 6 s nenačíta.
+- FedCM a automatické prihlásenie sú vypnuté.
+- `screens-105` a `screens-108` ukladajú snímky do `test-results/`: pri behu prepísali snímky starých úloh a tie sa dostali do `20b980b`. Pôvodné sú vrátené v commite reportu.
+- Commit reportu má `[skip ci]`, aby zmena testovacieho nastavenia vo `web/` nespustila druhé nasadenie.
+
+### Čo otestovať (Matej)
+1. **Počítač a Android:** prihlásiť sa cez Google na `app.fuzzer.cz`. Musia sa vrátiť miesta a uložené akcie.
+2. **Android:** pridať Fuzzer na plochu znova z novej adresy, starú ikonu odstrániť, prihlásiť sa cez Google aj z plochy.
+3. **iPhone kamaráta:** v Safari okno Google; z plochy presmerovanie a návrat do appky. Ak sa z plochy nevráti, zapnúť `HIDE_GOOGLE_ON_IOS_HOME_SCREEN` v `web/src/core/account.ts`.
+
+### Upratanie, termín 2027-01-09
+Tabuľka v `docs/status.md`. Redirect URI `…supabase.co/auth/v1/callback` v Google **nemazať**.
+
+### Overenie značky v Google (až po 115)
+1. **Search Console** (`search.google.com/search-console`) → pridať vlastníctvo typu Doména `fuzzer.cz` → TXT záznam do Wedosu, tým istým účtom ako Google Cloud.
+2. **Google Auth Platform → Branding:**
+   - App name: `Fuzzer`
+   - User support email a Developer contact: e-mail Mateja
+   - App logo: zatiaľ nie, dá sa doplniť neskôr
+   - Application home page: `https://fuzzer.cz/`
+   - Privacy policy: `https://fuzzer.cz/soukromi/`
+   - Terms of service: `https://fuzzer.cz/podminky/`
+   - Authorized domains: `fuzzer.cz`
+3. **Audience:** stav In production.
+4. **Verification Center / Branding:** odoslať na overenie. Stránky musia byť verejné a úvodná musí odkazovať na Zásady.
+
+Postup je z pamäti, názvy polí treba overiť pri odosielaní. Riziko: kvôli iPhonu ostáva medzi doménami aj `iybbqtogzqgvcdzbvqit.supabase.co`, ktorej vlastníctvo Matej nevie overiť. Ak to Google odmietne, rozhodnúť medzi iPhonom z plochy bez Google a vlastnou doménou v Supabase (platená).
+
+### Pre hlavný chat
+- **Zásady:** skript Google sa načíta už pri zobrazení prihlásenia, nie až po ťuknutí, takže Google vtedy vidí IP adresu. Zvážiť doplnenie.
+- Z 113 sa nerobilo nič, presun to nepotreboval.
+- `design.md` 7d a 7d.4 sú doplnené o zmenu tlačidla.
