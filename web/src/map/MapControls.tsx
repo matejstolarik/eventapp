@@ -1,5 +1,4 @@
 import { pressClass } from '../core/motion'
-import type maplibregl from 'maplibre-gl'
 import type { Language } from '../core/types'
 import { getDict } from '../i18n'
 import { IconChevronDown, IconLocation } from '../icons'
@@ -63,38 +62,6 @@ export function MapTopBar({
 
       <FilterButton badge={filterBadge} label={dict.map.filter} onClick={onFilterClick} />
     </div>
-  )
-}
-
-interface CompassProps {
-  bearing: number
-  lang: Language
-  mapRef: React.MutableRefObject<maplibregl.Map | null>
-}
-
-export function MapCompass({ bearing, lang, mapRef }: CompassProps) {
-  const dict = getDict(lang)
-  if (bearing === 0) return null
-  return (
-    <button
-      style={{
-        position: 'absolute', right: 16, bottom: 192,
-        width: 44, height: 44, borderRadius: 22,
-        background: '#F4F2FF',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.4)', zIndex: 20,
-        border: 0,
-      }}
-      onClick={() => mapRef.current?.easeTo({ bearing: 0, duration: 400 })}
-      aria-label={dict.map.compassLabel}
-    >
-      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"
-        style={{ transform: `rotate(${-bearing}deg)`, transition: 'transform 100ms' }}>
-        <path d="M12 2l4 10h-8z" fill="#FF4D8D" />
-        <path d="M12 22l-4-10h8z" fill="#5D5677" />
-        <circle cx="12" cy="12" r="1.6" fill="#111118" />
-      </svg>
-    </button>
   )
 }
 

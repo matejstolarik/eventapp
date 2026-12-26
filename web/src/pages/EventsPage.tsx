@@ -5,6 +5,7 @@ import { usePullToRefresh } from '../core/usePullToRefresh'
 import { getEventsForPeriod, sortEvents, sortAfterForYouToggle, formatPeriodShortLabel, formatPeriodRangeText, isSingleDayPeriod, type Period, type SortMode } from '../core/period'
 import { getStoredPeriod, setStoredPeriod, getLastKnownLocation, setLastKnownLocation, getStoredEventsFilters, setStoredEventsFilters } from '../core/store'
 import { matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore, forYouTier } from '../core/search'
+import { isInPrague } from '../core/distance'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import { useAuth } from '../core/useAuth'
 import { KEY, lsGet, requireLogin } from '../core/account'
@@ -40,6 +41,7 @@ interface Props {
   onFilterChange?: (f: EventFilter) => void
   /** Task 079: open My account → Event preferences */
   onOpenPreferences?: () => void
+  onToast?: (t: { text: string; ms?: number }) => void
 }
 
 
@@ -68,7 +70,7 @@ function CloseIcon() {
   )
 }
 
-export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollToTop, onRefresh, filter = DEFAULT_FILTER, onFilterChange, onOpenPreferences }: Props) {
+export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollToTop, onRefresh, filter = DEFAULT_FILTER, onFilterChange, onOpenPreferences, onToast }: Props) {
   const dict = getDict(lang)
   const [now, setNow] = useState(() => new Date())
 
@@ -277,6 +279,8 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
       pos => {
         const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude }
         setLastKnownLocation(loc)
+        // Task 116: outside Prague the sort stays as it is
+        if (!isInPrague(loc)) { onToast?.({ text: dict.map.outsidePrague, ms: 3000 }); return }
         setUserLocationState(loc)
         setSort('distance')
       },
@@ -668,7 +672,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
                 fontWeight: item.selected ? 600 : 400, fontFamily: "'Outfit', sans-serif",
                 fontSize: 15, width: '100%', cursor: 'pointer', textAlign: 'left',
               }} onClick={() => {
-                if (item.id === 'distance' && !userLocationState) {
+                if (item.id === 'distance' && !(userLocationState && isInPrague(userLocationState))) {
                   closeSortMenu()
                   requestLocationForSort()
                 } else {

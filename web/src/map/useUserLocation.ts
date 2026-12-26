@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import maplibregl from 'maplibre-gl'
 import { visibleEvents, type VisibleOpts } from '../core/visible'
-import { haversine } from '../core/distance'
+import { haversine, isInPrague } from '../core/distance'
 import { isFavorite, setLastKnownLocation } from '../core/store'
 import type { EventsData } from '../core/types'
 
@@ -14,10 +14,13 @@ interface UseUserLocationOptions {
   isVisible: boolean
   /** Task 075: the filter applies to the initial view too */
   eventFilterRef?: React.MutableRefObject<VisibleOpts['eventFilter']>
+  /** [[west, south], [east, north]] the map can show; no blue dot outside it (task 116) */
+  mapBounds: [[number, number], [number, number]]
+  onOutsidePrague: () => void
 }
 
 export function useUserLocation({
-  mapRef, dataRef, selectedDayRef, showFavoritesRef, isVisibleRef, isVisible, eventFilterRef,
+  mapRef, dataRef, selectedDayRef, showFavoritesRef, isVisibleRef, isVisible, eventFilterRef, mapBounds, onOutsidePrague,
 }: UseUserLocationOptions) {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [locationLoading, setLocationLoading] = useState(false)
@@ -72,6 +75,8 @@ export function useUserLocation({
   useEffect(() => {
     const map = mapRef.current
     if (!map || !userLocation) return
+    const [[west, south], [east, north]] = mapBounds
+    if (userLocation.lng < west || userLocation.lng > east || userLocation.lat < south || userLocation.lat > north) return
     if (userMarkerRef.current) {
       userMarkerRef.current.setLngLat([userLocation.lng, userLocation.lat])
       return
@@ -87,11 +92,16 @@ export function useUserLocation({
     }
   }, [userLocation]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Task 116: outside Prague the map stays where it is and a message is shown. */
+  function flyToUser(loc: { lat: number; lng: number }) {
+    if (isInPrague(loc)) mapRef.current?.flyTo({ center: [loc.lng, loc.lat], zoom: 14 })
+    else onOutsidePrague()
+  }
+
   function handleLocationClick() {
     if (!navigator.geolocation) return
     if (lastKnownLocationRef.current) {
-      const { lat, lng } = lastKnownLocationRef.current
-      mapRef.current?.flyTo({ center: [lng, lat], zoom: 14 })
+      flyToUser(lastKnownLocationRef.current)
       return
     }
     setLocationLoading(true)
@@ -102,7 +112,7 @@ export function useUserLocation({
         setLastKnownLocation(loc)
         setUserLocation(loc)
         setLocationLoading(false)
-        mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 14 })
+        flyToUser(loc)
         startWatch()
       },
       () => setLocationLoading(false),

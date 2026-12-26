@@ -23,3 +23,12 @@ export function formatDistance(km: number, lang: 'sk' | 'cs' | 'en'): string {
   }
   return `${km.toFixed(1).replace('.', sep)} km`
 }
+
+/** Bounding box of the administrative boundary of Prague: OSM relation 435514,
+ * read from Nominatim on 2026-12-26 (task 116). */
+export const PRAGUE_BOX = { south: 49.9419006, north: 50.1774302, west: 14.2244355, east: 14.7067867 }
+
+export function isInPrague(loc: { lat: number; lng: number }): boolean {
+  return loc.lat >= PRAGUE_BOX.south && loc.lat <= PRAGUE_BOX.north &&
+    loc.lng >= PRAGUE_BOX.west && loc.lng <= PRAGUE_BOX.east
+}

@@ -379,6 +379,7 @@ export default function App() {
               pendingSelect={mapPendingSelect}
               onPendingSelectHandled={() => setMapPendingSelect(null)}
               onPanelOpenChange={setMapPanelOpen}
+              onToast={showToast}
               filter={filter}
               onFilterChange={setFilter}
             />
@@ -401,6 +402,7 @@ export default function App() {
               registerScrollToTop={fn => { eventsScrollTopRef.current = fn }}
               onRefresh={() => refreshData(true).catch(() => { throw new Error('refresh failed') })}
               onOpenPreferences={openPreferences}
+              onToast={showToast}
             />
           </div>
         )}
@@ -456,6 +458,7 @@ export default function App() {
             data={data ?? { schema_version: 1, generated_at: '', venues: [], events: [] }}
             lang={lang}
             onBack={goBack}
+            onChanged={() => { if (isLoggedIn()) showToast({ text: getDict(lang).event.addedToGoing, ms: 3000 }) }}
           />
         </div>
       )}

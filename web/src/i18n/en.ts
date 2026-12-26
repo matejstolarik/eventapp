@@ -38,7 +38,8 @@ export const en = {
     myLocation: 'My location',
     daySelector: 'Select day',
     filterComingSoon: 'Filter coming soon',
-    compassLabel: 'Rotate to north'
+    /** Task 116: location button and distance sort outside Prague */
+    outsidePrague: 'You’re outside Prague.'
   },
   panel: {
     noTime: '',

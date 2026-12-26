@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { haversine, formatDistance } from './distance'
+import { haversine, formatDistance, isInPrague, PRAGUE_BOX } from './distance'
 
 describe('haversine', () => {
   it('returns near-zero for same point', () => {
@@ -33,5 +33,19 @@ describe('formatDistance', () => {
 
   it('shows km with dot for EN', () => {
     expect(formatDistance(1.2, 'en')).toBe('1.2 km')
+  })
+})
+
+describe('isInPrague (task 116)', () => {
+  it('inside: centre, Letňany; exactly on the edge', () => {
+    expect(isInPrague({ lat: 50.088, lng: 14.4208 })).toBe(true)
+    expect(isInPrague({ lat: 50.1326, lng: 14.5143 })).toBe(true)
+    expect(isInPrague({ lat: PRAGUE_BOX.south, lng: PRAGUE_BOX.west })).toBe(true)
+  })
+  it('outside: Brno, Kladno (west), Kralupy (north), Bratislava', () => {
+    expect(isInPrague({ lat: 49.1951, lng: 16.6068 })).toBe(false)
+    expect(isInPrague({ lat: 50.1473, lng: 14.1028 })).toBe(false)
+    expect(isInPrague({ lat: 50.2411, lng: 14.3115 })).toBe(false)
+    expect(isInPrague({ lat: 48.1486, lng: 17.1077 })).toBe(false)
   })
 })

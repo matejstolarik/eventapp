@@ -23,13 +23,13 @@ import { syncMarkers } from '../map/markerSync'
 import { useNightMode, usePendingSelect } from '../map/useNightMode'
 import { useUserLocation } from '../map/useUserLocation'
 import {
-  MapTopBar, MapCompass, MapLocationButton, MapAttribution, MapArrowButtons,
+  MapTopBar, MapLocationButton, MapAttribution, MapArrowButtons,
 } from '../map/MapControls'
 import { EventPanel } from '../components/EventPanel'
 import { DaySelector } from '../components/DaySelector'
 
 const PRAGUE_CENTER: [number, number] = [14.4208, 50.0880]
-const PRAGUE_BOUNDS: maplibregl.LngLatBoundsLike = [[13.90, 49.90], [14.90, 50.26]]
+const PRAGUE_BOUNDS: [[number, number], [number, number]] = [[13.90, 49.90], [14.90, 50.26]]
 
 interface Props {
   data: EventsData
@@ -43,9 +43,10 @@ interface Props {
   /** Task 075: shared filter (Mapa and Akcie) */
   filter?: EventFilter
   onFilterChange?: (f: EventFilter) => void
+  onToast?: (t: { text: string; ms?: number }) => void
 }
 
-export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSelect, onPendingSelectHandled, onPanelOpenChange, filter = DEFAULT_FILTER, onFilterChange }: Props) {
+export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSelect, onPendingSelectHandled, onPanelOpenChange, filter = DEFAULT_FILTER, onFilterChange, onToast }: Props) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLElement }>>(new Map())
@@ -58,7 +59,6 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
   const [showAttribution, setShowAttribution] = useState(false)
   const [panelKey, setPanelKey] = useState(0)
   const [panelAnimated, setPanelAnimated] = useState(false)
-  const [bearing, setBearing] = useState(0)
   const [showFilterSheet, setShowFilterSheet] = useState(false)
 
   const leavingMarkersRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLElement; timerId: ReturnType<typeof setTimeout>; cancelled: boolean }>>(new Map())
@@ -251,7 +251,8 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
 
   // User location hook
   const { userLocation, locationLoading, handleLocationClick, tryInitialLocation, stopWatch, reattachUserMarker } =
-    useUserLocation({ mapRef, dataRef, selectedDayRef, showFavoritesRef, isVisibleRef, isVisible, eventFilterRef })
+    useUserLocation({ mapRef, dataRef, selectedDayRef, showFavoritesRef, isVisibleRef, isVisible, eventFilterRef,
+      mapBounds: PRAGUE_BOUNDS, onOutsidePrague: () => onToast?.({ text: getDict(lang).map.outsidePrague, ms: 3000 }) })
 
   // Init map
   useEffect(() => {
@@ -270,7 +271,7 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
       const old = mapRef.current
       if (!old || recreating || !mounted) return
       recreating = true
-      const view = { center: old.getCenter(), zoom: old.getZoom(), bearing: old.getBearing(), pitch: old.getPitch() }
+      const view = { center: old.getCenter(), zoom: old.getZoom(), pitch: old.getPitch() }
       removeVisListener()
       mapReadyRef.current = false
       for (const l of leavingMarkersRef.current.values()) { clearTimeout(l.timerId); l.marker.remove() }
@@ -280,7 +281,7 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
       void initMap(view).finally(() => { recreating = false })
     }
 
-    async function initMap(view?: { center: maplibregl.LngLat; zoom: number; bearing: number; pitch: number }) {
+    async function initMap(view?: { center: maplibregl.LngLat; zoom: number; pitch: number }) {
       try {
         initPinShadows()
         const style = await loadMapStyle()
@@ -291,12 +292,17 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
           style: style as maplibregl.StyleSpecification,
           center: view?.center ?? PRAGUE_CENTER,
           zoom: view?.zoom ?? 12,
-          bearing: view?.bearing ?? 0,
+          bearing: 0, // always north up (task 116)
           pitch: view?.pitch ?? 0,
           minZoom: MAP_MIN_ZOOM,
           maxBounds: PRAGUE_BOUNDS,
           attributionControl: false,
         })
+        // Task 116: no rotation. MapLibre's rotation threshold is fixed (25 px), so an
+        // ordinary pinch turned the map. Zoom and the two-finger tilt stay.
+        map.touchZoomRotate.disableRotation()
+        map.dragRotate.disable()
+        map.keyboard.disableRotation()
         mapRef.current = map
         // dev only: Playwright tests read the map state (task 092)
         if (import.meta.env.DEV) (window as unknown as { __map?: maplibregl.Map }).__map = map
@@ -392,8 +398,6 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
               (id) => dataRef.current.venues.find(v => v.id === id)?.name ?? id)
           })
         })
-
-        map.on('rotate', () => setBearing(map.getBearing()))
 
       } catch (err) {
         console.error('Map init failed', err)
@@ -509,8 +513,6 @@ export function MapPage({ data, lang, isVisible = true, onEventOpen, pendingSele
         onFilterClick={handleFilterClick}
         filterBadge={filterBadgeCount(filter)}
       />
-
-      <MapCompass bearing={bearing} lang={lang} mapRef={mapRef} />
 
       {filterEmpty && (
         <FilterEmptyCard

@@ -38,7 +38,8 @@ export const sk = {
     myLocation: 'Moja poloha',
     daySelector: 'Výber dňa',
     filterComingSoon: 'Filter pripravujeme',
-    compassLabel: 'Otočiť na sever'
+    /** Task 116: location button and distance sort outside Prague */
+    outsidePrague: 'Si mimo Prahy.'
   },
   panel: {
     noTime: '',

@@ -11,13 +11,15 @@ export interface ToastData {
   wrap?: boolean
   /** Stays until used or until the person goes elsewhere (7d.10) */
   sticky?: boolean
+  /** How long it stays, default 5000 */
+  ms?: number
 }
 
 /** Message above the bottom bar (7d.10): the "new version" card without the cross. */
 export function Toast({ toast, onHide }: { toast: ToastData; onHide: () => void }) {
   useEffect(() => {
     if (toast.sticky) return
-    const id = setTimeout(onHide, 5000)
+    const id = setTimeout(onHide, toast.ms ?? 5000)
     return () => clearTimeout(id)
   }, [toast.id]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
