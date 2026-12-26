@@ -122,11 +122,11 @@ for (const [name, opt] of [['no script', { javaScriptEnabled: false }], ['reduce
   await page.context().close()
 }
 
-// 6. QR codes, 1.5 s after the section comes into view
+// 6. QR codes; the approved animation settles about 1.9 s after the section comes into view
 for (const lang of Object.keys(LANG)) {
   const page = await open(LANG[lang], { deviceScaleFactor: 2 })
   await page.locator('.end').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForTimeout(1500)
+  await page.waitForTimeout(2500)
   await page.locator('.qb > div').screenshot({ path: join(OUT, `qr-${lang}.png`) })
   await page.context().close()
 }

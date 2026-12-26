@@ -81,3 +81,26 @@ Snímky: `docs/tasks/115/01-cs-390.jpg`, `02-cs-1280.jpg` (celá stránka, bez a
 1. Matej: DNS vo Wedose.
 2. Potom: certifikát a vynútené HTTPS, `BASE=https://fuzzer.cz node tests/playwright/landing-115.mjs`, `www`, Open Graph na živej adrese.
 3. Overenie značky v Google. Postup má byť v reporte 114, ten zatiaľ v repe nie je.
+
+### Doplnenie po zverejnení (2026-12-26): stránka je verejná
+
+Matej zmenil DNS vo Wedose. Certifikát pre `fuzzer.cz` a `www.fuzzer.cz` je vydaný (platí do 2027-03-26), HTTPS je vynútené. GitHub oň sám nepožiadal, pomohlo doménu v nastavení Pages odobrať a znova pridať.
+
+| Čo | Výsledok |
+|---|---|
+| `https://fuzzer.cz/`, `/sk/`, `/en/`, `/podminky/`, `/soukromi/` a tie isté pod `/sk/`, `/en/` | 200 (9 adries) |
+| `https://www.fuzzer.cz/`, `http://fuzzer.cz/` | 301 na `https://fuzzer.cz/` |
+| `https://app.fuzzer.cz/` | 200, appka beží ďalej |
+| neexistujúca poddoména (`xyztest.fuzzer.cz`) | neexistuje, `*` je zmazaná |
+| Open Graph CS / SK / EN | `og:title`, `og:description`, `og:url`, `og:locale` podľa `popis.md` časť 6; `og-cs/sk/en.png` 200, 1200 × 630, zhodné so súbormi v repe |
+| `BASE=https://fuzzer.cz node tests/playwright/landing-115.mjs` | 62 kontrol ok, 0 chýb; domény požiadaviek: len `fuzzer.cz` |
+
+**QR kód, oprava tvrdenia vyššie:** skladá sa približne 1,9 s (9 meraní: 1,86–2,10 s), nie do 1,5 s, ako chce `popis.md` časť 8. Je to tak v schválenej predlohe, preto som to nemenil. Snímka 1,5 s po zobrazení sa raz nedala dekódovať (EN). Po poskladaní sa už nehýbe a dekódoval sa vo všetkých pokusoch. Kontrola teraz čaká 2,5 s.
+
+**Overenie značky v Google – čo odoslať** (postup z reportu 114, doplnený podľa pomoci Google: support.google.com/cloud/answer/13464321, 15549049, 13807376):
+1. Search Console: vlastníctvo typu Doména `fuzzer.cz`, TXT záznam do Wedosu. Účet musí byť vlastník alebo editor projektu v Google Cloud.
+2. Google Auth Platform → Branding: App name `Fuzzer`; home page `https://fuzzer.cz/`; privacy policy `https://fuzzer.cz/soukromi/`; terms `https://fuzzer.cz/podminky/`; authorized domain `fuzzer.cz`; logo zatiaľ nie.
+3. „Verify Branding“. Automatická kontrola trvá väčšinou pár minút. Pri „Ready to publish“ treba **do 7 dní** kliknúť „Publish branding“.
+4. Riziko: Google chce overené vlastníctvo všetkých domén v projekte a `supabase.co` (náhradné prihlásenie na iPhone z plochy) overiť nevieme. Pomoc Google tento prípad nerieši.
+
+**Ostáva (Matej):** overenie značky podľa krokov vyššie; plynulosť animácií na bežnom Androide.
