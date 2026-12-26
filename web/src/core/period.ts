@@ -92,17 +92,16 @@ export function getEventsForPeriod(events: Event[], period: Period, now: Date): 
   })
 }
 
-/** 'match' = Best match (task 087): offered only while Pre teba is on. */
+/** 'match' = Best match (task 087): exactly while Pre teba is on (task 116). */
 export type SortMode = 'date' | 'distance' | 'size' | 'match'
 
 /** Sort after the Pre teba chip is toggled (task 087): on → Best match, the current
- * sort is remembered; off → back to the remembered sort if the sort is still Best match,
- * otherwise the user's manual choice stays. Distance falls back to date on multi-day periods. */
+ * sort is remembered; off → back to the remembered sort. Distance falls back to date on
+ * multi-day periods. Task 116: choosing another sort turns Pre teba off by itself. */
 export function sortAfterForYouToggle(
   turningOn: boolean, sort: SortMode, remembered: SortMode, singleDay: boolean,
 ): { sort: SortMode; remembered: SortMode } {
   if (turningOn) return { sort: 'match', remembered: sort === 'match' ? remembered : sort }
-  if (sort !== 'match') return { sort, remembered }
   const back = remembered === 'match' || (remembered === 'distance' && !singleDay) ? 'date' : remembered
   return { sort: back, remembered }
 }

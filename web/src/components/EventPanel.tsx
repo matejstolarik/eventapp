@@ -4,8 +4,8 @@ import type { Event, Venue, Language } from '../core/types'
 import { eventTags, getEventType, EVENT_TYPE_TAG_TEXT } from '../core/eventType'
 import { joinDot, DOT_SEP } from '../core/dot'
 import { haversine, formatDistance } from '../core/distance'
-import { EventImage43, TypeIconPill } from './EventRow'
-import { isNew, forYouScore, forYouTier } from '../core/search'
+import { EventImage43, ForYouMark, TypeIconPill } from './EventRow'
+import { isNew, isForYou } from '../core/search'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import { tagLabel } from '../i18n'
 import { priceLabel } from '../core/eventText'
@@ -64,7 +64,7 @@ export function EventPanel({ events, venue, lang, userLocation, className, onClo
   const tagText = EVENT_TYPE_TAG_TEXT[getEventType(event.formats, event.primary_format)]
   const now = new Date()
   const newFlag = isNew(event, now, venue && venue.id === event.venue_id ? venue : null)
-  const forYouFlag = forYouTier(forYouScore(event, forYouPrefs))
+  const forYouFlag = isForYou(event, forYouPrefs)
   const pill: React.CSSProperties = {
     height: 32, padding: '0 14px', borderRadius: 16, fontSize: 14, fontWeight: 600,
     display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', flexShrink: 0,
@@ -116,8 +116,8 @@ export function EventPanel({ events, venue, lang, userLocation, className, onClo
         className={pressClass()}
         aria-label="Otvoriť akciu"
       >
-        {/* 4:3 image (task 068; type ring removed in 069; new + for you on the image in 070) */}
-        <EventImage43 event={event} venue={venue} width={120} eager isNew={newFlag} forYou={forYouFlag} lang={lang} />
+        {/* 4:3 image (task 068; type ring removed in 069; new on the image in 070) */}
+        <EventImage43 event={event} venue={venue} width={120} eager isNew={newFlag} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
           <p style={{
             margin: 0,
@@ -129,8 +129,9 @@ export function EventPanel({ events, venue, lang, userLocation, className, onClo
           }}>
             {event.title}
           </p>
-          {/* venue · time · distance, always one line; only the venue name is shortened */}
-          <div style={{ display: 'flex', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14, color: '#B9B6CC' }}>
+          {/* venue · time · distance, always one line; only the venue name is shortened; ✦ first when for you (task 116) */}
+          <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, whiteSpace: 'nowrap', fontSize: 14, color: '#B9B6CC' }}>
+            {forYouFlag && <ForYouMark lang={lang} />}
             <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{venue.name}</span>
             {/* white-space: pre keeps the space before the dot at the start of this flex item */}
             {tail && <span style={{ flexShrink: 0, whiteSpace: 'pre' }}>{DOT_SEP + tail}</span>}
@@ -140,7 +141,7 @@ export function EventPanel({ events, venue, lang, userLocation, className, onClo
       </button>
 
       {/* Tag row: type icon pill first (task 071, as in Akcie), then event tags with
-          type-coloured text (task 069); new / for you are on the image (070) */}
+          type-coloured text (task 069); new is on the image (070) */}
       <div style={{ marginTop: 12 }}>
         <TagRow aria-label="Štítky akcie">
           <TypeIconPill event={event} height={32} iconSize={20} />

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeText, matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore, forYouTier, FOR_YOU_TIER_NAME, type ForYouPrefs } from './search'
+import { normalizeText, matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore, FOR_YOU_MIN_SCORE, type ForYouPrefs } from './search'
 import { isSingleDayPeriod, sortAfterForYouToggle, sortEvents } from './period'
 import type { Event, Venue } from './types'
 
@@ -90,11 +90,12 @@ describe('matchesSearch', () => {
   })
 })
 
+const P = (o: Partial<ForYouPrefs> = {}): ForYouPrefs => ({ favorites: new Set(), types: [], subtypes: [], genres: [], ...o })
+const dj = (o: Partial<Event> = {}) => makeEvent({ formats: ['dj'], genres: [], ...o })
+const concert = (o: Partial<Event> = {}) => makeEvent({ formats: ['concert'], genres: [], ...o })
+const culture = (fmt: string, o: Partial<Event> = {}) => makeEvent({ formats: [fmt], genres: [], ...o })
+
 describe('forYouScore (task 087, model D)', () => {
-  const P = (o: Partial<ForYouPrefs> = {}): ForYouPrefs => ({ favorites: new Set(), types: [], subtypes: [], genres: [], ...o })
-  const dj = (o: Partial<Event> = {}) => makeEvent({ formats: ['dj'], genres: [], ...o })
-  const concert = (o: Partial<Event> = {}) => makeEvent({ formats: ['concert'], genres: [], ...o })
-  const culture = (fmt: string, o: Partial<Event> = {}) => makeEvent({ formats: [fmt], genres: [], ...o })
   const music = P({ types: ['concert', 'dj'] })
   const DIVO = ['blues', 'rock', 'techno', 'post-punk', 'shoegaze', 'experimental']
 
@@ -140,8 +141,8 @@ describe('forYouScore (task 087, model D)', () => {
     expect(forYouScore(dj({ venue_id: 'x', genres: ['techno'] }), p)).toBe(40)
     expect(forYouScore(concert({}), p)).toBe(20)
     expect(forYouScore(concert({ venue_id: 'x' }), p)).toBe(40)
-    expect(forYouTier(forYouScore(dj({ genres: ['techno'] }), p))).toBe(0)
-    expect(forYouTier(forYouScore(dj({ venue_id: 'x', genres: ['techno'] }), p))).toBe(1)
+    expect(forYouScore(dj({ genres: ['techno'] }), p)).toBeLessThan(FOR_YOU_MIN_SCORE)
+    expect(forYouScore(dj({ venue_id: 'x', genres: ['techno'] }), p)).toBeGreaterThanOrEqual(FOR_YOU_MIN_SCORE)
     expect(forYouScore(concert({ venue_id: 'x' }), P({ types: ['dj'], favorites: new Set(['x']) }))).toBe(0)
   })
 
@@ -172,9 +173,9 @@ describe('forYouScore (task 087, model D)', () => {
   it('culture without subtypes: 20, ✦ only at a favourite venue (task 092)', () => {
     const p = P({ favorites: new Set(['cross-club', 'archa']), types: ['culture'] })
     expect(forYouScore(culture('film', { venue_id: 'meetfactory' }), p)).toBe(20)
-    expect(forYouTier(forYouScore(culture('film', { venue_id: 'meetfactory' }), p))).toBe(0)
+    expect(forYouScore(culture('film', { venue_id: 'meetfactory' }), p)).toBeLessThan(FOR_YOU_MIN_SCORE)
     expect(forYouScore(culture('film', { venue_id: 'cross-club' }), p)).toBe(40)
-    expect(forYouTier(forYouScore(culture('theatre', { venue_id: 'archa' }), p))).toBe(1)
+    expect(forYouScore(culture('theatre', { venue_id: 'archa' }), p)).toBeGreaterThanOrEqual(FOR_YOU_MIN_SCORE)
   })
 
   it('culture: subtype 80, culture without subtypes 20, other subtype 0', () => {
@@ -206,15 +207,8 @@ describe('forYouScore (task 087, model D)', () => {
     expect(forYouScore(concert({ venue_id: 'x', genres: ['rock'] }), p)).toBe(100)
   })
 
-  it('tiers: two sparkles >= 75, one 40-74, nothing below; isForYou = either', () => {
-    expect(forYouTier(100)).toBe(2)
-    expect(forYouTier(75)).toBe(2)
-    expect(forYouTier(74)).toBe(1)
-    expect(forYouTier(40)).toBe(1)
-    expect(forYouTier(39)).toBe(0)
-    expect(forYouTier(0)).toBe(0)
-    expect(FOR_YOU_TIER_NAME[2]).toBe('Presne pre teba')
-    expect(FOR_YOU_TIER_NAME[1]).toBe('Mohlo by ťa baviť')
+  it('one level: isForYou = score >= 40 (task 116)', () => {
+    expect(FOR_YOU_MIN_SCORE).toBe(40)
     const p = P({ types: ['dj'], genres: ['techno'] })
     expect(isForYou(dj({ genres: ['techno'] }), p)).toBe(true)
     expect(isForYou(dj({ genres: ['house'] }), p)).toBe(false)
@@ -227,9 +221,6 @@ describe('Best match sort and the Pre teba chip (task 087)', () => {
   })
   it('turning it off restores the remembered sort', () => {
     expect(sortAfterForYouToggle(false, 'match', 'size', true)).toEqual({ sort: 'size', remembered: 'size' })
-  })
-  it('a manual change while on stays after turning off', () => {
-    expect(sortAfterForYouToggle(false, 'date', 'size', true)).toEqual({ sort: 'date', remembered: 'size' })
   })
   it('distance falls back to date on a multi-day period', () => {
     expect(sortAfterForYouToggle(false, 'match', 'distance', false).sort).toBe('date')
@@ -293,4 +284,25 @@ describe('isSingleDayPeriod', () => {
   it('weekend is not single day', () => expect(isSingleDayPeriod({ type: 'weekend' })).toBe(false))
   it('next7 is not single day', () => expect(isSingleDayPeriod({ type: 'next7' })).toBe(false))
   it('anytime is not single day', () => expect(isSingleDayPeriod({ type: 'anytime' })).toBe(false))
+})
+
+describe('Pre teba = sort, not filter (task 116)', () => {
+  // favourite venue x, types dj + concert, genre techno
+  const p = P({ favorites: new Set(['x']), types: ['dj', 'concert'], genres: ['techno'] })
+  const list = [
+    concert({ id: 'late0', date: '2026-11-20', start_time: '20:00', venue_id: 'y', genres: ['jazz'] }), // 0
+    dj({ id: 'none40', date: '2026-11-19', start_time: '22:00', venue_id: 'y' }), // 40, no genres
+    concert({ id: 'early0', date: '2026-11-15', start_time: '19:00', venue_id: 'y', genres: ['jazz'] }), // 0
+    dj({ id: 'best', date: '2026-11-21', start_time: '23:00', venue_id: 'x', genres: ['techno'] }), // 100
+    concert({ id: 'fav20', date: '2026-11-15', start_time: '18:00', venue_id: 'x', genres: ['jazz'] }), // 20
+    concert({ id: 'early0b', date: '2026-11-15', start_time: '21:00', venue_id: 'y', genres: ['jazz'] }), // 0
+  ]
+  const sorted = sortEvents(list, new Map(), 'match', null, undefined, e => forYouScore(e, p))
+  it('score descending, score 0 last by time, nothing hidden', () => {
+    expect(sorted.map(e => e.id)).toEqual(['best', 'none40', 'fav20', 'early0', 'early0b', 'late0'])
+    expect(sorted).toHaveLength(list.length)
+  })
+  it('the counter counts score >= 40 only', () => {
+    expect(sorted.filter(e => isForYou(e, p)).map(e => e.id)).toEqual(['best', 'none40'])
+  })
 })

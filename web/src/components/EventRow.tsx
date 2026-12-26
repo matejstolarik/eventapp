@@ -8,7 +8,6 @@ import { thumbCandidates, pickImage } from '../core/eventImage'
 import type { EventIconKey } from '../core/eventType'
 import { getEventType, EVENT_TYPE_COLOR, EVENT_TYPE_DARK, EVENT_TYPE_TAG_TEXT, eventTags, eventIconKey } from '../core/eventType'
 import { joinDot } from '../core/dot'
-import type { ForYouTier } from '../core/search'
 import { typeIconSvg } from '../map/markers'
 import { formatDayLabel, tagLabel } from '../i18n'
 
@@ -39,12 +38,10 @@ export function TypeIcon({ iconKey, color, size, bg }: { iconKey: EventIconKey; 
 
 /** 4:3 event image; without image a dark type area with a large type icon.
  * Task 069: no type ring; optional "new" badge top-right.
- * Task 070: optional "for you" sparkles top-left (no background, black outline).
+ * Task 116: "for you" is no longer on the image, see ForYouMark.
  * Task 082: without event image (or when it fails to load) the venue image_card. */
-export function EventImage43({ event, venue, width, height, radius = 12, eager = false, isNew = false, forYou = 0, lang = 'sk' }: {
+export function EventImage43({ event, venue, width, height, radius = 12, eager = false, isNew = false }: {
   event: Event; venue?: Venue | null; width: number | string; height?: number; radius?: number; eager?: boolean; isNew?: boolean
-  /** Task 087: 0 = no badge, 1 = ✦, 2 = ✦✦ (two sparkles side by side, same style and place). */
-  forYou?: ForYouTier; lang?: Language
 }) {
   const { src, onError } = useImageFallback(thumbCandidates(event, venue))
   const type = getEventType(event.formats, event.primary_format)
@@ -63,13 +60,6 @@ export function EventImage43({ event, venue, width, height, radius = 12, eager =
         />
       ) : (
         <TypeIcon iconKey={eventIconKey(event.formats, event.primary_format)} color={EVENT_TYPE_COLOR[type]} size={40} bg={EVENT_TYPE_DARK[type]} />
-      )}
-      {forYou > 0 && (
-        <span data-foryou-badge data-foryou-tier={forYou} style={{ position: 'absolute', top: 5, left: 5, zIndex: 2, display: 'flex', lineHeight: 0 }}
-          role="img" aria-label={FOR_YOU_LABEL[lang]} title={FOR_YOU_LABEL[lang]}>
-          <OutlinedSparkleIcon size={18} color="#FF4D8D" />
-          {forYou === 2 && <OutlinedSparkleIcon size={18} color="#FF4D8D" />}
-        </span>
       )}
       {isNew && (
         // same badge as the pre-068 grid card: white pill, 10/600
@@ -90,25 +80,17 @@ export function SparkleIcon({ size = 16, color = 'currentColor' }: { size?: numb
   )
 }
 
-const SPARKLE_PATHS = ['M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z', 'M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z']
+export const FOR_YOU_LABEL: Record<Language, string> = { sk: 'pre teba', cs: 'pro tebe', en: 'for you' }
 
-/** Sparkles on an image (task 070): the same icon drawn twice, a wider black
- * stroke below (round joins and caps = smooth continuous outline, outlinePx
- * per side) and the coloured icon on top. */
-export function OutlinedSparkleIcon({ size, color, outlinePx = 1.25 }: { size: number; color: string; outlinePx?: number }) {
-  const base = 2.2
-  const unit = 24 / size // viewBox units per px
-  const pad = Math.ceil(outlinePx * unit)
+/** Small pink ✦ before the meta line of an event that is for you (task 116). */
+export function ForYouMark({ lang }: { lang: Language }) {
   return (
-    <svg width={size} height={size} viewBox={`${-pad} ${-pad} ${24 + 2 * pad} ${24 + 2 * pad}`} fill="none"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <g stroke="#000" strokeWidth={base + 2 * outlinePx * unit}>{SPARKLE_PATHS.map(d => <path key={d} d={d} />)}</g>
-      <g stroke={color} strokeWidth={base}>{SPARKLE_PATHS.map(d => <path key={d} d={d} />)}</g>
-    </svg>
+    <span data-foryou-badge style={{ flex: 'none', display: 'flex', lineHeight: 0, marginRight: 3 }}
+      role="img" aria-label={FOR_YOU_LABEL[lang]} title={FOR_YOU_LABEL[lang]}>
+      <SparkleIcon size={12} color="#FF4D8D" />
+    </span>
   )
 }
-
-export const FOR_YOU_LABEL: Record<Language, string> = { sk: 'pre teba', cs: 'pro tebe', en: 'for you' }
 
 /** Type icon pill (task 070): the map pin icon in the type's tag text colour,
  * in a pill like the tags. `background` lets the venue programme keep its own pill colour. */
@@ -173,7 +155,7 @@ interface EventRowProps {
   lang: Language
   now: Date
   isNew: boolean
-  forYou: ForYouTier
+  forYou: boolean
   eager?: boolean
   animIn?: boolean
   onClick: () => void
@@ -186,7 +168,7 @@ export const ROW_IMG_H = 90
 export const ROW_IMG_W = 120
 
 /** Event row in Akcie: 4:3 image left (fixed size), title / date · time · place /
- * for-you + tags right, vertically centred. Fixed height for every row. */
+ * tags right, vertically centred; ✦ before the date when for you (task 116). Fixed height for every row. */
 export function EventRow({ event, venueName, venue, lang, now, isNew, forYou, eager, animIn, onClick }: EventRowProps) {
   return (
     <div
@@ -197,7 +179,7 @@ export function EventRow({ event, venueName, venue, lang, now, isNew, forYou, ea
         ...(animIn ? { animation: 'evCardIn 180ms ease-out backwards' } : {}),
       }}
     >
-      <EventImage43 event={event} venue={venue} width={ROW_IMG_W} height={ROW_IMG_H} radius={8} eager={eager} isNew={isNew} forYou={forYou} lang={lang} />
+      <EventImage43 event={event} venue={venue} width={ROW_IMG_W} height={ROW_IMG_H} radius={8} eager={eager} isNew={isNew} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div style={{
           fontSize: 14, fontWeight: 700, color: '#F4F2FF', lineHeight: 1.25, overflow: 'hidden',
@@ -205,10 +187,13 @@ export function EventRow({ event, venueName, venue, lang, now, isNew, forYou, ea
         }}>
           {event.title}
         </div>
-        <MetaLine
-          parts={[formatDayLabel(event.date, lang, now), event.start_time, venueName]}
-          style={{ fontSize: 12, fontWeight: 500, color: '#B9B6CC' }}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+          {forYou && <ForYouMark lang={lang} />}
+          <MetaLine
+            parts={[formatDayLabel(event.date, lang, now), event.start_time, venueName]}
+            style={{ fontSize: 12, fontWeight: 500, color: '#B9B6CC' }}
+          />
+        </div>
         <div style={{ marginTop: 2 }}>
           <BadgeTagRow event={event} lang={lang} />
         </div>

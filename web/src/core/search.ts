@@ -96,17 +96,12 @@ function genrePoints(event: Event, p: ForYouPrefs, neutralAllowed: boolean, noUs
   return Math.round(50 + 30 * matched / genres.length)
 }
 
-/** Two tiers (task 087): 2 = ✦✦ "Presne pre teba" (≥ 75), 1 = ✦ "Mohlo by ťa baviť" (40–74), 0 = nothing. */
-export type ForYouTier = 0 | 1 | 2
-export function forYouTier(score: number): ForYouTier {
-  return score >= 75 ? 2 : score >= 40 ? 1 : 0
-}
-/** Internal tier names (not shown in the UI). */
-export const FOR_YOU_TIER_NAME: Record<ForYouTier, string> = { 0: '', 1: 'Mohlo by ťa baviť', 2: 'Presne pre teba' }
+/** Score from which an event is "for you" and gets ✦ (task 116: one level, was ✦ / ✦✦). */
+export const FOR_YOU_MIN_SCORE = 40
 
-/** Is this event "for you"? = score ≥ 40 (✦ or ✦✦). */
+/** Is this event "for you"? = gets ✦ and counts in "N for you". */
 export function isForYou(event: Event, p: ForYouPrefs): boolean {
-  return forYouScore(event, p) >= 40
+  return forYouScore(event, p) >= FOR_YOU_MIN_SCORE
 }
 
 /** Is this event "new"? = first_seen within last 7 days (inclusive today).

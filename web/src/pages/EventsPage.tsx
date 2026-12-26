@@ -4,7 +4,7 @@ import { getDict } from '../i18n'
 import { usePullToRefresh } from '../core/usePullToRefresh'
 import { getEventsForPeriod, sortEvents, sortAfterForYouToggle, formatPeriodShortLabel, formatPeriodRangeText, isSingleDayPeriod, type Period, type SortMode } from '../core/period'
 import { getStoredPeriod, setStoredPeriod, getLastKnownLocation, setLastKnownLocation, getStoredEventsFilters, setStoredEventsFilters } from '../core/store'
-import { matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore, forYouTier } from '../core/search'
+import { matchesSearch, isForYou, isNew, hasAnyPrefs, hasOnlyTypes, forYouScore } from '../core/search'
 import { isInPrague } from '../core/distance'
 import { useForYouPrefs } from '../core/useForYouPrefs'
 import { useAuth } from '../core/useAuth'
@@ -194,13 +194,13 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
     return evts
   }, [data.events, period, debouncedQuery, now.getTime(), venueMap]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Results of everything except the filter (Pre teba, Nové, period, search) — base for the filter panel
+  // Results of everything except the filter (Nové, period, search; Pre teba only sorts, task 116) — base for the filter panel
   const chipEvents = useMemo(() => {
+    if (forYouSetup) return [] // the set-up card is shown instead of the list
     let evts = periodSearchEvents
-    if (forYouActive) evts = evts.filter(e => isForYou(e, favorites))
     if (isNewActive) evts = evts.filter(e => isNew(e, now, venueMap.get(e.venue_id)))
     return evts
-  }, [periodSearchEvents, forYouActive, isNewActive, favorites, now.getTime(), venueMap]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [periodSearchEvents, forYouSetup, isNewActive, now.getTime(), venueMap]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filterActive = !isDefaultFilter(filter)
   const events = useMemo(() => {
@@ -215,9 +215,9 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
   )
 
   const forYouCountInDisplay = useMemo(() => {
-    if (forYouActive || !hasFavorites) return 0
+    if (!hasFavorites) return 0
     return events.filter(e => isForYou(e, favorites)).length
-  }, [events, forYouActive, hasFavorites, favorites])
+  }, [events, hasFavorites, favorites])
 
   // Scroll to top + animate on filter change
   const prevFilterRef = useRef({ period, forYouActive, isNewActive, sort, debouncedQuery, filter })
@@ -273,6 +273,12 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
     }
   }
 
+  /** Task 116: Pre teba is the Best match sort, so any other sort turns it off. */
+  function chooseSort(s: SortMode) {
+    setSort(s)
+    if (s !== 'match') setForYouActive(false)
+  }
+
   function requestLocationForSort() {
     if (!navigator.geolocation) return
     navigator.geolocation.getCurrentPosition(
@@ -282,7 +288,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
         // Task 116: outside Prague the sort stays as it is
         if (!isInPrague(loc)) { onToast?.({ text: dict.map.outsidePrague, ms: 3000 }); return }
         setUserLocationState(loc)
-        setSort('distance')
+        chooseSort('distance')
       },
       () => {
         setLocationToast(true)
@@ -396,7 +402,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
     { id: 'size', label: dict.events.sortSize, selected: sort === 'size' },
     ...(forYouActive ? [{ id: 'match', label: dict.events.sortMatch, selected: sort === 'match' }] : []),
   ], [sort, sortDateLabel, isSingleDay, forYouActive, dict.events.sortDistance, dict.events.sortSize, dict.events.sortMatch]) // eslint-disable-line react-hooks/exhaustive-deps
-  const isFilterActive = forYouActive || isNewActive || debouncedQuery.trim() !== '' || filterActive
+  const isFilterActive = isNewActive || debouncedQuery.trim() !== '' || filterActive
   const isEmpty = events.length === 0
 
   // Task 075: empty result caused by the filter -> card with "Najbližšie" and "Zrušiť filter"
@@ -409,12 +415,11 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
     for (const d of dates) {
       let evts = getEventsForPeriod(data.events, { type: 'custom', from: d, to: d }, now)
       if (debouncedQuery.trim()) evts = evts.filter(e => matchesSearch(debouncedQuery, e, venueMap.get(e.venue_id)))
-      if (forYouActive) evts = evts.filter(e => isForYou(e, favorites))
       if (isNewActive) evts = evts.filter(e => isNew(e, now, venueMap.get(e.venue_id)))
       if (evts.some(e => matchesFilter(e, venueMap.get(e.venue_id), filter))) return d
     }
     return null
-  }, [filterEmpty, period, now.getTime(), data.events, debouncedQuery, forYouActive, isNewActive, favorites, venueMap, filter]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterEmpty, period, now.getTime(), data.events, debouncedQuery, isNewActive, venueMap, filter]) // eslint-disable-line react-hooks/exhaustive-deps
   const fDict = dict.filter
   const filterEmptyText = period.type === 'today' ? fDict.emptyToday
     : period.type === 'tomorrow' ? fDict.emptyTomorrow
@@ -425,7 +430,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
 
   function countRowText(): string {
     const base = eventCount(events.length, dict)
-    if (forYouActive) return `${base} ${dict.events.forYouInCount}`
+    if (forYouSetup) return `${base} ${dict.events.forYouInCount}`
     if (hasFavorites && forYouCountInDisplay > 0) return joinDot([base, `${forYouCountInDisplay} ${dict.events.forYouInCount}`])
     return base
   }
@@ -590,7 +595,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
             text={period.type === 'today' && !isFilterActive ? dict.events.emptyToday : dict.events.emptyOther}
             {...(isFilterActive ? {
               button: dict.events.clearFilters,
-              onButton: () => { if (forYouActive) switchForYou(); setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() },
+              onButton: () => { setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() },
             } : {
               button: period.type === 'today' ? dict.events.tryWeek : dict.events.tryAnytime,
               onButton: () => setPeriod(period.type === 'today' ? { type: 'next7' } : { type: 'anytime' }),
@@ -609,7 +614,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
                 lang={lang}
                 now={now}
                 eager={idx < 6}
-                forYou={forYouTier(forYouScore(event, favorites))}
+                forYou={isForYou(event, favorites)}
                 isNew={isNew(event, now, venueMap.get(event.venue_id))}
                 animIn={animKey > 0 && idx < 8}
                 onClick={() => onEventOpen(event.id)}
@@ -676,7 +681,7 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
                   closeSortMenu()
                   requestLocationForSort()
                 } else {
-                  setSort(item.id as SortMode)
+                  chooseSort(item.id as SortMode)
                   closeSortMenu()
                 }
               }}>
