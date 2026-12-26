@@ -35,3 +35,49 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Dizajn, texty aj animácie Matej schv
 - `docs/decisions.md`: riadok (repo stránky, štruktúra adries). Do `docs/legal/README.md` doplň, že texty sa zobrazujú aj na `fuzzer.cz`.
 
 **Stop a opýtaj sa**, ak: treba nový secret alebo platenú službu; predloha sa nedá rozdeliť bez zmeny vzhľadu alebo animácií; `app.fuzzer.cz` ešte nebeží a chceš zverejniť.
+
+## Report
+
+**2026-12-26, priebežný stav: stránka je hotová a nasadená na GitHube, verejne nebeží, kým Matej nezmení DNS.** Commit `a5a0cef` (`eventapp`), repo `matejstolarik/fuzzer-web` (beh Deploy 51982240184, úspešný).
+
+### Hotové
+- `landing/build.py` (len štandardná knižnica) rozdelí `predloha.html` na `/`, `/sk/`, `/en/`, písma a mapu uloží do vlastných súborov, Podmienky a Zásady vygeneruje z `docs/legal/`. Ak sa predloha zmení tak, že niektorá úprava nesedí, build spadne.
+- Repo `fuzzer-web` založené so súhlasom Mateja, Pages zapnuté, doména `fuzzer.cz` nastavená (stav `verified`). Bez tajného kľúča.
+
+### Kontrola podľa `popis.md` časť 9
+Príkazy: `python landing/build.py`, `node tests/playwright/landing-115.mjs`, `python tests/playwright/landing-115.py`. Výsledok 62 kontrol ok, 0 chýb (lokálny build).
+
+| Bod | Dôkaz |
+|---|---|
+| Texty presne z tabuľky | všetkých 16 riadkov tabuľky nájdených v CS, SK aj EN |
+| Odkazy na Podmienky a Zásady | klik v pätičke otvorí `/podminky/` a `/soukromi/`, bez prihlásenia |
+| Žiadna cudzia doména, žiadne cookies | 9 stránok, domény požiadaviek: len vlastný server; cookies 0, úložisko 0 |
+| Nič nepreteká, plochy aspoň 44 px | 5 stránok × 320, 390, 768, 899, 901, 1024, 1280, 1920 px |
+| Klávesnica | prvý Tab má viditeľný obrys |
+| Bez skriptu, s `prefers-reduced-motion` | 0 skrytých prvkov, 0 bežiacich animácií |
+| Prepínač animácií | 75 bežiacich → 0 |
+| QR | dekódované OpenCV 1,5 s po zobrazení: `https://app.fuzzer.cz` (CS, SK, EN) |
+| Zhoda s predlohou | CS/SK/EN × 390, 1024, 1280 px bez animácií: rozdiel 0 pixelov |
+| Náhľad odkazu | značky a obrázok pre každý jazyk sú v HTML; na živej adrese **zatiaľ neoverené** |
+| Plynulosť na bežnom Androide | **neoverené**, treba skúsiť v telefóne |
+
+Priamo na serveri GitHubu (`curl --resolve fuzzer.cz:80:185.199.108.153`): `/`, `/sk/`, `/en/`, `/podminky/`, `/soukromi/`, `/sk/soukromi/`, `/en/podminky/` vracajú 200, `www` 301 na `fuzzer.cz`, úvodná stránka je zhodná s lokálnym buildom.
+
+Snímky: `docs/tasks/115/01-cs-390.jpg`, `02-cs-1280.jpg` (celá stránka, bez animácií), `03-podminky-390.jpg`.
+
+### Rozhodnuté samostatne
+- **Podmienky a Zásady nemajú v predlohe vzhľad.** Použil som hlavičku a pätičku stránky, štýl textu a šípku späť z appky (`LegalPage.tsx`). Nemajú skript, animácie ani prepínač animácií, a nemajú `description`, lebo text k nemu zadanie nedáva.
+- Anglické stránky majú tiež adresy `/en/podminky/` a `/en/soukromi/` (doslovne podľa `popis.md` časť 1).
+- Pridané `font-display: swap` a prednačítanie nadpisového písma (`popis.md` časť 4). Skript ostal vložený v stránke, aby pri nenačítaní neostal obsah skrytý.
+- Záložné `*.webp` sa nezverejňujú, stránka ich nepoužíva.
+- App Store sa odstráni jedným riadkom: `APP_STORE_BADGE = False` v `landing/build.py`.
+
+### Čo nesedí s popisom (nezmenené, platí predloha)
+- QR kód má popis pre čítačky „QR app.fuzzer.cz“, `popis.md` uvádza „QR kód na app.fuzzer.cz“.
+- Vypnutie animácií sa pri prechode na iný jazyk nepamätá: v predlohe to bola jedna stránka, `localStorage` je zakázaný. Systémové obmedzenie pohybu platí všade.
+- Bez skriptu je v pätičke vidno tlačidlo „Vypnout animace“, ktoré vtedy nič nerobí.
+
+### Ostáva
+1. Matej: DNS vo Wedose.
+2. Potom: certifikát a vynútené HTTPS, `BASE=https://fuzzer.cz node tests/playwright/landing-115.mjs`, `www`, Open Graph na živej adrese.
+3. Overenie značky v Google. Postup má byť v reporte 114, ten zatiaľ v repe nie je.
