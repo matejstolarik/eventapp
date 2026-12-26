@@ -16,6 +16,7 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Len prieskum a meranie nášho kódu.
 - **C – Capacitor pre Android aj iOS** nad dnešným React kódom.
 - **D – React Native / Expo** – prepis UI, logika z `core/` čo najviac znovu použitá.
 - **E – plne natívne** (Kotlin/Jetpack Compose + Swift/SwiftUI) – dve samostatné appky.
+- **F – všetky ďalšie reálne možnosti**, ktoré nájdeš (napr. Flutter, Kotlin Multiplatform / Compose Multiplatform, Ionic, NativeScript, Tauri 2 mobile, Lynx, React Native for Web / Expo Router s webom zo spoločného kódu, PWABuilder pre iOS…). Krátko vyraď tie, ktoré pre nás nedávajú zmysel, a povedz prečo; vážne kandidáti idú do tabuľky ako ostatné. (Matej 10:30: „research všetkých možností, ktoré sú“.)
 - Pri C, D, E: ostáva PWA na webe súbežne (zdieľané odkazy na akcie, ľudia bez appky)? Koľko stojí udržiavať dve/tri verzie.
 
 ### Kritériá (pre každú možnosť)
@@ -27,10 +28,16 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Len prieskum a meranie nášho kódu.
 6. **Funkcie, ktoré PWA nevie a natívna áno:** widget, spoľahlivé notifikácie na iPhone, poloha na pozadí (nepotrebujeme?), rýchlosť mapy, „pridať na plochu“ odpadá. Čo z toho reálne posúva pointu (dnes večer, moje podniky, telefón).
 7. **Riziká a slepé uličky:** napr. Capacitor a prihlásenie Google/Supabase (deep linky), Expo a MapLibre, licencie knižníc, Matejova potreba Macu, preklady.
 
+### Prípady z praxe (Matej 10:30: „pozri na nete aplikácie, ktoré takto prechádzali, a inšpiruj sa“)
+- Nájdi **aspoň 8 reálnych prípadov** firiem/appiek, ktoré prechádzali medzi webom/PWA, zabalením a natívnou appkou (oboma smermi – aj tie, čo z natívnej odišli späť alebo z React Native na natívne, napr. Airbnb, Discord, Shopify, Starbucks, Pinterest, Twitter/X Lite, Uber, Duolingo… – len ak to overíš zo zdroja). Uprednostni malé tímy a eventové / lokálne appky, nie len veľké firmy.
+- Pri každom: odkiaľ → kam, prečo, čo to stálo / ako dlho to trvalo, čo sa pokazilo, čo by spravili inak, zdroj (inžiniersky blog, prednáška, rozhovor) s dátumom. Marketingové stránky frameworkov nie sú nezávislý zdroj – označ ich.
+- Zhrň **poučenia pre nás** (jeden človek + Code, React kód, Praha, malý počet používateľov).
+
 ### Report
 Do `## Report`:
-- **Tabuľka A–E × kritériá 1–7** (stručne v bunkách) + odkazy na zdroje.
+- **Tabuľka A–E (+ vážni kandidáti z F) × kritériá 1–7** (stručne v bunkách) + odkazy na zdroje.
 - Meranie nášho kódu (čísla, príkazy).
+- Prípady z praxe (tabuľka) a poučenia.
 - **Odhad prechodu pre C, D, E** (čo, koľko úloh, neistota).
 - **Odporúčanie** s dôvodmi a podmienkami („D, ak…“, „C, ak…“), vrátane toho, či má zmysel robiť notifikácie hneď na FCM.
 - Čo musí rozhodnúť Matej (zoznam otázok, napr. Mac áno/nie, 99 $ ročne áno/nie, App Store teraz alebo neskôr).
