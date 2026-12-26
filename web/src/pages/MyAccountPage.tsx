@@ -130,7 +130,7 @@ export function MyAccountPage({ data, lang, onEventOpen, onOpenPreferences, onOp
       {!user && (
         <div data-testid="account-login-card" style={{ flex: '1 0 220px', position: 'relative' }}>
           <div style={{ position: 'absolute', left: 16, right: 16, top: '45%', transform: 'translateY(-50%)' }}>
-            <EmptyState icon={<FuzzerMark height={48} color="#F4F2FF" />} text={dict.auth.loginPitch.replace(' ✦', '\u00a0✦')}
+            <EmptyState icon={<FuzzerMark height={48} color="#F4F2FF" />} text={dict.auth.loginPitch}
               button={dict.auth.logIn} onButton={() => requestLogin(null)} tone="pink" buttonTestId="account-login" />
           </div>
         </div>

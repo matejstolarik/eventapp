@@ -12,6 +12,7 @@ import {
 import { ForYouChip } from '../components/ForYouChip'
 import { FilterButton } from '../components/FilterButton'
 import { OutlinedSparkleIcon } from '../components/EventRow'
+import { SparkleText } from '../components/SparkleText'
 import { fixedBottom } from '../core/viewport'
 import { useBackTrap } from '../core/backTrap'
 import { ConfirmSheet } from '../components/auth/Sheet'
@@ -88,7 +89,7 @@ function DoneCard({ control, preview, text, testId }: { control: React.ReactNode
         <div data-testid="onb-done-control" style={{ display: 'flex', justifyContent: 'center' }}>{control}</div>
         <div style={{ minWidth: 0 }}>{preview}</div>
       </div>
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.4, color: '#E4E2EE' }}>{text}</p>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.4, color: '#E4E2EE' }}><SparkleText text={text} /></p>
     </div>
   )
 }

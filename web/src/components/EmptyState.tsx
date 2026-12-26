@@ -1,4 +1,5 @@
 import { pressClass } from '../core/motion'
+import { SparkleText } from './SparkleText'
 
 /** Empty state without a card: a sentence and one button in the middle (Akcie; task 108:
  *  My account when logged out, 7d.15 – with an icon, a pink button and its own spacing). */
@@ -11,7 +12,7 @@ export function EmptyState({ icon, text, button, onButton, tone = 'light', butto
       <p style={{
         margin: 0, fontSize: 16, color: '#B9B6CC', textAlign: 'center',
         ...(icon ? { lineHeight: '22px', maxWidth: 280, textWrap: 'balance' } : null),
-      } as React.CSSProperties}>{text}</p>
+      } as React.CSSProperties}><SparkleText text={text} /></p>
       <button type="button" data-testid={buttonTestId} className={pressClass()} onClick={onButton} style={{
         height: 44, padding: '0 20px', borderRadius: 22, border: 0, marginTop: icon ? 20 : 16,
         background: tone === 'pink' ? '#FF4D8D' : '#F4F2FF', color: tone === 'pink' ? '#1A0710' : '#111118',

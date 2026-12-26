@@ -81,7 +81,7 @@ export function EventImage43({ event, venue, width, height, radius = 12, eager =
   )
 }
 
-export function SparkleIcon({ size = 16, color = 'currentColor' }: { size?: number; color?: string }) {
+export function SparkleIcon({ size = 16, color = 'currentColor' }: { size?: number | string; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
