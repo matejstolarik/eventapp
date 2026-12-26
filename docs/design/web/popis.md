@@ -39,10 +39,10 @@ Lomka je zalomenie riadku (`<br>`).
 | Odznaky | Google Play brzy, App Store brzy | Google Play čoskoro, App Store čoskoro | Google Play soon, App Store soon |
 | Blok 1 nadpis (h2) | Vybráno pro tebe | Vybrané pre teba | Picked for you |
 | Blok 1 text | Tvoje žánry, tvůj vkus. Fuzzer najde, co ti sedne. | Tvoje žánre, tvoj vkus. Fuzzer nájde, čo ti sadne. | Your genres, your taste. Fuzzer finds your kind of night. |
-| Blok 2 nadpis (h2) | Město jako na dlani | Mesto ako na dlani | The city at your fingertips |
+| Blok 2 nadpis (h2) | Všechno na jednom místě | Všetko na jednom mieste | All in one place |
 | Blok 2 text | Objev, co se děje kolem tebe. | Objav, čo sa deje okolo teba. | Discover what’s on around you. |
 | Blok 3 nadpis (h2) | Najdi svůj podnik | Nájdi svoj podnik | Find your spot |
-| Blok 3 text | Oblíbené kluby, bary a scény na jednom místě. | Obľúbené kluby, bary a scény na jednom mieste. | Your favourite clubs, bars and stages in one place. |
+| Blok 3 text | Oblíbené kluby, bary a scény pohromadě. | Obľúbené kluby, bary a scény pohromade. | Your favourite clubs, bars and stages, all together. |
 | Záver nadpis (h2) | Praha čeká. | Praha čaká. | Prague is waiting. |
 | Záver text | Zdarma na Androidu i iPhonu. | Zadarmo na Androide aj iPhone. | Free on Android and iPhone. |
 | Pri QR kóde (len desktop) | Vezmi si Fuzzer / do telefonu. | Vezmi si Fuzzer / do telefónu. | Take Fuzzer / with you. |
