@@ -104,3 +104,13 @@ Matej zmenil DNS vo Wedose. Certifikát pre `fuzzer.cz` a `www.fuzzer.cz` je vyd
 4. Riziko: Google chce overené vlastníctvo všetkých domén v projekte a `supabase.co` (náhradné prihlásenie na iPhone z plochy) overiť nevieme. Pomoc Google tento prípad nerieši.
 
 **Ostáva (Matej):** overenie značky podľa krokov vyššie; plynulosť animácií na bežnom Androide.
+
+### Overenie značky v Google (2026-12-26): hotové
+
+Kroky robil Matej, stav je podľa jeho správ, sám som ho v Google nevidel.
+- Appka bola v Google Auth Platform v stave **Testing**, preto Branding tlačidlo „Verify Branding“ neukazoval. Po prepnutí v Audience („Publish app“) sa dalo overenie spustiť.
+- Výsledok z Branding: „Your branding has been verified, but is not yet being shown to users. Publish it before the verified result expires in 7 days.“ Potom mal Matej kliknúť „Publish branding“ a skúsiť prihlásenie; odpovedal „je to fajn“.
+- Riziko z reportu 114 a z bodu 4 vyššie (`supabase.co` medzi doménami) sa pri overení neprejavilo.
+- Logo sa nenahrávalo. Dá sa doplniť neskôr (`docs/design/brand/fuzzer/icon-512.png`), značku potom treba overiť znova.
+
+**Ostáva:** plynulosť animácií na bežnom Androide (Matej ju výslovne nepotvrdil).

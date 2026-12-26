@@ -123,7 +123,7 @@ Pipeline kontroluje `robots.txt` pri každom behu (`urllib.robotparser`, výsled
 | Google Cloud → Clients → Fuzzer web → Authorized JavaScript origins | `https://matejstolarik.github.io`, ak tam je. **Redirect URI `…supabase.co/auth/v1/callback` nechať** (iPhone z plochy) |
 | `supabase/functions/delete-account/index.ts` | `https://matejstolarik.github.io` z `ORIGINS` a funkciu znova nasadiť |
 
-Značku v Google (postup v reporte 114) odoslať až po úlohe 115.
+Značka v Google je overená (2026-12-26, úloha 115), appka je v Google Auth Platform prepnutá z Testing do prevádzky. Logo v Branding zatiaľ nie je, po pridaní treba značku overiť znova. TXT záznam Search Console vo Wedose nemazať.
 
 ## Úlohy
 
