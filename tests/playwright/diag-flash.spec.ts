@@ -1,11 +1,11 @@
 import { test } from '@playwright/test'
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 test('flash', async ({ page }) => {
   await page.clock.setFixedTime('2026-11-18T17:00:00')
   await page.addInitScript(() => { localStorage.setItem('language', 'sk') })
   await page.route('**/events.json', async (r: any) => r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (r: any) => {
-    const rel = r.request().url().split('/eventapp/')[1]; r.fulfill({ response: await r.fetch({ url: PAGES + rel }) })
+  await page.route(/\/img\//, async (r: any) => {
+    const rel = r.request().url().split('/').slice(3).join('/'); r.fulfill({ response: await r.fetch({ url: PAGES + rel }) })
   })
   await page.goto('/#/akcie')
   await page.waitForSelector('text=Zoradiť', { timeout: 15000 })

@@ -4,8 +4,8 @@ import { test, expect, webkit, devices, type Page, type Browser } from '@playwri
 // (no ios-standalone class, nav ends at 824 like in 093), and the hidden
 // diagnostics panel still opens / closes with 5 taps. Playwright does not
 // emulate the home-screen (standalone) mode, so that part is not covered here.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
-const BASE = process.env.BASE_URL || 'http://localhost:5173/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
+const BASE = process.env.BASE_URL || 'http://localhost:5173/'
 
 async function setup(page: Page) {
   await page.addInitScript(() => {
@@ -15,7 +15,7 @@ async function setup(page: Page) {
   })
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, route => route.abort())
+  await page.route(/\/img\//, route => route.abort())
 }
 
 test('103 browser layout + diagnostics (webkit iPhone 15 Pro)', async () => {

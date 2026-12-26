@@ -47,7 +47,7 @@ from pipeline.fetch import USER_AGENT
 log = logging.getLogger("pipeline.enrich_pilot")
 
 PRAGUE_TZ = ZoneInfo("Europe/Prague")
-DEFAULT_EVENTS_URL = "https://matejstolarik.github.io/eventapp/events.json"
+DEFAULT_EVENTS_URL = "https://app.fuzzer.cz/events.json"
 
 N_EVENTS = 20
 MAX_SEARCHES = 60          # per provider, whole pilot

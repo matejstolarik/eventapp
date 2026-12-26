@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test'
 // panel stay; (7) "Na mape" from the event page always centres the map on the venue.
 // Local dev server, real events.json from Pages.  Reads the map through window.__map
 // (dev only).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 
 type Ev = { id: string; venue_id: string; date: string }
 type Vn = { id: string; lat: number; lng: number; name: string }
@@ -24,8 +24,8 @@ async function setup(page: Page) {
     if (!DATA) DATA = JSON.parse(await resp.text())
     await route.fulfill({ response: resp })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }

@@ -42,10 +42,10 @@ const VENUES = [
 ]
 
 const EVENTS = [
-  ev('ev-concert', 'akropolis',   'Live: Nová Vlna', TODAY, '20:00', ['concert'], ['indie'], { image_thumb: '/eventapp/test-thumb-concert.jpg' }),
-  ev('ev-party',   'party-club',  'Párty noc', TODAY, '22:00', ['party'], ['pop'], { image_thumb: '/eventapp/test-thumb-party.jpg' }),
+  ev('ev-concert', 'akropolis',   'Live: Nová Vlna', TODAY, '20:00', ['concert'], ['indie'], { image_thumb: '/test-thumb-concert.jpg' }),
+  ev('ev-party',   'party-club',  'Párty noc', TODAY, '22:00', ['party'], ['pop'], { image_thumb: '/test-thumb-party.jpg' }),
   ev('ev-dj',      'cross-club',  'DJ Nights', TODAY, '23:00', ['dj'], [], {}),
-  ev('ev-film',    'kino-aero',   'Filmová premiéra', TODAY, '19:00', ['film'], ['documentary'], { image_thumb: '/eventapp/test-thumb-film.jpg' }),
+  ev('ev-film',    'kino-aero',   'Filmová premiéra', TODAY, '19:00', ['film'], ['documentary'], { image_thumb: '/test-thumb-film.jpg' }),
   ev('ev-comedy',  'comedy-club', 'Stand-up večer', TODAY, '20:30', ['comedy'], [], {}),
   ev('ev-dance',   'dance-venue', 'Taneční predstavenie', TODAY, '19:30', ['dance'], [], {}),
   ev('ev-theatre', 'theatre',     'Hamlet remix', TODAY, '20:00', ['theatre'], [], {}),

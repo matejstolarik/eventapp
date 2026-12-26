@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 105: login screens with a faked Supabase (no request leaves for the project).
 // Real events.json from Pages. Needs VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY for the dev server (any value).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = process.env.PAGES_URL ?? 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/105')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const UID = '00000000-0000-4000-8000-000000000105'
@@ -21,9 +21,10 @@ async function setup(page: Page, init: Record<string, string> = {}, tables: Reco
     localStorage.setItem('language', 'sk')
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v)
   }, init)
+  await page.route('https://accounts.google.com/gsi/client', r => r.abort()) // task 114: our button (fallback)
   await page.route('**/events.json', async r => r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async r => {
-    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/eventapp/')[1] }) }) } catch { /* test ended */ }
+  await page.route(/\/img\//, async r => {
+    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/').slice(3).join('/') }) }) } catch { /* test ended */ }
   })
   const otp = { status: 200, calls: 0 }
   await page.route(/\/auth\/v1\//, r => {

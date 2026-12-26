@@ -15,7 +15,7 @@ async function goToMap(page: any, lang = 'sk') {
   await page.addInitScript((l: string) => {
     localStorage.setItem('language', l);
   }, lang);
-  await page.goto('/eventapp/');
+  await page.goto('/');
   await delay(2500);
 }
 

@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 080: onboarding polish, Pre teba without preferences, Event preferences.
 // Real events.json from Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/080')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const NOW = '2026-11-19T19:00:00'
@@ -21,8 +21,8 @@ async function setup(page: Page, init: Record<string, string> = {}) {
   }, init)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }

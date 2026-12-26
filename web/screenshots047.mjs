@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test'
 import path from 'path'
 import { mkdirSync } from 'fs'
 
-const BASE = 'http://localhost:5174/eventapp/'
+const BASE = 'http://localhost:5174/'
 const OUT = 'D:\\AI\\eventapp\\docs\\tasks\\047'
 mkdirSync(OUT, { recursive: true })
 

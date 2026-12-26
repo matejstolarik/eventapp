@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 070: type icon pill in the Akcie row and venue programme, for-you
 // sparkles on the image, 120 x 90 row image. Real events.json and images from Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/070')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const PICKS = JSON.parse(fs.readFileSync(path.resolve('D:/AI/eventapp/docs/tasks/068/picks.json'), 'utf-8'))
@@ -19,8 +19,8 @@ async function setup(page: any, opts: { favorites?: string[] } = {}) {
   }, opts)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     route.fulfill({ response: await route.fetch({ url: PAGES + rel }) })
   })
 }

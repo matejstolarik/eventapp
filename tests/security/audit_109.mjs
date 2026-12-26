@@ -84,8 +84,8 @@ async function rls(a, b) {
 async function auth(a) {
   const st = await http('/auth/v1/settings')
   out('settings', { external: Object.entries(st.json?.external ?? {}).filter(([, v]) => v).map(([k]) => k), disable_signup: st.json?.disable_signup, mailer_autoconfirm: st.json?.mailer_autoconfirm })
-  for (const to of ['https://evil.example/', 'https://matejstolarik.github.io/other/', 'https://matejstolarik.github.io/eventapp/x?y=1',
-    'https://matejstolarik.github.io/eventapp/../other/', 'https://matejstolarik.github.io.evil.example/eventapp/', 'http://localhost:5173/x', 'javascript:alert(1)']) {
+  for (const to of ['https://evil.example/', 'https://app.fuzzer.cz/other/', 'https://app.fuzzer.cz/x?y=1',
+    'https://app.fuzzer.cz/../other/', 'https://app.fuzzer.cz.evil.example/', 'http://localhost:5173/x', 'javascript:alert(1)']) {
     const r = await http(`/auth/v1/verify?token=bad&type=magiclink&redirect_to=${encodeURIComponent(to)}`)
     out(`redirect_to ${to}`, `${r.s} ${(r.h.get('location') ?? '').split(/[?#]/)[0]}`)
   }

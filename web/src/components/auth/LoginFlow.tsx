@@ -3,8 +3,9 @@ import type { Session } from '@supabase/supabase-js'
 import type { EventsData, Language } from '../../core/types'
 import { getDict } from '../../i18n'
 import { hideGoogle, KEY, lsJson, type LoginAction } from '../../core/account'
-import { completeLogin, dropSession, finishGoogle, googleUrl, LoginError, type OtpLast } from '../../core/auth'
+import { completeLogin, dropSession, finishGoogle, googleTokenLogin, googleUrl, LoginError, type OtpLast } from '../../core/auth'
 import { captureScroll, clearPending, savePending, type LoginPending } from '../../core/authReturn'
+import type { GoogleCredential } from '../../core/googleButton'
 import { useBackTrap } from '../../core/backTrap'
 import { isIosStandalone } from '../../core/viewport'
 import { setWelcomeLook } from '../../core/welcomeLook'
@@ -104,16 +105,31 @@ export function LoginFlow({ request, data, lang, tabHash, onDone, onClose }: Pro
     await leave(() => onDone(r))
   }
 
+  /** Another tap meanwhile (e-mail, Skip) cancels the login that is being finished. */
+  function finishWith(login: Promise<Session>) {
+    const run = googleRun.current
+    login.then(
+      async s => { if (run !== googleRun.current) await dropSession(); else await finish(s) },
+      e => { if (run === googleRun.current) { setGoogleBusy(false); setError(e instanceof LoginError && e.kind === 'offline' ? t.offline : t.googleFailed) } },
+    )
+  }
+
+  /** Task 114: Google's own button. The app stays open under Google's window, so the person
+   *  returns to the same place; a closed window reports nothing and changes nothing. */
+  function googleCredential(c: GoogleCredential) {
+    if (finishing.current || closed.current || step !== 'buttons') return
+    googleRun.current++
+    setError(null)
+    setGoogleBusy(true)
+    finishWith(googleTokenLogin(c))
+  }
+
   // Return from Google
   const started = useRef(false)
   useEffect(() => {
     if (started.current || start?.type !== 'google-code') return
     started.current = true
-    const run = googleRun.current
-    finishGoogle(start.code).then(
-      async s => { if (run !== googleRun.current) await dropSession(); else await finish(s) },
-      e => { if (run === googleRun.current) { setGoogleBusy(false); setError(e instanceof LoginError && e.kind === 'offline' ? t.offline : t.googleFailed) } },
-    )
+    finishWith(finishGoogle(start.code))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Back from Google's page without choosing: the page may come from the browser's cache
@@ -150,8 +166,9 @@ export function LoginFlow({ request, data, lang, tabHash, onDone, onClose }: Pro
   }
 
   const buttons = (
-    <LoginButtons dict={dict} onPink={welcome} noGoogle={hideGoogle({ ua: navigator.userAgent, iosStandalone: isIosStandalone() })}
-      googleBusy={googleBusy} error={error} onGoogle={() => void tapGoogle()} onEmail={tapEmail} onLegal={setLegal} />
+    <LoginButtons dict={dict} lang={lang} onPink={welcome} noGoogle={hideGoogle({ ua: navigator.userAgent, iosStandalone: isIosStandalone() })}
+      googleBusy={googleBusy} error={error} onGoogle={() => void tapGoogle()} googleRedirect={isIosStandalone()}
+      onGoogleCredential={googleCredential} onGoogleTap={() => setError(navigator.onLine ? null : t.offline)} onEmail={tapEmail} onLegal={setLegal} />
   )
 
   return (

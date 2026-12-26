@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 
 // Task 081 fix: the nav pill must move (transform transition), not jump.
 // Run against `vite preview` of the current build on port 4181.
-const BASE = process.env.AFTER_URL ?? 'http://localhost:4181/eventapp/'
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const BASE = process.env.AFTER_URL ?? 'http://localhost:4181/'
+const PAGES = 'https://app.fuzzer.cz/'
 
 test('nav pill moves with a transition', async ({ page }) => {
   await page.addInitScript(() => {

@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 071: culture subtype icons, no subtype tags in lists, type icon on the
 // map card, tags always English. Real events.json and images from Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/071')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const NOW = '2026-11-18T17:00:00'
@@ -21,8 +21,8 @@ async function setup(page: any, lang = 'sk') {
   }, lang)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     route.fulfill({ response: await route.fetch({ url: PAGES + rel }) })
   })
 }
@@ -84,8 +84,8 @@ test.describe('071 icons 3x', () => {
     await page.goto('/#/ucet')
     await page.waitForTimeout(1500)
     await page.evaluate(async () => {
-      const m = await import(/* @vite-ignore */ '/eventapp/src/map/markers.ts')
-      const t = await import(/* @vite-ignore */ '/eventapp/src/core/eventType.ts')
+      const m = await import(/* @vite-ignore */ '/src/map/markers.ts')
+      const t = await import(/* @vite-ignore */ '/src/core/eventType.ts')
       m.initPinShadows()
       const keys = ['concert', 'party', 'dj', 'film', 'standup', 'dance', 'culture', 'talk', 'workshop', 'quiz', 'opening']
       const typeOf = (k: string) => (k === 'concert' || k === 'party' || k === 'dj') ? k : 'culture'

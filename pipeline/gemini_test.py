@@ -33,7 +33,7 @@ from pipeline.price import parse_price
 
 log = logging.getLogger("pipeline.gemini_test")
 
-EVENTS_URL = os.environ.get("TEST_EVENTS_URL") or "https://matejstolarik.github.io/eventapp/events.json"
+EVENTS_URL = os.environ.get("TEST_EVENTS_URL") or "https://app.fuzzer.cz/events.json"
 LABELS = pathlib.Path("docs/tasks/056/labels-matej.csv")
 SPITFIRE_ID = "palac-akropolis-2026-11-19-spitfire-company-past-cancel"
 

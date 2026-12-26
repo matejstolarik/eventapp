@@ -1,10 +1,11 @@
 // Task 105: login (Google, code from an e-mail), logout, end of login.
-import type { Session } from '@supabase/supabase-js'
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js'
 import type { EventsData } from './types'
 import {
   AUTH_EVENT, KEY, claimDevice, errorKind, getAuthUser, lsDel, lsGet, lsSet, setAuthUser, setWelcomeSeen,
   shouldStartOnboarding, wipeUserData, type ErrorKind, type LoginAction,
 } from './account'
+import type { GoogleCredential } from './googleButton'
 import { getClient } from './supabase'
 import { hasUnsent, syncNow } from './sync'
 import { getStoredEventsFilters, notifyPreferencesChanged, setFavorite, setGoing, setStoredEventsFilters } from './store'
@@ -32,7 +33,26 @@ export function installAuth(): () => void {
   return () => data.subscription.unsubscribe()
 }
 
-/** Address of Google's page. The caller saves the pending state and leaves the app. */
+/** Only the e-mail is kept (docs/legal/privacy): removes the name and photo Google sent along. */
+async function keepOnlyEmail(c: SupabaseClient, user: User): Promise<void> {
+  const drop = Object.fromEntries(Object.keys(user.user_metadata ?? {})
+    .filter(k => /name|picture|avatar/.test(k)).map(k => [k, null]))
+  if (Object.keys(drop).length) await c.auth.updateUser({ data: drop }).catch(() => {})
+}
+
+/** Login with the ID token from Google's own button (task 114). */
+export async function googleTokenLogin({ token, nonce }: GoogleCredential): Promise<Session> {
+  const c = getClient()
+  if (!navigator.onLine) throw new LoginError('offline')
+  if (!c) throw new LoginError('generic')
+  const { data, error } = await c.auth.signInWithIdToken({ provider: 'google', token, nonce })
+  if (error || !data.session) throw fail(error)
+  await keepOnlyEmail(c, data.user)
+  return data.session
+}
+
+/** Address of Google's page, for places where Google's button does not work (task 114:
+ *  iPhone home-screen app, Google's script not loaded). The caller saves the pending state and leaves the app. */
 export async function googleUrl(): Promise<string> {
   const c = getClient()
   if (!navigator.onLine) throw new LoginError('offline')
@@ -57,10 +77,7 @@ export function finishGoogle(code: string): Promise<Session> {
     if (!c) throw new LoginError('generic')
     const { data, error } = await c.auth.exchangeCodeForSession(code)
     if (error || !data.session) throw fail(error)
-    // Only the e-mail is kept (docs/legal/privacy): remove the name and photo Google sent along
-    const drop = Object.fromEntries(Object.keys(data.user.user_metadata ?? {})
-      .filter(k => /name|picture|avatar/.test(k)).map(k => [k, null]))
-    if (Object.keys(drop).length) await c.auth.updateUser({ data: drop }).catch(() => {})
+    await keepOnlyEmail(c, data.user)
     return data.session
   })()
   return exchange

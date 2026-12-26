@@ -62,7 +62,7 @@ Workflow: `.github/workflows/daily.yml`. Spúšťa sa denne o **04:17 UTC** (05:
 
 ### Stav medzi behmi
 
-Pipeline stiahne predošlý `events.json` zo zverejnenej adresy (`PREVIOUS_EVENTS_URL` env var → `https://matejstolarik.github.io/eventapp/events.json`). Na prvom behu vráti 404, pipeline začne bez stavu a zaloguje to.
+Pipeline stiahne predošlý `events.json` zo zverejnenej adresy (`PREVIOUS_EVENTS_URL` env var → `https://app.fuzzer.cz/events.json`). Na prvom behu vráti 404, pipeline začne bez stavu a zaloguje to.
 
 ### Zlyhanie workflow — e-mailové notifikácie
 

@@ -47,11 +47,11 @@ jobs:
         # If the fetch fails (first deploy), skip gracefully.
         run: |
           mkdir -p site
-          curl -sf https://matejstolarik.github.io/eventapp/events.json -o site/events.json \
+          curl -sf https://app.fuzzer.cz/events.json -o site/events.json \
             && echo "events.json fetched" \
             || { echo "events.json not available yet, skipping"; exit 0; }
           # task 054: pipeline state (price checks, monthly AI search counter)
-          curl -sf https://matejstolarik.github.io/eventapp/pipeline_state.json -o site/pipeline_state.json || echo "pipeline_state.json not available, skipping"
+          curl -sf https://app.fuzzer.cz/pipeline_state.json -o site/pipeline_state.json || echo "pipeline_state.json not available, skipping"
 
       - name: Fetch venue thumbnails (preserve pipeline images)
         # Download each image_thumb, image_card and image_detail (task 082) listed in events.json venues
@@ -73,7 +73,7 @@ jobs:
             echo "No venue thumbnails listed in events.json"
             exit 0
           fi
-          BASE="https://matejstolarik.github.io/eventapp"
+          BASE="https://app.fuzzer.cz"
           COUNT=0
           EMPTY=0
           while IFS= read -r thumb; do
@@ -122,7 +122,7 @@ jobs:
             echo "No event thumbnails listed in events.json"
             exit 0
           fi
-          BASE="https://matejstolarik.github.io/eventapp"
+          BASE="https://app.fuzzer.cz"
           COUNT=0
           EMPTY=0
           while IFS= read -r thumb; do
@@ -151,7 +151,7 @@ jobs:
           echo "Event images fetched: $COUNT"
 
       - name: Copy web app into site/
-        # web/dist/ was built with base=/eventapp/, its index.html and assets go into site/.
+        # web/dist/ was built with base=/, its index.html and assets go into site/.
         run: cp -r web/dist/. site/
 
       - name: Configure Pages

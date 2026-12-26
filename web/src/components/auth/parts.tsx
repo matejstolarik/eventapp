@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Dict } from '../../i18n'
 import { pressClass, prefersReducedMotion } from '../../core/motion'
+import { drawGoogleButton, GOOGLE_HEIGHT, GOOGLE_SCALE, type GoogleCredential } from '../../core/googleButton'
 import googleG from '../../assets/google-g.png'
 
 // Task 105, docs/design.md 7d: shared parts of the login screens.
@@ -62,10 +64,62 @@ function loginBtn(extra: React.CSSProperties): React.CSSProperties {
   }
 }
 
+/** Task 114: the button drawn by Google (its window shows our address). `redirect` = the
+ *  iPhone home-screen app, where the window cannot report back: there, and when Google's script
+ *  does not load, stays our button (7d) that leaves for Google's page. */
+function GoogleButton({ label, lang, busy, redirect, onRedirect, onCredential, onTap }: {
+  label: string; lang: string; busy: boolean; redirect: boolean
+  onRedirect: () => void; onCredential: (c: GoogleCredential) => void; onTap: () => void
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<'loading' | 'google' | 'redirect'>(redirect ? 'redirect' : 'loading')
+  const cb = useRef({ onCredential, onTap })
+  cb.current = { onCredential, onTap }
+
+  useEffect(() => {
+    if (redirect || !box.current) return
+    let off = false
+    const el = document.createElement('div') // a fresh place for every drawing
+    box.current.replaceChildren(el)
+    drawGoogleButton(el, {
+      lang, width: box.current.parentElement!.clientWidth, cancelled: () => off,
+      onCredential: c => cb.current.onCredential(c), onClick: () => cb.current.onTap(),
+    }).then(ok => { if (ok && !off) setMode('google') }, () => { if (!off) setMode('redirect') })
+    return () => { off = true }
+  }, [lang, redirect])
+
+  const wait = busy || mode === 'loading'
+  return (
+    <div style={{ position: 'relative', marginBottom: 12, height: mode === 'redirect' ? 52 : GOOGLE_HEIGHT }}>
+      {mode !== 'redirect' && (
+        <div ref={box} data-testid="login-google-gsi" style={{
+          position: 'absolute', top: 0, left: '50%', transform: `translateX(-50%) scale(${GOOGLE_SCALE})`, transformOrigin: 'top center',
+          visibility: wait ? 'hidden' : undefined, colorScheme: 'light', // otherwise a white box behind the pill
+        }} />
+      )}
+      {(wait || mode === 'redirect') && (
+        // Google brand rules, dark theme, pill (sizes 1.15x); never recolour
+        <button type="button" data-testid="login-google" onClick={() => { if (!wait) onRedirect() }} aria-label={label} aria-busy={wait || undefined} style={loginBtn({
+          height: '100%', background: '#131314', boxShadow: 'inset 0 0 0 1px #8E918F', color: '#E3E3E3',
+          fontFamily: "'Google Sans', 'Outfit', sans-serif", fontSize: 16, lineHeight: '23px', fontWeight: 500,
+        })}>
+          {wait ? <Spinner size={22} color="#E3E3E3" /> : (
+            <>
+              <img src={googleG} alt="" width={23} height={23} style={{ position: 'absolute', left: 18, top: 14.5 }} />
+              {label}
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** Google + e-mail buttons and the small print (7d "Spoločné"), used by the welcome screen (`onPink`, 7d.14) and the panel. */
-export function LoginButtons({ dict, onPink = false, noGoogle, googleBusy, error, onGoogle, onEmail, onLegal }: {
-  dict: Dict; onPink?: boolean; noGoogle: boolean; googleBusy: boolean; error: string | null
-  onGoogle: () => void; onEmail: () => void; onLegal: (doc: 'terms' | 'privacy') => void
+export function LoginButtons({ dict, lang, onPink = false, noGoogle, googleRedirect, googleBusy, error, onGoogle, onGoogleCredential, onGoogleTap, onEmail, onLegal }: {
+  dict: Dict; lang: string; onPink?: boolean; noGoogle: boolean; googleRedirect: boolean; googleBusy: boolean; error: string | null
+  onGoogle: () => void; onGoogleCredential: (c: GoogleCredential) => void; onGoogleTap: () => void
+  onEmail: () => void; onLegal: (doc: 'terms' | 'privacy') => void
 }) {
   const t = dict.auth
   const link = (label: string, doc: 'terms' | 'privacy') => (
@@ -78,18 +132,8 @@ export function LoginButtons({ dict, onPink = false, noGoogle, googleBusy, error
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {error && <ErrorLine text={error} color={onPink ? INK : undefined} style={{ marginBottom: 12 }} />}
       {!noGoogle && (
-        // Google brand rules, dark theme, pill (sizes 1.15x); never recolour
-        <button type="button" data-testid="login-google" onClick={onGoogle} aria-label={t.google} aria-busy={googleBusy || undefined} style={loginBtn({
-          background: '#131314', boxShadow: 'inset 0 0 0 1px #8E918F', color: '#E3E3E3', marginBottom: 12,
-          fontFamily: "'Google Sans', 'Outfit', sans-serif", fontSize: 16, lineHeight: '23px', fontWeight: 500,
-        })}>
-          {googleBusy ? <Spinner size={22} color="#E3E3E3" /> : (
-            <>
-              <img src={googleG} alt="" width={23} height={23} style={{ position: 'absolute', left: 18, top: 14.5 }} />
-              {t.google}
-            </>
-          )}
-        </button>
+        <GoogleButton label={t.google} lang={lang} busy={googleBusy} redirect={googleRedirect}
+          onRedirect={onGoogle} onCredential={onGoogleCredential} onTap={onGoogleTap} />
       )}
       <button type="button" data-testid="login-email" onClick={onEmail} className={pressClass()} style={loginBtn({
         background: onPink ? INK : noGoogle ? PINK : '#2A2838', color: onPink ? '#FFFFFF' : noGoogle ? PINK_DARK : '#F4F2FF',

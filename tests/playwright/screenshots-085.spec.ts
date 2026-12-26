@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 085: Akcie, Kedykoľvek, only the new venues (events.json from Pages
 // filtered to Lucerna Music Bar, O2 arena, O2 universum, Jazz Republic).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/085')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const NEW = ['lucerna-music-bar', 'o2-arena', 'o2-universum', 'jazz-republic']
@@ -24,8 +24,8 @@ test('085 events new venues', async ({ page }) => {
     data.events = data.events.filter((e: any) => NEW.includes(e.venue_id))
     await route.fulfill({ response: res, json: data })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
   await page.goto('/#/akcie')

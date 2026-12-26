@@ -56,17 +56,17 @@ const VENUES = [
 
 const EVENTS = [
   // Concert with genres (has image)
-  ev('ev1', 'akropolis', 'Nová Vlna – krst albumu', TODAY, '20:00', ['concert'], ['indie', 'post-punk'], { image_thumb: '/eventapp/test-thumb-concert.jpg', image_url: '/eventapp/test-thumb-concert.jpg' }),
+  ev('ev1', 'akropolis', 'Nová Vlna – krst albumu', TODAY, '20:00', ['concert'], ['indie', 'post-punk'], { image_thumb: '/test-thumb-concert.jpg', image_url: '/test-thumb-concert.jpg' }),
   // DJ no genres fallback (has image)
-  ev('ev2', 'cross-club', 'Lumen all night long', TODAY, '22:00', ['dj'], [], { image_thumb: '/eventapp/test-thumb-dj.jpg', price_text: '10 €' }),
+  ev('ev2', 'cross-club', 'Lumen all night long', TODAY, '22:00', ['dj'], [], { image_thumb: '/test-thumb-dj.jpg', price_text: '10 €' }),
   // Party with genres (has image)
-  ev('ev3', 'archa', 'Párty 2000s', TODAY, '22:00', ['party'], ['pop', 'disco'], { image_thumb: '/eventapp/test-thumb-party.jpg' }),
+  ev('ev3', 'archa', 'Párty 2000s', TODAY, '22:00', ['party'], ['pop', 'disco'], { image_thumb: '/test-thumb-party.jpg' }),
   // Culture film with genres (has image)
-  ev('ev4', 'kino-aero', 'Nový film premiéra', TODAY, '19:00', ['film'], ['documentary'], { image_thumb: '/eventapp/test-thumb-film.jpg', image_url: '/eventapp/test-thumb-film.jpg' }),
+  ev('ev4', 'kino-aero', 'Nový film premiéra', TODAY, '19:00', ['film'], ['documentary'], { image_thumb: '/test-thumb-film.jpg', image_url: '/test-thumb-film.jpg' }),
   // Culture talk without genres – fallback: returns ['talk']
   ev('ev5', 'archa', 'Diskusia o meste', TODAY, '18:00', ['talk'], [], {}),
   // Concert for venue programme
-  ev('ev6', 'akropolis', 'Jazz Night', TOMORROW, '20:00', ['concert'], ['jazz'], { image_thumb: '/eventapp/test-thumb-concert.jpg' }),
+  ev('ev6', 'akropolis', 'Jazz Night', TOMORROW, '20:00', ['concert'], ['jazz'], { image_thumb: '/test-thumb-concert.jpg' }),
   // Culture theatre without genres – fallback
   ev('ev7', 'akropolis', 'Hamlet remix', TOMORROW, '20:00', ['theatre'], [], {}),
 ]

@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 076: culture genre rows in the filter, full `alternative` tag.
 // Real events.json and images from Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/076')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const NOW = '2026-11-19T17:00:00'
@@ -20,8 +20,8 @@ async function setup(page: any, opts: { period?: object; filter?: object } = {})
   }, [JSON.stringify(opts.period ?? { type: 'next7' }), opts.filter ? JSON.stringify(opts.filter) : null])
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     route.fulfill({ response: await route.fetch({ url: PAGES + rel }) })
   })
 }

@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test'
 import path from 'path'
 import { mkdirSync } from 'fs'
 
-const BASE = 'http://localhost:5174/eventapp/'
+const BASE = 'http://localhost:5174/'
 const OUT = 'D:\\AI\\eventapp\\docs\\tasks\\046'
 mkdirSync(OUT, { recursive: true })
 
@@ -23,7 +23,7 @@ await page.reload()
 await sleep(2500)
 
 const eventId = await page.evaluate(async () => {
-  const r = await fetch('/eventapp/events.json')
+  const r = await fetch('/events.json')
   const d = await r.json()
   const ev = d.events.find(e => e.start_time)
   return ev?.id

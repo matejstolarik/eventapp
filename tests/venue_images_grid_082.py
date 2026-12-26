@@ -3,7 +3,7 @@ Run: python tests/venue_images_grid_082.py"""
 import io, json, pathlib, urllib.parse, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
-PAGES = "https://matejstolarik.github.io/eventapp/"
+PAGES = "https://app.fuzzer.cz/"
 OUT = pathlib.Path("docs/tasks/082/venue-images.jpg")
 UA = {"User-Agent": "eventapp-task082-grid"}
 

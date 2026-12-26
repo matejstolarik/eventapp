@@ -8,12 +8,12 @@ import fs from 'fs'
 // served by `vite preview`. Per scenario: frames from requestAnimationFrame in
 // the 700 ms after the tap (avg / worst FPS, longest frame) and the time from the
 // tap (pointerdown) to the first frame after the content is in the DOM.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT = path.resolve('D:/AI/eventapp/docs/tasks/081/perf.json')
 const RUNS = Number(process.env.PERF_RUNS ?? 3)
 const VERSIONS: Record<string, string> = {
-  before: process.env.BEFORE_URL ?? 'http://localhost:4180/eventapp/',
-  after: process.env.AFTER_URL ?? 'http://localhost:4181/eventapp/',
+  before: process.env.BEFORE_URL ?? 'http://localhost:4180/',
+  after: process.env.AFTER_URL ?? 'http://localhost:4181/',
 }
 
 type Result = { avgFps: number; worstFps: number; longestFrame: number; toContent: number | null }
@@ -30,8 +30,8 @@ async function setup(page: any, favorites: string[]) {
   await page.route('**/events.json', async (route: any) => {
     await route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* ended */ }
   })
 }

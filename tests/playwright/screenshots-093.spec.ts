@@ -8,8 +8,8 @@ import fs from 'fs'
 // nav at the bottom edge, plus a simulated standalone gap (navigator.standalone
 // + a window 59 px shorter than the screen) for the --app-gap logic.
 // OUT_DIR can be overridden (e.g. for "before" comparison shots).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
-const BASE = 'http://localhost:5173/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
+const BASE = 'http://localhost:5173/'
 const OUT_DIR = path.resolve(process.env.OUT093 ?? 'D:/AI/eventapp/docs/tasks/093')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -20,8 +20,8 @@ async function setup(page: Page) {
   })
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }

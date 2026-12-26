@@ -3,7 +3,7 @@ import path from 'path'
 import fs from 'fs'
 
 // Task 108: pink welcome screen, Skip confirmation, logged-out My account, Czech first.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = process.env.PAGES_URL ?? 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/108')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const PINK = 'rgb(255, 77, 141)'
@@ -30,9 +30,10 @@ async function open(page: Page, init: Record<string, string>, hash = '', gate?: 
     sessionStorage.setItem('i', '1')
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v)
   }, { language: 'sk', ...init })
+  await page.route('https://accounts.google.com/gsi/client', r => r.abort()) // task 114: our button (fallback)
   await page.route('**/events.json', async r => { await gate; await r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }) })
-  await page.route(/\/eventapp\/img\//, async r => {
-    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/eventapp/')[1] }) }) } catch { /* test ended */ }
+  await page.route(/\/img\//, async r => {
+    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/').slice(3).join('/') }) }) } catch { /* test ended */ }
   })
   await page.route(/\/(auth|rest)\/v1\//, r => r.fulfill({ json: {} }))
   await page.goto(hash)

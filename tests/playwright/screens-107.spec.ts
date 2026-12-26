@@ -3,7 +3,7 @@ import path from 'path'
 import fs from 'fs'
 
 // Task 107: My account and Settings with a faked Supabase (no request leaves for the project).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/107')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const UID = '00000000-0000-4000-8000-000000000107'
@@ -30,8 +30,8 @@ async function open(page: Page, init: Record<string, string>, hash: string, save
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v)
   }, { language: 'sk', welcomeSeen: '1', ...init })
   await page.route('**/events.json', async r => r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async r => {
-    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/eventapp/')[1] }) }) } catch { /* test ended */ }
+  await page.route(/\/img\//, async r => {
+    try { await r.fulfill({ response: await r.fetch({ url: PAGES + r.request().url().split('/').slice(3).join('/') }) }) } catch { /* test ended */ }
   })
   await page.route(/\/auth\/v1\//, r => r.fulfill({ json: r.request().url().includes('/user') ? user : {} }))
   await page.route(/\/functions\/v1\//, r => r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, json: { deleted: true } }))

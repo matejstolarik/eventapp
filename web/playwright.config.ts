@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: '../tests/playwright',
   outputDir: '../docs/tasks/023',
   use: {
-    baseURL: 'http://localhost:5173/eventapp/',
+    baseURL: 'http://localhost:5173/',
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     screenshot: 'only-on-failure'
@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173/eventapp/',
+    url: 'http://localhost:5173/',
     cwd: '.',
     reuseExistingServer: !process.env.CI,
     timeout: 60000

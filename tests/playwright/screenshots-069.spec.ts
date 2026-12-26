@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 069: row in Akcie, map card, venue programme and My account as before
 // 068, event page, separators. Real events.json and images from GitHub Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/069')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const PICKS = JSON.parse(fs.readFileSync(path.resolve('D:/AI/eventapp/docs/tasks/068/picks.json'), 'utf-8'))
@@ -19,8 +19,8 @@ async function setup(page: any, opts: { going?: string[]; favorites?: string[] }
   }, opts)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     route.fulfill({ response: await route.fetch({ url: PAGES + rel }) })
   })
 }

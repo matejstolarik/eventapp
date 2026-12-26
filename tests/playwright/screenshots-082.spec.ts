@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 082: venue image as fallback for events without image.
 // Real events.json and images from Pages; Akcie limited to Bike Jesus events.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/082')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 const NOW = '2026-11-20T15:00:00'
@@ -24,8 +24,8 @@ async function setup(page: any) {
     data.events = data.events.filter((e: any) => e.venue_id === VENUE)
     await route.fulfill({ response: res, json: data })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }

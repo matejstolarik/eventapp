@@ -7,7 +7,7 @@ import fs from 'fs'
 const URL_ = process.env.VITE_SUPABASE_URL ?? ''
 const PUB = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
 const SECRET = process.env.SB_SECRET ?? ''
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const FN = `${URL_}/functions/v1/delete-account`
 const TABLES = ['favorite_venues', 'saved_events', 'user_settings', 'consents', 'push_subscriptions', 'notifications_sent']
 test.skip(!URL_ || !SECRET, 'needs the project keys in the environment')
@@ -88,7 +88,7 @@ test('app: download my data, offline error, delete account', async ({ page, cont
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v)
   }, { language: 'sk', welcomeSeen: '1', accountId: u.id, authUser: JSON.stringify({ id: u.id, email: u.email }), 'fuzzer-auth': JSON.stringify(u.session) })
   await page.route('**/events.json', async r => r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, r => r.abort())
+  await page.route(/\/img\//, r => r.abort())
   const id = (t: string) => page.locator(`[data-testid="${t}"]`)
   await page.goto('#/ucet')
   await expect(id('account-email')).toHaveText(u.email, { timeout: 20000 })

@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 091: Pre teba with only types (own empty prompt), no Skip on the Types step,
 // last type cannot be removed in Event preferences. Real events.json from Pages.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/091')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -19,8 +19,8 @@ async function setup(page: Page, init: Record<string, string> = {}) {
   }, init)
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }

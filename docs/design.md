@@ -22,7 +22,7 @@ Texty na snímkach sú po slovensky. Appka je primárne v češtine (SK a EN ako
 - **Zmena 2026-11-19 (Matej, úloha 079): poradie záložiek Akcie, Mapa, Miesta, Môj účet; appka sa otvorí v Akciách** (nahrádza „Mapa otvorí sa ako prvá“). Poloha sa pýta pri prvom otvorení mapy.
 
 ### Názov a logo (Matej 2026-12-04, zmena názvu 2026-12-13; úloha 095)
-- Appka sa volá **Fuzzer** (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`). URL `/eventapp/`, repo, kľúče `localStorage` a interné identifikátory ostávajú „eventapp“.
+- Appka sa volá **Fuzzer** (manifest `name`/`short_name`, `<title>`, `apple-mobile-web-app-title`). Adresa appky `https://app.fuzzer.cz/` (úloha 114); repo, kľúče `localStorage` a interné identifikátory ostávajú „eventapp“.
 - Ikona „zz“: dve „z“ spojené do blesku, `#0B0A0F` na ružovej `#FF4D8D`. Zdroj: `docs/design/brand/fuzzer/` (README, PNG, SVG, favicon); `docs/design/brand/fuzz/` je archív. V appke `web/public/icons/` (manifest: `icon-192/512.png` purpose `any`, `icon-maskable-192/512.png` purpose `maskable`, `fuzzer-icon.svg`; `<head>`: `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`).
 - `theme_color` / `background_color` ostávajú `#111118` (README navrhuje `#0B0A0F` – nezmenené bez rozhodnutia Mateja).
 - Logo s nápisom (lockup) sa v UI nepoužíva. V appke len: **uvítanie onboardingu** (A1, časť 7c) a **podpis v Môj účet** (C2): na konci obsahu obrazovky (scrolluje sa s ním, nie prilepený), vycentrovaný malý šedý podpis – ikona 16 px (štvorec `#8E8AA6`, znak `#111118`) a nápis „fuzzer“ 12 px na výšku vedľa seba v `#8E8AA6`, pod ním text verzie 11 px `#8E8AA6`: „verzia 4. 12. 2026“ (CZ „verze 4. 12. 2026“, EN „version Dec 4, 2026“) = dátum buildu/nasadenia v Prahe.

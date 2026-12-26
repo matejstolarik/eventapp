@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 const BUILD_DATE = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' })
 
 export default defineConfig({
-  base: '/eventapp/',
+  base: '/',
   define: { __BUILD_DATE__: JSON.stringify(BUILD_DATE) },
   // Task 075: the app imports data/genre_hierarchy.json from the repo root
   // Task 105: the Google logo in the bundle, so the login buttons are complete offline too
@@ -26,8 +26,9 @@ export default defineConfig({
         background_color: '#FF4D8D',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/eventapp/',
-        scope: '/eventapp/',
+        id: '/', // task 114: fixed identity, so start_url may change later
+        start_url: '/',
+        scope: '/',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

@@ -11,7 +11,7 @@ import fs from 'fs'
 
 const [, , eventsPath, eventId] = process.argv
 const PORT = 5179
-const BASE = `http://localhost:${PORT}/eventapp/`
+const BASE = `http://localhost:${PORT}/`
 const OUT = 'D:\\AI\\eventapp\\docs\\tasks\\054'
 fs.mkdirSync(OUT, { recursive: true })
 const DATA = fs.readFileSync(eventsPath, 'utf-8')

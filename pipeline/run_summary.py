@@ -23,7 +23,7 @@ LOW_CONFIDENCE = 0.6           # classification.confidence below this = low (AI 
 MUSIC_FORMATS = {"concert", "dj", "party", "music"}
 MISSING_FIELDS = ("image", "time", "price", "genre", "description")
 UNVERIFIED_PRICE_DAYS = 14
-APP_EVENT_URL = "https://matejstolarik.github.io/eventapp/#/akcia/"
+APP_EVENT_URL = "https://app.fuzzer.cz/#/akcia/"
 
 
 def missing_fields(ev: dict) -> list[str]:

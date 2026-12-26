@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test'
 import path from 'path'
 import fs from 'fs'
 
-const BASE = 'http://localhost:4173/eventapp/'
+const BASE = 'http://localhost:4173/'
 const DIST = path.resolve('D:/AI/eventapp/web/dist')
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/055')
 const EVENTS = path.resolve('D:/AI/eventapp/site/events.json')

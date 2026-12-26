@@ -55,7 +55,7 @@ jobs:
         # (+ the current backup); commit only when the content changed
         if: always()
         env:
-          PREVIOUS_EVENTS_URL: https://matejstolarik.github.io/eventapp/events.json
+          PREVIOUS_EVENTS_URL: https://app.fuzzer.cz/events.json
         run: |
           python -m pipeline.research_store backup
           git add -A data/research_backup

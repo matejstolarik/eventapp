@@ -5,7 +5,7 @@ import fs from 'fs'
 // Task 069 part 1: what happens on screen right after tapping an event in Akcie.
 // Real data from GitHub Pages; image downloads slowed down (Fast-3G-like delay)
 // so a late image is visible. PHASE=pred|po picks the file name suffix.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/069')
 const PHASE = process.env.PHASE ?? 'pred'
 const NOW = '2026-11-18T19:30:00'
@@ -23,8 +23,8 @@ test('diag open event', async ({ page }) => {
     if (PHASE === 'pred') for (const e of data.events) delete e.image_detail_size
     route.fulfill({ response: resp, json: data })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     const resp = await route.fetch({ url: PAGES + rel })
     if (rel.includes('detail')) await new Promise(r => setTimeout(r, IMG_DELAY))
     route.fulfill({ response: resp })

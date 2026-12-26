@@ -5,7 +5,7 @@ import fs from 'fs'
 // Task 087: Akcie with model preferences (DJ + concert; techno, punk, rock;
 // favourites Fuchs2 + Cross Club), events.json from Pages, day 2026-11-28
 // (2 events ✦✦ and 2 ✦). The Pre teba chip is tapped so the sort switches by itself.
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/087')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -27,8 +27,8 @@ test('087 for you best match + sort menu', async ({ page }) => {
     data.events = data.events.filter((e: any) => e.date === '2026-11-28')
     await route.fulfill({ response: res, json: data })
   })
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
   await page.goto('/#/akcie')

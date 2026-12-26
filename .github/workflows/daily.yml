@@ -122,7 +122,7 @@ jobs:
 
       - name: Run pipeline
         env:
-          PREVIOUS_EVENTS_URL: https://matejstolarik.github.io/eventapp/events.json
+          PREVIOUS_EVENTS_URL: https://app.fuzzer.cz/events.json
           # task 062: AI classification + AI enrichment with DeepSeek (variant A).
           # Backup: ENRICH_PROVIDER: claude (needs ANTHROPIC_API_KEY, kept below).
           # Gemini with Google Search is refused in code (task 060).
@@ -159,7 +159,7 @@ jobs:
 
       - name: Copy web app into site/
         # Merges dist/ into site/ so events.json and the app coexist.
-        # web/dist/ is built with base=/eventapp/, its files go into site/.
+        # web/dist/ is built with base=/, its files go into site/.
         run: cp -r web/dist/. site/
 
       - name: Configure Pages

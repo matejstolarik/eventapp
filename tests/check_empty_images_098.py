@@ -10,7 +10,7 @@ import json
 import sys
 import urllib.request
 
-BASE = "https://matejstolarik.github.io/eventapp/"
+BASE = "https://app.fuzzer.cz/"
 UA = "eventapp-check/1.0 (task 098)"
 
 

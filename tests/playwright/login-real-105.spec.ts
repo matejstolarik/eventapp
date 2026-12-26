@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test'
 // VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and SB_SECRET in the environment.
 const URL_ = process.env.VITE_SUPABASE_URL ?? ''
 const SECRET = process.env.SB_SECRET ?? ''
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const EMAIL = `login105-${Date.now()}@example.com`
 test.skip(!URL_ || !SECRET, 'needs the project keys in the environment')
 test.use({ viewport: { width: 390, height: 844 } })
@@ -39,7 +39,7 @@ async function setup(page: Page, init: Record<string, string> = {}) {
     for (const [k, v] of Object.entries(init)) localStorage.setItem(k, v)
   }, init)
   await page.route('**/events.json', async r => r.fulfill({ response: await r.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, r => r.abort())
+  await page.route(/\/img\//, r => r.abort())
   await page.route(/\/auth\/v1\/otp/, r => r.fulfill({ json: {} }))
 }
 async function typeCode(page: Page) {

@@ -4,7 +4,7 @@ import fs from 'fs'
 
 // Task 092: Cross Club profile with its own description. Real events.json from Pages
 // (after the pipeline run that publishes `descriptions`).
-const PAGES = 'https://matejstolarik.github.io/eventapp/'
+const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/092')
 fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -19,8 +19,8 @@ async function setup(page: Page) {
   })
   await page.route('**/events.json', async (route: any) =>
     route.fulfill({ response: await route.fetch({ url: PAGES + 'events.json' }) }))
-  await page.route(/\/eventapp\/img\//, async (route: any) => {
-    const rel = route.request().url().split('/eventapp/')[1]
+  await page.route(/\/img\//, async (route: any) => {
+    const rel = route.request().url().split('/').slice(3).join('/')
     try { await route.fulfill({ response: await route.fetch({ url: PAGES + rel }) }) } catch { /* test ended */ }
   })
 }
