@@ -691,6 +691,13 @@ Texty skupín a riadkov SK/CS/EN sú v 7d.5, 7d.6 a v tabuľke vyššie; nové l
 - **Má pôsobiť prirodzene (Matej):** blok je v **optickom strede**, nie v matematickom – asi 45 % výšky voľnej plochy (mierne nad stredom, ako prázdne stavy v iOS appkách), aby neplával nízko pri lište. Žiadny rámik ani karta okolo, len ikona, veta a tlačidlo na pozadí stránky. Na malom a veľkom telefóne rovnako (počítať z voľnej plochy, nie pevné px).
 - Karta zo 7d.5 sa ruší (len pre neprihláseného; karta „Nastav si, čo ťa baví“ prihláseného bez preferencií ostáva).
 
+### 7d.16 Iskry „Pre teba“ v textoch (zmena 2026-12-26, Matej)
+Znak **„✦“ v textoch tohto dokumentu znamená ikonu Pre teba** (`SparkleIcon` – dve iskry, tá istá ako v čipe Pre teba a v odznaku na akcii), **nie znak písma ✦**. Matej: v appke boli dve rôzne „iskry“ a pôsobilo to chaoticky.
+- Všade, kde je v texte appky (všetky jazyky) znak ✦, sa vykreslí ikona `SparkleIcon` vnútri vety: výška 1 em textu, zvislo zarovnaná na stred riadku, pred ňou pevná medzera (nezalomí sa sama na nový riadok), ťah ako v čipe.
+- Farba v textoch: **`#FF4D8D`** (ako odznak Pre teba na akcii); na ružovom pozadí (úvodná obrazovka) `#0B0A0F`.
+- Týka sa najmenej: veta v Môj účet bez prihlásenia a v paneli „Pokračovať bez účtu?“, „Nastav si, čo ťa baví… ✦“ (Pre teba bez preferencií, karta v Môj účet), „Pridaj obľúbené žánre… ✦“, Hotovo v onboardingu („…pod ✦ Pre teba“), a akékoľvek ďalšie miesto, kde sa znak nájde.
+- Znak ✦ v čistom texte ostáva len tam, kde ikona vykresliť nejde (napr. `aria-label`, `title`, notifikácie) – tam ho nahradiť slovom alebo vynechať, nie písmom ✦.
+
 ## 8. Čo nie je nakreslené (navrhni v rovnakom štýle a ukáž Matejovi)
 Výber dňa a kalendár (urobené v 028/029 bez kresby), Môj účet / zoznam Idem, onboarding, prázdne stavy (žiadne akcie v deň, žiadne obľúbené), načítavanie a offline.
 
