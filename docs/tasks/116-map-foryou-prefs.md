@@ -61,3 +61,57 @@ Zadal: hlavný chat (Matej), 2026-12-26 20:47. Všetko rozhodol Matej v chate 20
 - V reporte tabuľka: počet akcií so ✦ (≥ 40) a počet so skóre > 0 za **Dnes, Víkend, 7 dní** (z `site/events.json` z posledného behu, s príkazom) pre **5 profilov**: (a) len 3 obľúbené miesta, (b) len 2 žánre, (c) typy koncert + DJ a 2 žánre, (d) typy koncert + DJ a 3 obľúbené miesta, bez žánrov, (e) typy + 2 žánre + 3 obľúbené miesta. Miesta a žánre vyber bežné (napr. Cross Club, Ankali, Jazz Republic; techno, jazz). Ak niektorý profil má v niektorom období 0 ✦, napíš to výrazne – podklad na úpravu bodovania (nemeň ho v tejto úlohe).
 
 ## Report
+
+**2026-12-26** · commity `913bb38` (časti 1, 2, 5), `f9d1306` (časti 3–4, pokus), `c414b47` (dokumentácia, snímky, overovacie skripty), report v nasledujúcom commite. **Hotovo.**
+
+**Vrátenie pokusu:** `git revert f9d1306`. Dokumentácia je v samostatnom commite, po vrátení treba doplniť nový riadok do `decisions.md`.
+
+### Hotové
+- **Mapa** sa neotáča prstami, myšou ani klávesnicou, kompas je preč, znova vytvorená mapa je vždy na sever.
+- **Mimo Prahy:** tlačidlo polohy mapu nepohne, zoradenie podľa vzdialenosti sa nezapne, ukáže sa toast na 3 s. Úvodný pohľad s polohou v Brne = centrum Prahy.
+- **Pre teba** len zoradí, nič neskryje. Iné zoradenie ho vypne, vypnutie čipu vráti zoradenie spred zapnutia.
+- **Jedna ✦** (≥ 40, `FOR_YOU_MIN_SCORE`), 12 px pred dátumom, na obrázku nie je. Výška riadkov sa nezmenila.
+- **Preferencie:** plávajúca fajka 52 px, 12 px medzera pod posledným miestom, toast „Uložené“ len po zmene.
+
+### Matej počas úlohy (Stop a opýtaj sa)
+- `dragRotate.disable()` a `keyboard.disableRotation()` vypínajú na počítači aj sklon mapy. Matej: vypnúť podľa zadania. Sklon dvoma prstami v telefóne ostáva.
+- Preferencie nemajú spodnú lištu. Matej: fajka 32 px od spodku.
+
+### Rozhodnutia samostatne
+- **Karta na mape** nemá dátum, ✦ je na začiatku riadku „miesto · čas · vzdialenosť“.
+- **Program podniku a stránka akcie** ✦ doteraz nemali, nepridal som ju.
+- **Ukážka v onboardingu (Hotovo)** má ✦ tiež presunutú z obrázka do riadku, aby zodpovedala zoznamu.
+- **Mimo Prahy pri vzdialenosti** ostane doterajšie zoradenie. Pri zapnutom Pre teba teda ostane najlepšia zhoda, nie čas.
+- **„Niečo sa zmenilo“** = iný stav pri odchode ako pri príchode; zapnúť a vypnúť to isté toast neukáže.
+- **Text „Uložené“** je existujúci `event.addedToGoing`, nový text je len „Si mimo Prahy.“
+- **„Zrušiť filtre“** v prázdnom zozname už Pre teba nevypína, lebo nefiltruje.
+- **Texty úrovní** sa nikde nezobrazovali, zmizli z kódu.
+
+### Profily (podklad na bodovanie)
+Príkaz (z `web/`): `node scripts/foryou-profiles.mjs ../site/events.json 2026-12-26T12:00:00`. Dáta `generated_at` 2026-12-26T18:24:57, zhodné s `https://app.fuzzer.cz/events.json`. Čas je pevne poludnie, aby v „Dnes“ nechýbali skončené akcie. **Ankali v dátach nie je**, obľúbené miesta sú Cross Club, Fuchs2, Jazz Republic; žánre techno, jazz.
+
+Počet so ✦ (≥ 40) / so skóre > 0:
+
+| Profil | Dnes (8 akcií) | Víkend (16) | 7 dní (54) |
+|---|---|---|---|
+| a) 3 miesta | 2 / 2 | 4 / 4 | 17 / 17 |
+| b) 2 žánre | 2 / 2 | 4 / 4 | 17 / 17 |
+| c) koncert + DJ, 2 žánre | 2 / 2 | 4 / 4 | 16 / 16 |
+| d) koncert + DJ, 3 miesta | 2 / 2 | 4 / 7 | 17 / 25 |
+| e) koncert + DJ, 2 žánre, 3 miesta | 2 / 2 | 4 / 4 | 16 / 19 |
+
+**Žiadny profil nemá v žiadnom období 0 ✦.** Je to medzi sviatkami, akcií je málo.
+
+### Overenie
+- `npm test -- --reporter=dot`: 334 passed (26 súborov), vrátane nových testov na poradie, nič skryté, počítadlo ≥ 40 a bod v / mimo Prahy. `tsc -b` a `vite build` bez chýb.
+- `playwright test screens-116` (z `web/`, podvrhnutý Supabase, živé dáta): 3 passed. Overuje aj vypnutie Pre teba iným zoradením, rovnakú výšku riadkov, polohu fajky a oba toasty.
+- Hranica Prahy: https://nominatim.openstreetmap.org/lookup?osm_ids=R435514&format=json → `boundingbox` 49.9419006, 50.1774302, 14.2244355, 14.7067867.
+- Snímky `docs/tasks/116/`: `akcie-pre-teba.jpg`, `akcie-cas.jpg`, `preferencie-koniec.jpg`, `mapa-mimo-prahy.jpg`. Neprezeral som ich.
+
+### Nasadená verzia
+Run https://github.com/matejstolarik/eventapp/actions/runs/52002808820 → success. https://app.fuzzer.cz/ načítava `assets/index-q3aXdsBu.js`, v ktorom je text „Si mimo Prahy.“ aj hranica Prahy a popis kompasu už nie. `events.json` HTTP 200. Pipeline som nespúšťal.
+
+### Neoverené a otvorené
+- Skutočný telefón: priblíženie dvoma prstami bez otočenia a dojem z Pre teba ako zoradenia.
+- Toast na mape je na 3 s čiastočne cez tlačidlo polohy (toast má podľa 7d.10 pevné miesto 12 px nad lištou).
+- Staršie testy `screenshots-080` a `screenshots-087` hľadajú pôvodný odznak a fajku; neupravoval som ich ani nespúšťal.
