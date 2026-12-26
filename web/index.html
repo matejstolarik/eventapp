@@ -4,6 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#111118" />
+    <!-- Task 108: pink from the first paint when the welcome screen comes (same rules as initialLogin in App.tsx, look in core/welcomeLook.ts) -->
+    <style>html.welcome-pink, html.welcome-pink body { background: #FF4D8D; }</style>
+    <script>
+      (function () {
+        try {
+          var ls = localStorage, p = JSON.parse(ls.getItem('loginPending') || 'null')
+          var back = /[?&](code|error)=/.test(location.search)
+          var pink = back && p ? p.kind === 'welcome'
+            : !ls.getItem('authUser') && ls.getItem('welcomeSeen') === null
+              && !/^#\/(akcia|miesto)\//.test(location.hash) && !(p && p.via === 'code')
+          if (!pink) return
+          document.documentElement.classList.add('welcome-pink')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#FF4D8D')
+        } catch (e) { /* no storage: the app sets it */ }
+      })()
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Fuzzer" />

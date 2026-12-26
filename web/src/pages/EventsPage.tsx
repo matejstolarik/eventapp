@@ -9,6 +9,7 @@ import { useForYouPrefs } from '../core/useForYouPrefs'
 import { useAuth } from '../core/useAuth'
 import { KEY, lsGet, requireLogin } from '../core/account'
 import { FOR_YOU_ON_EVENT } from '../core/auth'
+import { EmptyState } from '../components/EmptyState'
 import { ForYouSetupCard } from '../components/ForYouSetupCard'
 import { forYouNeedsSetup } from '../core/preferences'
 import { isNightMode, isNightEvent } from '../core/night'
@@ -580,20 +581,17 @@ export function EventsPage({ data, lang, isVisible, onEventOpen, registerScrollT
           />
         ) : null
       ) : isEmpty ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '48px 32px' }}>
-          <p style={{ margin: 0, fontSize: 16, color: '#B9B6CC', textAlign: 'center' }}>
-            {(isEmpty && period.type === 'today' && !isFilterActive) ? dict.events.emptyToday
-              : dict.events.emptyOther}
-          </p>
-          {isFilterActive ? (
-            <button style={{ height: 44, padding: '0 20px', borderRadius: 22, border: 0, background: '#F4F2FF', color: '#111118', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }} onClick={() => { if (forYouActive) switchForYou(); setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() }}>
-              {dict.events.clearFilters}
-            </button>
-          ) : (
-            <button style={{ height: 44, padding: '0 20px', borderRadius: 22, border: 0, background: '#F4F2FF', color: '#111118', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: "'Outfit', sans-serif" }} onClick={() => setPeriod(period.type === 'today' ? { type: 'next7' } : { type: 'anytime' })}>
-              {period.type === 'today' ? dict.events.tryWeek : dict.events.tryAnytime}
-            </button>
-          )}
+        <div style={{ padding: '48px 32px' }}>
+          <EmptyState
+            text={period.type === 'today' && !isFilterActive ? dict.events.emptyToday : dict.events.emptyOther}
+            {...(isFilterActive ? {
+              button: dict.events.clearFilters,
+              onButton: () => { if (forYouActive) switchForYou(); setIsNewActive(false); onFilterChange?.(DEFAULT_FILTER); if (searchOpen) closeSearch() },
+            } : {
+              button: period.type === 'today' ? dict.events.tryWeek : dict.events.tryAnytime,
+              onButton: () => setPeriod(period.type === 'today' ? { type: 'next7' } : { type: 'anytime' }),
+            })}
+          />
         </div>
       ) : (
         <div style={{ padding: '14px 16px 100px' }}>

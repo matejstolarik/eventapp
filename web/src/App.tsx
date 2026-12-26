@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import type { EventsData, Language } from './core/types'
 import { detectLanguage, isOnboardingPending, setOnboardingPending, setStoredPeriod } from './core/store'
 import { setLastFetched, getLastFetched, getStoredFilter, setStoredFilter } from './core/store'
@@ -23,6 +23,7 @@ import {
 import { installAuth } from './core/auth'
 import { restoreScroll, takeAuthReturn } from './core/authReturn'
 import { installSync, setSyncData } from './core/sync'
+import { setWelcomeLook } from './core/welcomeLook'
 import { useAuth, useExpired } from './core/useAuth'
 import { LoginFlow, type LoginDone, type LoginRequest } from './components/auth/LoginFlow'
 import { Toast, type ToastData } from './components/Toast'
@@ -117,6 +118,9 @@ export default function App() {
   const [login, setLogin] = useState<LoginRequest | null>(initialLogin)
   const [showOnboarding, setShowOnboarding] = useState(() => isOnboardingPending() || DEBUG_ONBOARDING)
   const blocked = showOnboarding || login?.kind === 'welcome'
+  // Task 108: pink while the welcome screen is coming; later LoginFlow decides
+  const pinkStart = loading && login?.kind === 'welcome' && login.start?.type !== 'email-code'
+  useLayoutEffect(() => { if (loading || !login) setWelcomeLook(pinkStart) }, [loading, login, pinkStart])
   const [toast, setToast] = useState<ToastData | null>(null)
   const toastId = useRef(0)
   const showToast = (t: Omit<ToastData, 'id'>) => setToast({ ...t, id: ++toastId.current })
@@ -248,8 +252,6 @@ export default function App() {
     if (!welcome) return
     setWelcomeSeen()
     goToEventsToday()
-    const t = getDict(lang).auth
-    showToast({ text: t.welcomeToast, button: t.logIn, onButton: () => requestLogin(null), wrap: true })
   }
   function onLoginDone(r: LoginDone) {
     const welcome = login?.kind === 'welcome'
@@ -341,12 +343,12 @@ export default function App() {
   if (loading) {
     return (
       <div style={{
-        position: 'fixed', inset: 0, bottom: fixedBottom(), background: '#111118',
+        position: 'fixed', inset: 0, bottom: fixedBottom(), background: pinkStart ? '#FF4D8D' : '#111118',
         display: 'flex', alignItems: 'center', justifyContent: 'center'
       }}>
         <div style={{
           width: 40, height: 40, borderRadius: 20,
-          border: '3px solid #2A2838', borderTopColor: '#FF4D8D',
+          border: `3px solid ${pinkStart ? 'rgba(11,10,15,0.2)' : '#2A2838'}`, borderTopColor: pinkStart ? '#0B0A0F' : '#FF4D8D',
           animation: 'spin 0.8s linear infinite'
         }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>

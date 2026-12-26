@@ -30,7 +30,8 @@ interface Props {
   onToast: (t: { text: string; wrap?: boolean }) => void
 }
 
-const LANGUAGES: Language[] = ['sk', 'cs', 'en']
+// Czech first: the app is made for Prague (7d.15)
+const LANGUAGES: Language[] = ['cs', 'sk', 'en']
 const PAD = 16
 const ICON = 20
 const ICON_GAP = 12

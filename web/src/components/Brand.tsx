@@ -22,6 +22,15 @@ export function FuzzerIcon({ size, bg = '#FF4D8D', fg = '#0B0A0F' }: { size: num
   )
 }
 
+/** The mark alone (fuzzer-mark-black.svg), 100 x 80. */
+export function FuzzerMark({ height, color = '#0B0A0F' }: { height: number; color?: string }) {
+  return (
+    <svg width={height * 1.25} height={height} viewBox="0 0 100 80" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <path d={MARK_PATH} fill={color} transform="translate(50 40) scale(1.1985) translate(-34.0 -27.05)" />
+    </svg>
+  )
+}
+
 /** "fuzzer" wordmark (curves from the lockup), cropped to the glyph bounds. */
 function FuzzerWordmark({ height, color }: { height: number; color: string }) {
   // Glyph bounds in font units: x 20..4791, y -690..15

@@ -63,7 +63,7 @@ test('logged in: both pages, back, language, logout', async ({ page }) => {
   await expect(id(page, 'settings-page')).toBeVisible()
   expect(await hash(page)).toBe('#/nastavenia')
   expect(await page.locator('[data-testid="settings-page"] button').evaluateAll(els => els.map(e => e.getAttribute('data-testid')))).toEqual([
-    'settings-back', 'settings-lang-sk', 'settings-lang-cs', 'settings-lang-en',
+    'settings-back', 'settings-lang-cs', 'settings-lang-sk', 'settings-lang-en',
     'account-download', 'account-terms', 'account-privacy', 'account-logout', 'account-delete'])
   for (const r of await page.locator('.m-press-row').all()) expect((await box(r)).height).toBe(52)
   const last = await box(id(page, 'account-delete')), sig = await box(id(page, 'account-signature').getByRole('img'))

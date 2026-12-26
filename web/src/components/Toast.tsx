@@ -7,7 +7,7 @@ export interface ToastData {
   text: string
   button?: string
   onButton?: () => void
-  /** Two lines allowed (7d.1), otherwise one line ending with "…" */
+  /** Two lines allowed, otherwise one line ending with "…" */
   wrap?: boolean
   /** Stays until used or until the person goes elsewhere (7d.10) */
   sticky?: boolean

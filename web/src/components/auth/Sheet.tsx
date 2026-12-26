@@ -61,8 +61,8 @@ export const waitSheetClosed = () => new Promise<void>(r => setTimeout(r, prefer
 
 /** Confirmation panel (7d "Spoločné: potvrdzovací panel"). `onTop` may be async; while it
  *  runs the panel cannot be closed. Returning false keeps it open. */
-export function ConfirmSheet({ title, text, top, bottom, error, topTone = 'main', testId, onTop, onBottom, onDismiss }: {
-  title: string; text: string; top: string; bottom: string; error?: string | null; topTone?: 'main' | 'danger'; testId: string
+export function ConfirmSheet({ title, text, top, bottom, error, topTone = 'main', drag, testId, onTop, onBottom, onDismiss }: {
+  title: string; text: string; top: string; bottom: string; error?: string | null; topTone?: 'main' | 'danger'; drag?: boolean; testId: string
   onTop: () => Promise<boolean> | boolean
   /** Lower button; when missing it only closes */
   onBottom?: () => void
@@ -92,7 +92,7 @@ export function ConfirmSheet({ title, text, top, bottom, error, topTone = 'main'
   }
   const later = (fn: () => void) => { if (!busy) void close(fn) }
   return (
-    <Sheet label={title} testId={testId} closing={closing} onRequestClose={() => later(onDismiss)} padding={`24px 20px ${BOTTOM_PAD}`}>
+    <Sheet label={title} testId={testId} closing={closing} drag={drag} onRequestClose={() => later(onDismiss)} padding={`24px 20px ${BOTTOM_PAD}`}>
       <h2 style={{ margin: 0, fontFamily: HEAD, fontSize: 24, fontWeight: 700, lineHeight: '28px' }}>{title}</h2>
       <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: '21px', color: '#B9B6CC', overflowWrap: 'anywhere' }}>{text}</p>
       {error && <ErrorLine text={error} style={{ marginTop: 12 }} />}

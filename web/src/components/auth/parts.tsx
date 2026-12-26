@@ -10,6 +10,8 @@ export const FONT = "'Outfit', sans-serif"
 export const PINK = '#FF4D8D'
 export const PINK_DARK = '#1A0710'
 export const ERR = '#FF8FB0'
+/** Text and e-mail button on the pink welcome screen (7d.14) */
+export const INK = '#0B0A0F'
 /** Above everything in the app (onboarding is 200) */
 export const Z_LAYER = 210
 /** 16 px above the bottom safe area */
@@ -26,10 +28,10 @@ export function Spinner({ size, color }: { size: number; color: string }) {
   )
 }
 
-export function ErrorLine({ text, style }: { text: string; style?: React.CSSProperties }) {
+export function ErrorLine({ text, color = ERR, style }: { text: string; color?: string; style?: React.CSSProperties }) {
   return (
-    <div role="alert" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontFamily: FONT, fontSize: 14, lineHeight: '20px', color: ERR, textAlign: 'left', ...style }}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={ERR} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
+    <div role="alert" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontFamily: FONT, fontSize: 14, lineHeight: '20px', color, textAlign: 'left', ...style }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
         <circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.5h.01" />
       </svg>
       <span>{text}</span>
@@ -60,20 +62,21 @@ function loginBtn(extra: React.CSSProperties): React.CSSProperties {
   }
 }
 
-/** Google + e-mail buttons and the small print (7d "Spoločné"), used by the welcome screen and the panel. */
-export function LoginButtons({ dict, noGoogle, googleBusy, error, onGoogle, onEmail, onLegal }: {
-  dict: Dict; noGoogle: boolean; googleBusy: boolean; error: string | null
+/** Google + e-mail buttons and the small print (7d "Spoločné"), used by the welcome screen (`onPink`, 7d.14) and the panel. */
+export function LoginButtons({ dict, onPink = false, noGoogle, googleBusy, error, onGoogle, onEmail, onLegal }: {
+  dict: Dict; onPink?: boolean; noGoogle: boolean; googleBusy: boolean; error: string | null
   onGoogle: () => void; onEmail: () => void; onLegal: (doc: 'terms' | 'privacy') => void
 }) {
   const t = dict.auth
   const link = (label: string, doc: 'terms' | 'privacy') => (
     <button type="button" onClick={() => onLegal(doc)} style={{
       display: 'inline', padding: 0, border: 0, background: 'none', font: 'inherit', color: '#B9B6CC', textDecoration: 'underline', cursor: 'pointer',
+      ...(onPink ? { color: INK, fontWeight: 600 } : null),
     }}>{label}</button>
   )
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {error && <ErrorLine text={error} style={{ marginBottom: 12 }} />}
+      {error && <ErrorLine text={error} color={onPink ? INK : undefined} style={{ marginBottom: 12 }} />}
       {!noGoogle && (
         // Google brand rules, dark theme, pill (sizes 1.15x); never recolour
         <button type="button" data-testid="login-google" onClick={onGoogle} aria-label={t.google} aria-busy={googleBusy || undefined} style={loginBtn({
@@ -89,7 +92,7 @@ export function LoginButtons({ dict, noGoogle, googleBusy, error, onGoogle, onEm
         </button>
       )}
       <button type="button" data-testid="login-email" onClick={onEmail} className={pressClass()} style={loginBtn({
-        background: noGoogle ? PINK : '#2A2838', color: noGoogle ? PINK_DARK : '#F4F2FF',
+        background: onPink ? INK : noGoogle ? PINK : '#2A2838', color: onPink ? '#FFFFFF' : noGoogle ? PINK_DARK : '#F4F2FF',
         fontFamily: FONT, fontSize: 16, fontWeight: 600,
       })}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
@@ -98,7 +101,7 @@ export function LoginButtons({ dict, noGoogle, googleBusy, error, onGoogle, onEm
         </svg>
         {t.email}
       </button>
-      <p style={{ margin: '16px 0 0', fontFamily: FONT, fontSize: 12, lineHeight: '17px', color: '#8E8AA6', textAlign: 'center', textWrap: 'pretty' } as React.CSSProperties}>
+      <p style={{ margin: '16px 0 0', fontFamily: FONT, fontSize: 12, lineHeight: '17px', color: onPink ? 'rgba(11,10,15,0.72)' : '#8E8AA6', textAlign: 'center', textWrap: 'pretty' } as React.CSSProperties}>
         {t.small[0]}{link(t.smallTerms, 'terms')}{t.small[1]}{link(t.smallPrivacy, 'privacy')}{t.small[2]}
       </p>
     </div>

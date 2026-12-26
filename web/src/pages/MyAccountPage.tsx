@@ -4,6 +4,8 @@ import { getGoing } from '../core/store'
 import { requestLogin } from '../core/account'
 import { useAuth } from '../core/useAuth'
 import { useForYouPrefs } from '../core/useForYouPrefs'
+import { EmptyState } from '../components/EmptyState'
+import { FuzzerMark } from '../components/Brand'
 import { ForYouSetupCard } from '../components/ForYouSetupCard'
 import { isEventFinished } from '../core/events'
 import { joinDot, formatDateDMY } from '../core/dot'
@@ -50,11 +52,12 @@ export function MyAccountPage({ data, lang, onEventOpen, onOpenPreferences, onOp
   return (
     <div style={{
       position: 'absolute', inset: 0, overflowY: 'auto',
-      paddingBottom: 110
+      paddingBottom: user ? 110 : 100, // 100 = top edge of the bottom bar
+      display: user ? undefined : 'flex', flexDirection: 'column',
     }}>
       <div style={{ padding: `${safeTop(56)} 16px 0` }}>
         {/* The button is taller than the heading: negative margins keep the heading and the e-mail where they were */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: user ? 4 : 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: user ? 4 : 0 }}>
           <h1 style={{ flex: 1, minWidth: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 32, fontWeight: 700 }}>
             {dict.account.title}
           </h1>
@@ -66,19 +69,6 @@ export function MyAccountPage({ data, lang, onEventOpen, onOpenPreferences, onOp
           </button>
         </div>
         {user && <p data-testid="account-email" style={{ margin: '0 0 24px', fontSize: 15, lineHeight: '21px', color: '#B9B6CC', overflowWrap: 'anywhere' }}>{user.email}</p>}
-
-        {/* Task 105 (7d.5): not logged in */}
-        {!user && (
-          <div data-testid="account-login-card" style={{
-            background: '#2A2838', borderRadius: 20, padding: '14px 16px', marginBottom: 32, boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
-            display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12,
-          }}>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: '19px', fontWeight: 500, textWrap: 'balance' } as React.CSSProperties}>{dict.auth.welcomeToast.replace(' ✦', '\u00a0✦')}</p>
-            <button data-testid="account-login" onClick={() => requestLogin(null)} className={pressClass()} style={{
-              height: 36, padding: '0 14px', borderRadius: 18, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', background: '#FF4D8D', color: '#1A0710',
-            }}>{dict.auth.logIn}</button>
-          </div>
-        )}
 
         {/* Task 105 (7d.6): the set-up card until the account has a type, then the row */}
         {user && !hasTypes && (
@@ -135,6 +125,16 @@ export function MyAccountPage({ data, lang, onEventOpen, onOpenPreferences, onOp
           )}
         </section>}
       </div>
+
+      {/* Task 108 (7d.15): logged out – centre of the block at 45 % of the space between the heading and the bar */}
+      {!user && (
+        <div data-testid="account-login-card" style={{ flex: '1 0 220px', position: 'relative' }}>
+          <div style={{ position: 'absolute', left: 16, right: 16, top: '45%', transform: 'translateY(-50%)' }}>
+            <EmptyState icon={<FuzzerMark height={48} color="#F4F2FF" />} text={dict.auth.loginPitch.replace(' ✦', '\u00a0✦')}
+              button={dict.auth.logIn} onButton={() => requestLogin(null)} tone="pink" buttonTestId="account-login" />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
