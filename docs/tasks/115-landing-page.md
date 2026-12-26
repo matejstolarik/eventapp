@@ -4,7 +4,7 @@
 
 Zadal: hlavný chat (Matej), 2026-12-26. **Dizajn, texty aj animácie Matej schválil 2026-12-26** (vedľajší chat, smer A). Stránka je samostatná od appky: `fuzzer.cz` = táto stránka, `app.fuzzer.cz` = appka (rozhodnutie 2026-12-26, `claude/decisions-log-9.md`).
 
-**Poradie:** až po 112, 113 a **114** (presun appky na `app.fuzzer.cz`). Všetky tlačidlá vedú na `https://app.fuzzer.cz` – **stránku nezverejňuj (DNS, Pages), kým tá adresa nebeží**. Postaviť a otestovať lokálne sa dá skôr.
+**Poradie:** až po 112 a **114** (113 Matej odložil na neskôr, 2026-12-26) (presun appky na `app.fuzzer.cz`). Všetky tlačidlá vedú na `https://app.fuzzer.cz` – **stránku nezverejňuj (DNS, Pages), kým tá adresa nebeží**. Postaviť a otestovať lokálne sa dá skôr.
 
 **Podklady v repe – záväzné:**
 - `docs/design/web/popis.md` – sekcie, texty CS/SK/EN, rozmery, náhľad odkazu, animácie, kontrola „Hotové, keď“;
@@ -31,6 +31,7 @@ Zadal: hlavný chat (Matej), 2026-12-26. **Dizajn, texty aj animácie Matej schv
 - Kontrola z `popis.md` časť 9 („Hotové, keď“) bod po bode, s dôkazom.
 - Playwright: snímky CS pri 390 a 1280 px (`docs/tasks/115/01-cs-390.jpg`, `02-cs-1280.jpg`, JPEG q80) a `03-podminky-390.jpg`; sieťové požiadavky len na `fuzzer.cz` (vypíš zoznam domén); bez skriptu a s `prefers-reduced-motion` je vidno celý obsah; QR kód sa dá naskenovať (dekóduj ho programovo a over `https://app.fuzzer.cz`).
 - Po zverejnení: `https://fuzzer.cz/`, `/sk/`, `/en/`, `/podminky/`, `/soukromi/` vracajú 200 cez HTTPS, `www` presmeruje na koreň, náhľad odkazu (Open Graph) pre každý jazyk.
+- Po zverejnení dokonči s Matejom **overenie značky v Google** podľa postupu z reportu 114 (Search Console pre `fuzzer.cz`, odkazy na stránku a Zásady) a napíš, čo odoslať.
 - `docs/decisions.md`: riadok (repo stránky, štruktúra adries). Do `docs/legal/README.md` doplň, že texty sa zobrazujú aj na `fuzzer.cz`.
 
 **Stop a opýtaj sa**, ak: treba nový secret alebo platenú službu; predloha sa nedá rozdeliť bez zmeny vzhľadu alebo animácií; `app.fuzzer.cz` ešte nebeží a chceš zverejniť.
