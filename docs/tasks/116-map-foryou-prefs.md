@@ -115,3 +115,8 @@ Run https://github.com/matejstolarik/eventapp/actions/runs/52002808820 → succe
 - Skutočný telefón: priblíženie dvoma prstami bez otočenia a dojem z Pre teba ako zoradenia.
 - Toast na mape je na 3 s čiastočne cez tlačidlo polohy (toast má podľa 7d.10 pevné miesto 12 px nad lištou).
 - Staršie testy `screenshots-080` a `screenshots-087` hľadajú pôvodný odznak a fajku; neupravoval som ich ani nespúšťal.
+
+### Doplnok 2026-12-27 (Matej v chate) · commit `fc7061b`
+**Hotovo.** ✦ je späť vľavo hore na obrázku vo vzhľade z 070 (Akcie, karta na mape, ukážka v onboardingu), malá ✦ pri dátume je všade odstránená. Ostáva jedna ✦ (≥ 40). Veta `onboarding.doneForYou` je zmenená v CS, SK aj EN; bodka za iskrou sa nezalomí na nový riadok.
+- **Vrátenie celého pokusu** (nahrádza postup vyššie): `git revert fc7061b f9d1306`.
+- Overenie: `npm test` 334 passed, `playwright test screens-116` 6 passed (poloha ✦ 5 px od rohu, 18 px; texty v troch jazykoch, šírky 320–430 px). Snímky `akcie-*.jpg`, `mapa-mimo-prahy.jpg` obnovené, nová `onboarding-hotovo.jpg`. Neprezeral som ich.

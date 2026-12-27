@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import path from 'path'
 import fs from 'fs'
 
-// Task 116: Pre teba as a sort, one ✦ by the date, floating tick, outside Prague (faked Supabase).
+// Task 116: Pre teba as a sort, one ✦ on the image, floating tick, outside Prague (faked Supabase).
 const PAGES = 'https://app.fuzzer.cz/'
 const OUT_DIR = path.resolve('D:/AI/eventapp/docs/tasks/116')
 fs.mkdirSync(OUT_DIR, { recursive: true })
@@ -76,6 +76,12 @@ test('Pre teba sorts, hides nothing, another sort turns it off', async ({ page }
   const b = await badges(page)
   expect(b.filter(Boolean).length).toBe(marked)
   expect(b.lastIndexOf(true)).toBe(marked - 1) // all ✦ first
+  // ✦ is on the image, 5 px from its top left corner, and nowhere else in the row
+  const pos = await rows(page).evaluateAll(els => els.flatMap(e => [...e.querySelectorAll('[data-foryou-badge]')].map(x => {
+    const a = x.getBoundingClientRect(), i = e.children[0]!.getBoundingClientRect()
+    return [a.x - i.x, a.y - i.y, a.width, a.height].map(Math.round).join()
+  })))
+  expect([...new Set(pos)]).toEqual(['5,5,18,18'])
   // Row and meta line heights are the same with and without ✦
   const geo = await rows(page).evaluateAll(els => els.map(e => {
     const meta = e.children[1]!.children[1]! as HTMLElement
@@ -127,6 +133,39 @@ test('preferences: floating tick, free space, toast only after a change', async 
   await page.goBack()
   await expect(id(page, 'toast')).toHaveText('Uložené')
 })
+
+const DONE = {
+  cs: 'Akce, které by tě mohly bavit, označíme . S tlačítkem Pro tebe uvidíš nejdřív to, co ti sedí.',
+  sk: 'Akcie, ktoré by ťa mohli baviť, označíme . S tlačidlom Pre teba uvidíš najprv to, čo ti sedí.',
+  en: "We'll mark events you might like with . With the For you button, you'll see what suits you first.",
+}
+for (const lang of ['cs', 'sk', 'en'] as const) {
+  test(`onboarding done text: ${lang}`, async ({ page }) => {
+    settings.language = lang
+    await open(page, '?dbg=onboarding', { language: lang })
+    for (const step of ['places', 'types', 'genres']) {
+      await expect(id(page, `onb-step-${step}`)).toBeVisible({ timeout: 20000 })
+      await page.waitForTimeout(400)
+      await id(page, 'onb-next').click()
+    }
+    const p = id(page, 'onb-done-for-you').locator('p')
+    await expect(p).toBeVisible()
+    expect((await p.innerText()).replace(/\s+/g, ' ')).toBe(DONE[lang])
+    // the full stop never starts a line on its own
+    for (let width = 320; width <= 430; width += 5) {
+      await page.setViewportSize({ width, height: 844 })
+      const gap = await p.evaluate(el => {
+        const icon = el.querySelector('[data-testid="text-sparkle"]')!, dot = document.createRange()
+        const text = icon.nextSibling!
+        dot.setStart(text, 0); dot.setEnd(text, 1)
+        return [dot.toString(), Math.abs(dot.getBoundingClientRect().x - icon.getBoundingClientRect().right) < 2]
+      })
+      expect(gap, String(width)).toEqual(['.', true])
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    if (lang === 'sk') await shot(page, 'onboarding-hotovo.jpg')
+  })
+}
 
 test.describe('outside Prague', () => {
   test.use({ geolocation: { latitude: 49.1951, longitude: 16.6068 }, permissions: ['geolocation'] })

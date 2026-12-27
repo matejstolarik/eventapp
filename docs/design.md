@@ -136,7 +136,9 @@ Jeden zoznam akcií (mriežka) a nad ním filtre, ktoré sa dajú ľubovoľne ko
 - **Pre teba je zoradenie, nie filter.** Zapnutý čip nič neskryje, zoradí podľa skóre zostupne, pri rovnosti podľa dátumu a času; akcie so skóre 0 sú na konci. Bez deliacej čiary a nadpisu.
 - Pri zapnutom čipe je vpravo „Zoradiť: najlepšia zhoda“ bez iskry. Výber iného zoradenia Pre teba vypne; vypnutie čipu vráti zoradenie spred zapnutia.
 - **Jedna ✦ namiesto dvoch stupňov:** skóre ≥ 40. Ráta ju aj počítadlo „x pre teba“.
-- **✦ nie je na obrázku:** `SparkleIcon` 12 px `#FF4D8D` bez obrysu, medzera 3 px, na začiatku riadku „dátum · čas · miesto“. Na karte na mape na začiatku riadku „miesto · čas · vzdialenosť“, v ukážke na obrazovke Hotovo na začiatku druhého riadku kostry. Nahrádza odznak z 070 a ✦✦ z 087. Program podniku a stránka akcie ✦ nemali a nemajú.
+- **✦ nie je na obrázku:** `SparkleIcon` 12 px `#FF4D8D` bez obrysu, medzera 3 px, na začiatku riadku „dátum · čas · miesto“. Na karte na mape na začiatku riadku „miesto · čas · vzdialenosť“, v ukážke na obrazovke Hotovo na začiatku druhého riadku kostry. Nahrádza odznak z 070 a ✦✦ z 087. Program podniku a stránka akcie ✦ nemali a nemajú. (nahradené, Matej 2026-12-27)
+- **Zmena 2026-12-27 (Matej): ✦ späť vľavo hore na obrázku ako v 070** (18 px `#FF4D8D`, bez pozadia, čierny obrys 1,25 px, 5 px od okrajov) – Akcie, karta na mape aj ukážka na obrazovke Hotovo. Pri dátume ✦ nie je. Ostáva len jedna ✦ (≥ 40).
+- **Veta o Pre teba na obrazovke Hotovo (Matej 2026-12-27):** SK „Akcie, ktoré by ťa mohli baviť, označíme ✦. S tlačidlom Pre teba uvidíš najprv to, čo ti sedí.“, CS „Akce, které by tě mohly bavit, označíme ✦. S tlačítkem Pro tebe uvidíš nejdřív to, co ti sedí.“, EN „We'll mark events you might like with ✦. With the For you button, you'll see what suits you first.“ Bodka za iskrou sa nezalomí na nový riadok.
 - Bez preferencií a pri „len typy“ ostáva karta „Nastaviť“ (080, 091).
 **Nové:** akcia s `first_seen` za posledných 7 dní. Na obrázku biely odznak **new** (vždy anglicky); zapnutý čip ukáže len nové.
 
