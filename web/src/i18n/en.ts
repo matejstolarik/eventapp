@@ -146,7 +146,7 @@ export const en = {
     genresTitle: "What are your favourite music genres?",
     genresSub: "Pick up to 5.",
     doneTitle: "All set",
-    doneForYou: "You'll find events you might like under {sparkle} For you.",
+    doneForYou: "We'll mark events you might like with {sparkle}. With the For you button, you'll see what suits you first.",
     doneFilter: "In Filter, you pick just what you're in the mood for right now.",
     doneAccount: "You can change your picks anytime in My account.",
     doneButton: "Show me events",

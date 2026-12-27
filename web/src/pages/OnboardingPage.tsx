@@ -11,7 +11,7 @@ import {
 } from '../components/PrefPickers'
 import { ForYouChip } from '../components/ForYouChip'
 import { FilterButton } from '../components/FilterButton'
-import { SparkleIcon } from '../components/EventRow'
+import { OutlinedSparkleIcon } from '../components/EventRow'
 import { SparkleText } from '../components/SparkleText'
 import { fixedBottom } from '../core/viewport'
 import { useBackTrap } from '../core/backTrap'
@@ -54,22 +54,21 @@ function Title({ title, sub, right }: { title: string; sub: string; right?: Reac
 }
 
 /** Skeleton event row for the done-screen previews (task 080): image in the type
- * colour, two grey text bars (optional ✦ before the second one, like the real row, task 116).
+ * colour (optional ✦ badge top left, like the real row), two grey text bars.
  * Identical in both cards. */
 function MiniRow({ color, sparkle = false }: { color: string; sparkle?: boolean }) {
   return (
     <div data-testid="onb-mini-row" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 22 }}>
-      <span style={{ width: 30, height: 22, borderRadius: 5, background: color, flex: 'none' }} />
+      <span style={{ position: 'relative', width: 30, height: 22, borderRadius: 5, background: color, flex: 'none' }}>
+        {sparkle && (
+          <span data-testid="onb-mini-sparkle" style={{ position: 'absolute', top: 2, left: 2, display: 'flex', lineHeight: 0 }}>
+            <OutlinedSparkleIcon size={10} color={PINK} outlinePx={1} />
+          </span>
+        )}
+      </span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ height: 5, width: '75%', borderRadius: 3, background: '#3A3A50' }} />
-        <span style={{ display: 'flex', alignItems: 'center', height: 4 }}>
-          {sparkle && (
-            <span data-testid="onb-mini-sparkle" style={{ display: 'flex', lineHeight: 0, marginRight: 2 }}>
-              <SparkleIcon size={9} color={PINK} />
-            </span>
-          )}
-          <span style={{ height: 4, width: '50%', borderRadius: 2, background: '#2E2D3C' }} />
-        </span>
+        <span style={{ height: 4, width: '50%', borderRadius: 2, background: '#2E2D3C' }} />
       </span>
     </div>
   )

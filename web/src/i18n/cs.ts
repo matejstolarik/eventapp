@@ -144,7 +144,7 @@ export const cs = {
     genresTitle: "Co nejradši posloucháš?",
     genresSub: "Vyber nejvýš 5 možností.",
     doneTitle: "Hotovo",
-    doneForYou: "Akce, které by tě mohly bavit, najdeš pod {sparkle} Pro tebe.",
+    doneForYou: "Akce, které by tě mohly bavit, označíme {sparkle}. S tlačítkem Pro tebe uvidíš nejdřív to, co ti sedí.",
     doneFilter: "Ve Filtru si vybereš jen to, na co máš chuť právě teď.",
     doneAccount: "Svůj výběr můžeš kdykoli změnit v Můj účet.",
     doneButton: "Ukaž mi akce",
